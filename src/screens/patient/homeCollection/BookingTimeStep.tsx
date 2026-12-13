@@ -17,7 +17,10 @@ import type { NewLabOrderViewModel } from './useNewLabOrder';
  * where the hospital set up none; then the visit so far, and a word on fasting
  * when a picked test needs it.
  */
-export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel }>(function BookingTimeStep({ viewModel }) {
+export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel; onAddFamily?: () => void }>(function BookingTimeStep({
+  viewModel,
+  onAddFamily,
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const months = useMonthNames();
@@ -71,6 +74,17 @@ export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel }>(functio
             { label: t('homeCollection.tests'), value: t('homeCollection.testCount', { count: testCount }) },
           ]}
         />
+        {onAddFamily ? (
+          <CustomButton
+            mode="text"
+            icon="account-plus-outline"
+            onPress={onAddFamily}
+            style={styles.addFamily}
+            labelStyle={styles.addFamilyLabel}
+          >
+            {t('patientProfile.addFamilyMember')}
+          </CustomButton>
+        ) : null}
       </DetailCard>
 
       {fasting.length ? (
@@ -88,6 +102,15 @@ export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel }>(functio
 });
 
 const styles = StyleSheet.create({
+  // A quiet link under the summary; CustomButton's own 8 dp margins would push it off the facts.
+  addFamily: {
+    alignSelf: 'flex-start',
+    marginVertical: 0,
+    marginTop: 4,
+  },
+  addFamilyLabel: {
+    fontSize: 14,
+  },
   flex: {
     flex: 1,
   },

@@ -107,7 +107,8 @@ export const MessageThreadScreen = () => {
     if (!canSend) return;
     const sent = await viewModel.send(text);
     if (sent) {
-      setText('');
+      // Only what was sent leaves the box: anything typed while it was sending stays.
+      setText(current => (current.startsWith(text) ? current.slice(text.length).trimStart() : current));
       // The message just sent comes into view, even from far up the conversation, as on the portal.
       listRef.current?.scrollToOffset?.({ offset: 0, animated: true });
     }
