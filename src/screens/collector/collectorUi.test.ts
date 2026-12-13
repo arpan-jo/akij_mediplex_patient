@@ -219,7 +219,7 @@ describe('byCollectedDay', () => {
         job({ orderId: 1, collectedAt: '2026-12-12T16:00:00' }),
         job({ orderId: 2, collectedAt: '2026-12-12T09:30:00' }),
         job({ orderId: 3, collectedAt: '2026-12-02T10:00:00' }),
-        job({ orderId: 4, collectedAt: null }),
+        job({ orderId: 4, collectedAt: undefined }),
       ],
       months,
       words,
