@@ -39,7 +39,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStores, getFileUrl } from '@app/core';
 import { useTranslation } from 'react-i18next';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-vector-icons/Ionicons';
+import MaterialIcon from 'react-native-vector-icons/MaterialCommunityIcons';
+import StethoscopeIcon from '../components/StethoscopeIcon';
 import { CustomAvatar, CustomDialog, fontFamilies } from '@app/ui';
 
 export type DrawerParamList = {
@@ -64,6 +66,11 @@ export type DrawerParamList = {
 type MenuItem = {
   name: keyof DrawerParamList;
   labelKey: string;
+  /**
+   * An Ionicons name without `-outline` (outlined at rest, filled on the open
+   * screen's row, as on the tab bar), or the drawn stethoscope Ionicons lacks.
+   * An entry that opens a tab uses that tab's icon.
+   */
   icon: string;
   tab?: keyof TabParamList;
   /**
@@ -84,10 +91,10 @@ type MenuItem = {
 
 /** The collector's menu, as the portal shows it to an account linked to a collector. */
 const COLLECTOR_MENU: MenuItem[] = [
-  { name: 'Collector', labelKey: 'collector.menu.jobs', icon: 'format-list-checks', screen: 'CollectorHome', collectorTab: 'jobs', sectionKey: 'collector.menu.section' },
-  { name: 'Collector', labelKey: 'collector.menu.route', icon: 'map-marker-path', screen: 'CollectorHome', collectorTab: 'route' },
-  { name: 'Collector', labelKey: 'collector.menu.handover', icon: 'cash-fast', screen: 'CollectorHome', collectorTab: 'handover' },
-  { name: 'Collector', labelKey: 'collector.menu.duty', icon: 'shield-check-outline', screen: 'CollectorHome', collectorTab: 'me' },
+  { name: 'Collector', labelKey: 'collector.menu.jobs', icon: 'list', screen: 'CollectorHome', collectorTab: 'jobs', sectionKey: 'collector.menu.section' },
+  { name: 'Collector', labelKey: 'collector.menu.route', icon: 'map', screen: 'CollectorHome', collectorTab: 'route' },
+  { name: 'Collector', labelKey: 'collector.menu.handover', icon: 'cash', screen: 'CollectorHome', collectorTab: 'handover' },
+  { name: 'Collector', labelKey: 'collector.menu.duty', icon: 'shield-checkmark', screen: 'CollectorHome', collectorTab: 'me' },
 ];
 
 /** What a collector keeps from the patient's menu while it is folded away: their account. */
@@ -121,7 +128,7 @@ const MENU_ITEMS: MenuItem[] = [
   {
     name: 'MainTabs',
     labelKey: 'drawer.dashboard',
-    icon: 'view-dashboard-outline',
+    icon: 'home',
     tab: 'DashboardTab',
     sectionKey: 'drawer.sectionMenu',
   },
@@ -135,7 +142,7 @@ const MENU_ITEMS: MenuItem[] = [
   {
     name: 'MainTabs',
     labelKey: 'drawer.appointments',
-    icon: 'calendar-month-outline',
+    icon: 'calendar-number',
     tab: 'ActivityTab',
     screen: 'AppointmentsList',
   },
@@ -143,27 +150,27 @@ const MENU_ITEMS: MenuItem[] = [
   {
     name: 'FollowUps',
     labelKey: 'drawer.followUps',
-    icon: 'calendar-refresh-outline',
+    icon: 'alarm',
     fresh: true,
   },
   {
     name: 'Messages',
     labelKey: 'drawer.messages',
-    icon: 'message-text-outline',
+    icon: 'chatbubble-ellipses',
     screen: 'MessagesList',
     badge: 'messages',
   },
   {
     name: 'Prescriptions',
     labelKey: 'drawer.prescriptions',
-    icon: 'clipboard-text-outline',
+    icon: 'medkit',
     screen: 'MyPrescriptionsList',
   },
 
   {
     name: 'MainTabs',
     labelKey: 'drawer.reports',
-    icon: 'file-chart-outline',
+    icon: 'document-text',
     tab: 'ReportsTab',
     screen: 'ReportsHome',
   },
@@ -171,25 +178,25 @@ const MENU_ITEMS: MenuItem[] = [
   {
     name: 'Vitals',
     labelKey: 'drawer.vitals',
-    icon: 'heart-pulse',
+    icon: 'fitness',
   },
   // HOME-COLLECTION-OFF (2026-12-08): not in the menu until Home Collection goes to the client.
   // {
   //   name: 'HomeCollection',
   //   labelKey: 'drawer.homeCollection',
-  //   icon: 'home-plus-outline',
+  //   icon: 'flask',
   //   screen: 'HomeCollectionList',
   // },
   {
     name: 'Bills',
     labelKey: 'drawer.bills',
-    icon: 'cash-multiple',
+    icon: 'receipt',
     screen: 'BillsList',
   },
   {
     name: 'MainTabs',
     labelKey: 'drawer.profile',
-    icon: 'account-circle-outline',
+    icon: 'person',
     tab: 'ProfileTab',
     screen: 'ProfileMain',
   },
@@ -197,14 +204,14 @@ const MENU_ITEMS: MenuItem[] = [
   {
     name: 'Notifications',
     labelKey: 'drawer.notifications',
-    icon: 'bell-outline',
+    icon: 'notifications',
     sectionKey: 'drawer.sectionGeneral',
     badge: 'notifications',
   },
   {
     name: 'Settings',
     labelKey: 'settings.title',
-    icon: 'cog-outline',
+    icon: 'settings',
   },
 ];
 
@@ -278,13 +285,12 @@ const MenuRow = ({
       ]}
     >
       <View style={[styles.rowIcon, { backgroundColor: tile }]}>
-        {/* Filled on the open screen's row, as on the tab bar: every icon in
-            the menu has a variant without the `-outline` suffix. */}
-        <Icon
-          name={active ? icon.replace(/-outline$/, '') : icon}
-          color={ink}
-          size={19}
-        />
+        {/* Outlined at rest, filled on the open screen's row, as on the tab bar. */}
+        {icon === 'stethoscope' ? (
+          <StethoscopeIcon size={19} color={ink} filled={active} />
+        ) : (
+          <Icon name={active ? icon : `${icon}-outline`} color={ink} size={19} />
+        )}
       </View>
       <Text
         numberOfLines={1}
@@ -466,7 +472,7 @@ const CustomDrawerContent = observer((props: DrawerContentComponentProps) => {
             </View>
             <View style={styles.cardAction}>
               <Glass color={cardInk} />
-              <Icon name="chevron-right" size={20} color={cardInk} />
+              <Icon name="chevron-forward" size={18} color={cardInk} />
             </View>
           </View>
 
@@ -476,7 +482,8 @@ const CustomDrawerContent = observer((props: DrawerContentComponentProps) => {
               {patientCode ? (
                 <View style={styles.chip}>
                   <Glass color={cardInk} />
-                  <Icon
+                  {/* A card lying flat: Ionicons' upright badge reads as a phone beside a long number. */}
+                  <MaterialIcon
                     name="card-account-details-outline"
                     size={12}
                     color={cardInk}
@@ -492,7 +499,7 @@ const CustomDrawerContent = observer((props: DrawerContentComponentProps) => {
               {bloodType ? (
                 <View style={styles.chip}>
                   <Glass color={cardInk} />
-                  <Icon name="water" size={12} color={cardInk} />
+                  <Icon name="water-outline" size={12} color={cardInk} />
                   <Text style={[styles.chipText, { color: cardInk }]}>
                     {bloodType}
                   </Text>
@@ -531,7 +538,7 @@ const CustomDrawerContent = observer((props: DrawerContentComponentProps) => {
         ))}
         {isCollector ? (
           <MenuRow
-            icon="account-switch-outline"
+            icon="swap-horizontal"
             label={t(collector?.showPatientMenu ? 'collector.menu.hidePatient' : 'collector.menu.showPatient')}
             onPress={() => collector?.setShowPatientMenu?.(!collector?.showPatientMenu)}
           />
@@ -550,7 +557,7 @@ const CustomDrawerContent = observer((props: DrawerContentComponentProps) => {
         ]}
       >
         <MenuRow
-          icon="logout"
+          icon="log-out"
           label={t('profile.logoutButton')}
           destructive
           onPress={askLogout}

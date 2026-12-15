@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -13,11 +13,28 @@ import {
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import { AVAILABLE_COLOR, taka } from './DoctorListItem';
 import { DoctorDetailsViewModel } from './useDoctorDetailsViewModel';
-import { DAY_ORDER, dayIndexOf } from './weekdays';
+import { DAY_ABBRS } from './weekdays';
 
 interface DoctorSchedulePanelProps {
   viewModel: DoctorDetailsViewModel;
 }
+
+/**
+ * The seven days a weekday pill can stand for, from today on — each pill picks
+ * the next date of its weekday, so in date order they are exactly these.
+ */
+const weekFromToday = () =>
+  Array.from({ length: 7 }, (_, offset) => {
+    const day = new Date();
+    day.setDate(day.getDate() + offset);
+    return {
+      abbr: DAY_ABBRS[day.getDay()] ?? '',
+      dayIndex: day.getDay(),
+      date: day.getDate(),
+      month: day.getMonth(),
+      year: day.getFullYear(),
+    };
+  });
 
 /**
  * The Schedule tab of a doctor's page — the whole booking form: who the visit
@@ -43,7 +60,6 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
       subSlotTime,
       isSubSlotsOpen,
       autoTime,
-      bookingTime,
       consultationOptions,
       consultationType,
       detail,
@@ -52,9 +68,26 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
 
     const muted = theme.colors.onSurfaceVariant;
     const subSlots = selectedSlot?.subSlots ?? [];
+
+    // Four times to a row, edge to edge with the window above; "Auto" takes two.
+    const [timeGridWidth, setTimeGridWidth] = useState(0);
+    const timeCell = timeGridWidth > 0 ? (timeGridWidth - TIME_GAP * 3) / 4 : 0;
+    const timeCellStyle = timeCell > 0 ? { width: timeCell } : styles.timeFallback;
+    const autoCellStyle = timeCell > 0 ? { width: timeCell * 2 + TIME_GAP } : styles.timeAutoFallback;
     const autoLabel = autoTime
       ? t('doctorProfile.autoTime', { time: to12Hour(autoTime) })
       : t('doctorProfile.auto');
+
+    const week = weekFromToday();
+    const first = week[0];
+    const last = week[week.length - 1];
+    // "Dec 2026", or "Dec – Jan 2027" when the week runs into the next month.
+    const monthLabel =
+      first.month === last.month
+        ? `${monthNames[first.month]} ${first.year}`
+        : first.year === last.year
+        ? `${monthNames[first.month]} – ${monthNames[last.month]} ${last.year}`
+        : `${monthNames[first.month]} ${first.year} – ${monthNames[last.month]} ${last.year}`;
 
     /** The small line under a visit type: what it covers or how long it holds. */
     const hintOf = (type: string): string => {
@@ -87,18 +120,13 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
           </View>
         )}
 
-        {/* ── Who the visit is for: always the signed-in patient ── */}
-        <Text style={[styles.label, { color: theme.colors.onSurface }]}>
+        {/* ── Who the visit is for: always the signed-in patient, so a plain row ── */}
+        <Text style={[styles.overline, { color: muted }]}>
           {t('doctorProfile.appointmentFor')}
         </Text>
-        <View
-          style={[
-            styles.patientCard,
-            { backgroundColor: theme.colors.primaryContainer },
-          ]}
-        >
-          <View style={[styles.patientIcon, { backgroundColor: theme.colors.primary }]}>
-            <Icon name="account" size={18} color={theme.colors.onPrimary} />
+        <View style={styles.patientRow}>
+          <View style={[styles.patientIcon, { backgroundColor: theme.colors.primaryContainer }]}>
+            <Icon name="account-outline" size={17} color={theme.colors.primary} />
           </View>
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.patientName, { color: theme.colors.onSurface }]}>
@@ -106,7 +134,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
             </Text>
             {patient?.phone || patient?.patientCode ? (
               <Text numberOfLines={1} style={[styles.caption, { color: muted }]}>
-                {[patient?.phone, patient?.patientCode].filter(Boolean).join('  •  ')}
+                {[patient?.phone, patient?.patientCode].filter(Boolean).join('  ·  ')}
               </Text>
             ) : null}
           </View>
@@ -114,12 +142,20 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
 
         {/* ── Date ── */}
         <View style={styles.labelRow}>
-          <Text style={[styles.label, styles.labelInRow, { color: theme.colors.onSurface }]}>
-            {t('doctorProfile.appointmentDate')}
+          <Text style={[styles.heading, styles.labelInRow, { color: theme.colors.onSurface }]}>
+            {isCustomDate ? t('doctorProfile.appointmentDate') : monthLabel}
           </Text>
-          <Pressable onPress={viewModel.toggleCustomDate} hitSlop={8} accessibilityRole="button">
+          <Pressable
+            onPress={viewModel.toggleCustomDate}
+            hitSlop={8}
+            accessibilityRole="button"
+            style={styles.linkRow}
+          >
+            {isCustomDate ? null : (
+              <Icon name="calendar-month-outline" size={16} color={theme.colors.primary} />
+            )}
             <Text style={[styles.link, { color: theme.colors.primary }]}>
-              {t(isCustomDate ? 'doctorProfile.pickWeekday' : 'doctorProfile.pickCustomDate')}
+              {t(isCustomDate ? 'doctorProfile.pickWeekday' : 'doctorProfile.otherDate')}
             </Text>
           </Pressable>
         </View>
@@ -134,60 +170,56 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
           />
         ) : (
           <View style={styles.dayRow}>
-            {DAY_ORDER.map(abbr => {
-              const enabled = scheduledDays?.has(abbr) ?? false;
-              const active = enabled && viewModel.isWeekdayActive(abbr);
+            {week.map(day => {
+              const enabled = scheduledDays?.has(day.abbr) ?? false;
+              const active = enabled && viewModel.isWeekdayActive(day.abbr);
+              const ink = active ? theme.colors.onPrimary : enabled ? theme.colors.onSurface : muted;
 
               return (
                 <Pressable
-                  key={abbr}
+                  key={day.abbr}
                   disabled={!enabled}
-                  onPress={() => viewModel.pickWeekday(abbr)}
+                  onPress={() => viewModel.pickWeekday(day.abbr)}
                   accessibilityRole="button"
+                  accessibilityLabel={`${t(`dayNames.${day.dayIndex}`)} ${day.date} ${monthNames[day.month]}`}
                   accessibilityState={{ disabled: !enabled, selected: active }}
                   accessibilityHint={enabled ? undefined : t('doctorProfile.noScheduleDay')}
                   style={[
                     styles.dayPill,
-                    {
-                      backgroundColor: active ? theme.colors.primary : theme.colors.surface,
-                      borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
-                    },
-                    !enabled && styles.disabled,
+                    enabled
+                      ? {
+                          backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                          borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
+                        }
+                      : styles.dayOff,
                   ]}
                 >
                   <Text
-                    style={[
-                      styles.dayText,
-                      { color: active ? theme.colors.onPrimary : theme.colors.onSurface },
-                    ]}
+                    numberOfLines={1}
+                    style={[styles.dayName, { color: active ? theme.colors.onPrimary : muted }]}
                   >
-                    {t(`days.${dayIndexOf(abbr)}`)}
+                    {t(`days.${day.dayIndex}`)}
                   </Text>
+                  <Text style={[styles.dayDate, !enabled && styles.faint, { color: ink }]}>
+                    {day.date}
+                  </Text>
+                  {enabled ? null : (
+                    <Text numberOfLines={1} style={[styles.dayOffText, { color: muted }]}>
+                      {t('doctorProfile.dayOff')}
+                    </Text>
+                  )}
                 </Pressable>
               );
             })}
           </View>
         )}
 
-        {date ? (
-          <Text style={[styles.caption, styles.dateLine, { color: muted }]}>
-            {`${formatLongDate(date, monthNames)}  •  ${dayName}`}
-          </Text>
-        ) : null}
-
         {/* ── That date's windows ── */}
         {date ? (
           <View>
-            <View style={styles.labelRow}>
-              <Text style={[styles.label, styles.labelInRow, { color: theme.colors.onSurface }]}>
-                {t('doctorProfile.availableSlots', { day: dayName })}
-              </Text>
-              {selectedSlot ? (
-                <Text style={[styles.selectedTime, { color: AVAILABLE_COLOR }]}>
-                  {t('doctorProfile.timeSelected', { time: to12Hour(bookingTime) })}
-                </Text>
-              ) : null}
-            </View>
+            <Text style={[styles.heading, styles.headingSpaced, { color: theme.colors.onSurface }]}>
+              {t('doctorProfile.time')}
+            </Text>
 
             {isSlotsLoading ? (
               <View style={styles.loader}>
@@ -218,17 +250,21 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                       accessibilityState={{ disabled: full, selected: active }}
                       style={[
                         styles.slot,
-                        {
-                          backgroundColor: active ? theme.colors.primary : theme.colors.surface,
-                          borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
-                        },
-                        full && styles.disabled,
+                        full
+                          ? [styles.slotFull, { borderColor: theme.colors.outline }]
+                          : {
+                              backgroundColor: active
+                                ? theme.colors.primaryContainer
+                                : theme.colors.surface,
+                              borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
+                            },
+                        active && styles.slotActive,
                       ]}
                     >
                       <Text
                         style={[
                           styles.slotTime,
-                          { color: active ? theme.colors.onPrimary : theme.colors.onSurface },
+                          { color: full ? muted : theme.colors.onSurface },
                         ]}
                       >
                         {`${to12Hour(slot?.startTime ?? '')} – ${to12Hour(slot?.endTime ?? '')}`}
@@ -236,8 +272,8 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                       {full || hasCapacity ? (
                         <Text
                           style={[
-                            styles.caption,
-                            { color: active ? theme.colors.onPrimary : full ? theme.colors.error : muted },
+                            styles.slotCount,
+                            { color: full ? muted : AVAILABLE_COLOR },
                           ]}
                         >
                           {full
@@ -258,29 +294,35 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
 
         {/* ── A time inside the chosen window; "Auto" leaves it to the server ── */}
         {selectedSlot && subSlots.length > 1 ? (
-          <View style={[styles.subSlotBox, { borderColor: theme.colors.outlineVariant }]}>
+          <View style={styles.subSlots}>
             <Pressable
               onPress={viewModel.toggleSubSlots}
               accessibilityRole="button"
-              style={styles.subSlotHeader}
+              accessibilityState={{ expanded: isSubSlotsOpen }}
+              style={[styles.subSlotHeader, { backgroundColor: theme.colors.surface }]}
             >
+              <Icon name="clock-outline" size={18} color={theme.colors.primary} />
               <Text style={[styles.subSlotTitle, { color: theme.colors.onSurface }]}>
                 {t('doctorProfile.pickTime', { minutes: selectedSlot?.perPatientMinutes ?? 0 })}
               </Text>
-              <Text style={[styles.caption, { color: subSlotTime ? AVAILABLE_COLOR : muted }]}>
+              <Text style={[styles.subSlotState, { color: subSlotTime ? AVAILABLE_COLOR : muted }]}>
                 {subSlotTime ? `✓ ${to12Hour(subSlotTime)}` : autoLabel}
               </Text>
               <Icon name={isSubSlotsOpen ? 'chevron-up' : 'chevron-down'} size={18} color={muted} />
             </Pressable>
 
             {isSubSlotsOpen ? (
-              <View style={styles.timeGrid}>
+              <View
+                style={styles.timeGrid}
+                onLayout={event => setTimeGridWidth(event?.nativeEvent?.layout?.width ?? 0)}
+              >
                 <Pressable
                   onPress={() => viewModel.setSubSlotTime('')}
                   accessibilityRole="button"
                   accessibilityState={{ selected: !subSlotTime }}
                   style={[
                     styles.time,
+                    autoCellStyle,
                     {
                       backgroundColor: !subSlotTime ? theme.colors.primary : theme.colors.surface,
                       borderColor: !subSlotTime ? theme.colors.primary : theme.colors.outlineVariant,
@@ -288,9 +330,10 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                   ]}
                 >
                   <Text
+                    numberOfLines={1}
                     style={[
                       styles.timeText,
-                      { color: !subSlotTime ? theme.colors.onPrimary : theme.colors.onSurface },
+                      { color: !subSlotTime ? theme.colors.onPrimary : theme.colors.primary },
                     ]}
                   >
                     {autoLabel}
@@ -315,18 +358,33 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                       }
                       style={[
                         styles.time,
+                        timeCellStyle,
                         {
-                          backgroundColor: active ? theme.colors.primary : theme.colors.surface,
-                          borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
+                          backgroundColor: active
+                            ? theme.colors.primary
+                            : taken
+                            ? theme.colors.surfaceVariant
+                            : theme.colors.surface,
+                          borderColor: active
+                            ? theme.colors.primary
+                            : taken
+                            ? theme.colors.surfaceVariant
+                            : theme.colors.outlineVariant,
                         },
-                        taken && styles.disabled,
                       ]}
                     >
                       <Text
+                        numberOfLines={1}
                         style={[
                           styles.timeText,
                           taken && styles.struck,
-                          { color: active ? theme.colors.onPrimary : theme.colors.onSurface },
+                          {
+                            color: active
+                              ? theme.colors.onPrimary
+                              : taken
+                              ? muted
+                              : theme.colors.onSurface,
+                          },
                         ]}
                       >
                         {to12Hour(sub?.startTime ?? '')}
@@ -339,28 +397,10 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
           </View>
         ) : null}
 
-        {/* ── What has been chosen so far ── */}
-        {viewModel.canBook && selectedSlot ? (
-          <View style={[styles.selectedBanner, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name="calendar-check-outline" size={16} color={theme.colors.primary} />
-            <Text style={[styles.selectedText, { color: theme.colors.onPrimaryContainer }]}>
-              {t('doctorProfile.selected', {
-                date: formatLongDate(date, monthNames),
-                time: to12Hour(bookingTime),
-              })}
-            </Text>
-            <Pressable onPress={viewModel.clearSelection} hitSlop={8} accessibilityRole="button">
-              <Text style={[styles.link, { color: theme.colors.primary }]}>
-                {t('doctorProfile.clear')}
-              </Text>
-            </Pressable>
-          </View>
-        ) : null}
-
         {/* ── Visit type: New Patient always (Free at ৳0), the others when priced ── */}
         {consultationOptions.length > 0 ? (
           <View>
-            <Text style={[styles.label, styles.labelSpaced, { color: theme.colors.onSurface }]}>
+            <Text style={[styles.heading, styles.headingSpaced, { color: theme.colors.onSurface }]}>
               {t('doctorProfile.consultationOptions')}
             </Text>
             {consultationOptions.map(option => {
@@ -379,11 +419,12 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                       backgroundColor: active ? theme.colors.primaryContainer : theme.colors.surface,
                       borderColor: active ? theme.colors.primary : theme.colors.outlineVariant,
                     },
+                    active && styles.optionActive,
                   ]}
                 >
                   <Icon
                     name={active ? 'radiobox-marked' : 'radiobox-blank'}
-                    size={20}
+                    size={22}
                     color={active ? theme.colors.primary : muted}
                   />
                   <View style={styles.flex}>
@@ -396,7 +437,19 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                       </Text>
                     ) : null}
                   </View>
-                  <Text style={[styles.optionFee, { color: theme.colors.primary }]}>
+                  <Text
+                    style={[
+                      styles.optionFee,
+                      {
+                        color:
+                          option.fee > 0
+                            ? active
+                              ? theme.colors.primary
+                              : theme.colors.onSurface
+                            : AVAILABLE_COLOR,
+                      },
+                    ]}
+                  >
                     {option.fee > 0 ? taka(option.fee) : t('doctorProfile.free')}
                   </Text>
                 </Pressable>
@@ -406,7 +459,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
         ) : null}
 
         {/* ── Complaint: optional ── */}
-        <Text style={[styles.label, styles.labelSpaced, { color: theme.colors.onSurface }]}>
+        <Text style={[styles.heading, styles.headingSpaced, { color: theme.colors.onSurface }]}>
           {t('doctorProfile.chiefComplaint')}
         </Text>
         <CustomInput
@@ -420,6 +473,8 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
     );
   },
 );
+
+const TIME_GAP = 8;
 
 const styles = StyleSheet.create({
   flex: {
@@ -441,44 +496,54 @@ const styles = StyleSheet.create({
   noticeButton: {
     marginVertical: 0,
   },
-  label: {
+  // A quiet section name over a plain row — not a heading for a choice.
+  overline: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 14,
+    fontSize: 11.5,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
     marginBottom: 8,
+  },
+  heading: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 15.5,
+  },
+  headingSpaced: {
+    marginTop: 22,
+    marginBottom: 10,
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 18,
-    marginBottom: 8,
+    marginTop: 22,
+    marginBottom: 10,
   },
   labelInRow: {
-    marginBottom: 0,
     flexShrink: 1,
   },
-  labelSpaced: {
-    marginTop: 18,
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   link: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
+    fontSize: 13,
   },
   caption: {
     fontFamily: fontFamilies.regular,
     fontSize: 12,
   },
-  patientCard: {
+  patientRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    borderRadius: 14,
-    padding: 12,
+    gap: 10,
   },
   patientIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -493,23 +558,33 @@ const styles = StyleSheet.create({
   dayPill: {
     flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: 12,
-    paddingVertical: 10,
+    borderRadius: 14,
+    minHeight: 62,
+    paddingVertical: 6,
   },
-  dayText: {
+  // A day the doctor does not sit: no pill, only its date, faded.
+  dayOff: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+  },
+  dayName: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 11,
+  },
+  dayDate: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 17,
+    marginTop: 1,
+  },
+  faint: {
+    opacity: 0.6,
     fontFamily: fontFamilies.semibold,
-    fontSize: 12,
   },
-  disabled: {
-    opacity: 0.4,
-  },
-  dateLine: {
-    marginTop: 8,
-  },
-  selectedTime: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12,
+  dayOffText: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 9.5,
   },
   loader: {
     paddingVertical: 20,
@@ -537,79 +612,94 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     borderWidth: 1,
     borderRadius: 14,
-    paddingVertical: 12,
+    paddingVertical: 11,
     paddingHorizontal: 12,
     gap: 2,
   },
+  slotActive: {
+    borderWidth: 1.5,
+  },
+  // A full window stays in its place so the day reads whole, but drawn as an empty outline.
+  slotFull: {
+    backgroundColor: 'transparent',
+    borderStyle: 'dashed',
+  },
   slotTime: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 13,
+    fontSize: 14,
   },
-  subSlotBox: {
-    borderWidth: 1,
-    borderRadius: 14,
+  slotCount: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 12,
+  },
+  subSlots: {
     marginTop: 12,
-    paddingHorizontal: 12,
   },
   subSlotHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 12,
+    minHeight: 48,
+    borderRadius: 14,
+    paddingHorizontal: 12,
   },
   subSlotTitle: {
     flex: 1,
     fontFamily: fontFamilies.semibold,
     fontSize: 13,
   },
+  subSlotState: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 12,
+  },
   timeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    paddingBottom: 12,
+    gap: TIME_GAP,
+    marginTop: 10,
   },
   time: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: 7,
-    paddingHorizontal: 10,
+    borderRadius: 12,
+    paddingHorizontal: 4,
+  },
+  // Until the grid is measured (one frame), close to the measured sizes.
+  timeFallback: {
+    flexBasis: '22.5%',
+  },
+  timeAutoFallback: {
+    flexBasis: '47%',
   },
   timeText: {
-    fontFamily: fontFamilies.medium,
-    fontSize: 12,
+    fontFamily: fontFamilies.semibold,
+    fontSize: 13,
   },
   struck: {
     textDecorationLine: 'line-through',
   },
-  selectedBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 12,
-  },
-  selectedText: {
-    flex: 1,
-    fontFamily: fontFamilies.medium,
-    fontSize: 12.5,
-  },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 8,
+    borderRadius: 16,
+    paddingVertical: 13,
+    paddingHorizontal: 14,
+    marginBottom: 10,
+  },
+  optionActive: {
+    borderWidth: 1.5,
   },
   optionTitle: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 13.5,
+    fontSize: 14.5,
   },
   optionFee: {
     fontFamily: fontFamilies.bold,
-    fontSize: 14,
+    fontSize: 15,
   },
 });
 

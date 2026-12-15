@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
   formatLongDate,
+  fromISODate,
   getFileUrl,
   stripHonorific,
   to12Hour,
@@ -161,16 +161,24 @@ export const DoctorDetails = observer(() => {
   const feeLabel =
     currentFee > 0 ? taka(currentFee) : viewModel.selectedOption ? t('doctorProfile.free') : '—';
 
-  const stats = [
-    {
-      label: t('doctorProfile.experience'),
-      value: experienceYears
-        ? t('doctorProfile.yearsShort', { count: experienceYears })
-        : detail?.experience || '—',
-    },
-    { label: t('doctorProfile.office'), value: officeName || '—' },
-    { label: t('doctorProfile.fee'), value: feeLabel },
-  ];
+  const experienceText = experienceYears
+    ? t('doctorProfile.yearsShort', { count: experienceYears })
+    : detail?.experience || '';
+  const specialty = detail?.doctorSpecialty || doctor?.specialty || '';
+
+  // The bar's line: what is chosen, so the booking can be read before it is confirmed.
+  const chosenDay = viewModel.date ? fromISODate(viewModel.date) : null;
+  const chosenLine = viewModel.canBook
+    ? [
+        chosenDay
+          ? `${t(`days.${chosenDay.getDay()}`)}, ${chosenDay.getDate()} ${monthNames[chosenDay.getMonth()] ?? ''}`
+          : '',
+        viewModel.selectedSlot ? to12Hour(viewModel.bookingTime) : '',
+        viewModel.selectedOption ? t(viewModel.selectedOption.labelKey) : '',
+      ]
+        .filter(Boolean)
+        .join('  ·  ')
+    : '';
 
   const summary = [
     { label: t('doctorProfile.patient'), value: viewModel.patient?.fullName || '—' },
@@ -212,15 +220,15 @@ export const DoctorDetails = observer(() => {
               type={photoUri ? 'image' : 'text'}
               value={photoUri || stripHonorific(displayName) || '?'}
               fallback={stripHonorific(displayName)}
-              size={64}
+              size={54}
             />
             <View style={styles.flex}>
               <Text style={[styles.name, { color: theme.colors.onSurface }]}>
                 {displayName || t('common.na')}
               </Text>
-              {detail?.doctorSpecialty || doctor?.specialty ? (
-                <Text style={[styles.specialty, { color: theme.colors.primary }]}>
-                  {detail?.doctorSpecialty || doctor?.specialty}
+              {specialty || officeName ? (
+                <Text numberOfLines={2} style={[styles.specialty, { color: theme.colors.primary }]}>
+                  {[specialty, officeName].filter(Boolean).join('  ·  ')}
                 </Text>
               ) : null}
               {doctor?.reviewCount ? (
@@ -233,47 +241,22 @@ export const DoctorDetails = observer(() => {
                   <RatingChip average={doctor?.averageRating} count={doctor?.reviewCount} />
                 </Pressable>
               ) : null}
-              {detail?.experience ? (
-                <View style={styles.inline}>
-                  {/* Not a star: the rating chip above is the only one in the header. */}
-                  <Icon name="briefcase-outline" size={13} color={muted} />
-                  <Text style={[styles.caption, { color: muted }]}>
-                    {t('doctorProfile.experienceLine', { experience: detail.experience })}
-                  </Text>
-                </View>
-              ) : null}
             </View>
           </View>
 
-          <View style={styles.stats}>
-            {stats.map(stat => (
-              <View key={stat.label} style={[styles.stat, { backgroundColor: theme.colors.background }]}>
-                <Text numberOfLines={1} style={[styles.statValue, { color: theme.colors.onSurface }]}>
-                  {stat.value}
-                </Text>
-                <Text numberOfLines={1} style={[styles.statLabel, { color: muted }]}>
-                  {stat.label}
-                </Text>
-              </View>
-            ))}
-          </View>
-
-          {officeName ? (
-            <View style={[styles.practice, { borderTopColor: theme.colors.outlineVariant }]}>
-              <View style={[styles.practiceIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-                <Icon name="hospital-building" size={18} color={theme.colors.primary} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={[styles.statLabel, { color: muted }]}>
-                  {t('doctorProfile.practicingAt')}
-                </Text>
-                <Text style={[styles.practiceName, { color: theme.colors.onSurface }]}>
-                  {officeName}
-                </Text>
-                {detail?.departmentName ? (
-                  <Text style={[styles.caption, { color: muted }]}>{detail.departmentName}</Text>
+          {/* Plain facts, not tiles: nothing here is tapped. Department and the
+              rest of the profile are under About. */}
+          {experienceText || feeLabel !== '—' ? (
+            <View style={[styles.facts, { borderTopColor: theme.colors.outlineVariant }]}>
+              <Text style={[styles.factsText, { color: muted }]}>
+                {experienceText ? t('doctorProfile.experienceLine', { experience: experienceText }) : ''}
+                {experienceText && feeLabel !== '—' ? '  ·  ' : ''}
+                {feeLabel !== '—' ? (
+                  <Text style={[styles.factsStrong, { color: theme.colors.onSurface }]}>
+                    {currentFee > 0 ? t('doctorProfile.feeLine', { fee: feeLabel }) : feeLabel}
+                  </Text>
                 ) : null}
-              </View>
+              </Text>
             </View>
           ) : null}
         </View>
@@ -333,7 +316,18 @@ export const DoctorDetails = observer(() => {
             },
           ]}
         >
-          {viewModel.canBook ? null : (
+          {viewModel.canBook ? (
+            <View style={styles.chosenRow}>
+              <Text numberOfLines={1} style={[styles.chosenText, { color: theme.colors.onSurface }]}>
+                {chosenLine}
+              </Text>
+              <Pressable onPress={viewModel.clearSelection} hitSlop={10} accessibilityRole="button">
+                <Text style={[styles.clear, { color: theme.colors.primary }]}>
+                  {t('doctorProfile.clear')}
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
             <Text style={[styles.caption, styles.footerHint, { color: muted }]}>
               {t('doctorProfile.selectFirst')}
             </Text>
@@ -345,8 +339,8 @@ export const DoctorDetails = observer(() => {
             style={styles.footerButton}
           >
             {currentFee > 0
-              ? `${t('doctorProfile.appointment')}  •  ${taka(currentFee)}`
-              : t('doctorProfile.appointment')}
+              ? `${t('doctorProfile.bookAppointment')}  ·  ${taka(currentFee)}`
+              : t('doctorProfile.bookAppointment')}
           </CustomButton>
         </View>
       ) : null}
@@ -428,7 +422,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 14,
   },
   profileRow: {
@@ -438,62 +432,28 @@ const styles = StyleSheet.create({
   },
   name: {
     fontFamily: fontFamilies.bold,
-    fontSize: 17,
+    fontSize: 16.5,
   },
   specialty: {
     fontFamily: fontFamilies.medium,
     fontSize: 13,
     marginTop: 2,
   },
-  inline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
-  },
   caption: {
     fontFamily: fontFamilies.regular,
     fontSize: 12,
   },
-  stats: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 14,
+  facts: {
+    borderTopWidth: 1,
+    marginTop: 12,
+    paddingTop: 10,
   },
-  stat: {
-    flex: 1,
-    alignItems: 'center',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-  },
-  statValue: {
-    fontFamily: fontFamilies.semibold,
+  factsText: {
+    fontFamily: fontFamilies.regular,
     fontSize: 13,
   },
-  statLabel: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  practice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderTopWidth: 1,
-    marginTop: 14,
-    paddingTop: 12,
-  },
-  practiceIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  practiceName: {
+  factsStrong: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 13.5,
   },
   tabs: {
     flexDirection: 'row',
@@ -524,9 +484,24 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 6,
   },
+  chosenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 6,
+  },
+  chosenText: {
+    flex: 1,
+    fontFamily: fontFamilies.semibold,
+    fontSize: 13,
+  },
+  clear: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 13,
+  },
   footerButton: {
     marginVertical: 0,
-    borderRadius: 12,
+    borderRadius: 14,
   },
   sheetTitle: {
     fontFamily: fontFamilies.bold,
