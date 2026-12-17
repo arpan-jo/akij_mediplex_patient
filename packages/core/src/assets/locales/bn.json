@@ -1568,6 +1568,8 @@
     "medicineCount": "{{count}}টি ওষুধ",
     "medicineCount_plural": "{{count}}টি ওষুধ",
     "notTaken": "{{count}}টি বাকি",
+    "missedHint": "{{time}}-এ খাওয়া হয়নি · খেয়ে থাকলে টিক দিন",
+    "changedFrom": "আগে ছিল {{time}}",
     "showMore": "আরও {{count}}টি দেখুন",
     "course": {
       "daily": "প্রতিদিন",

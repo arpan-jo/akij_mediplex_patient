@@ -1568,6 +1568,8 @@
     "medicineCount": "{{count}} medicine",
     "medicineCount_plural": "{{count}} medicines",
     "notTaken": "{{count}} not taken",
+    "missedHint": "Missed at {{time}} · tick it if you took it",
+    "changedFrom": "Changed from {{time}}",
     "showMore": "Show {{count}} more",
     "course": {
       "daily": "Every day",
