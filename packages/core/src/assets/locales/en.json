@@ -1204,6 +1204,8 @@
     "discount": "{{amount}} discount",
     "validUntil": "Valid until {{date}}",
     "couponHint": "Use this code at the counter on your next bill.",
+    "downloadCoupon": "Download coupon",
+    "downloadFailed": "Could not download the coupon",
     "expired": "This link has expired",
     "closed": "Feedback is closed",
     "unavailable": "Feedback is not available for this bill",

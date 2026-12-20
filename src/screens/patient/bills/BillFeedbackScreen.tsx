@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,16 @@ import { RouteProp, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { FEEDBACK_COMMENT_MAX, FEEDBACK_SCORES, FeedbackCoupon, FeedbackQuestion, FeedbackScore, formatTaka } from '@app/core';
+import {
+  FEEDBACK_COMMENT_MAX,
+  FEEDBACK_SCORES,
+  FeedbackCoupon,
+  FeedbackQuestion,
+  FeedbackScore,
+  formatTaka,
+  saveBase64File,
+  useStores,
+} from '@app/core';
 import { CustomButton, CustomInput, fontFamilies } from '@app/ui';
 import Code128Barcode from '../../../components/Code128Barcode';
 import { useMonthNames } from '../../../hooks/useMonthNames';
@@ -14,6 +23,7 @@ import { BillsStackParamList } from '../../../navigation/BillsStackNavigator';
 import { DetailCard, RecordDetailScreen } from '../reports/RecordDetail';
 import RecordState from '../reports/RecordState';
 import { formatRecordDate } from '../reports/reportsUi';
+import CouponImage, { couponPngOf } from './CouponImage';
 import FeedbackFace, { FEEDBACK_MOODS } from './FeedbackFace';
 import { FeedbackDraft, useBillFeedback } from './useBillFeedback';
 
@@ -165,44 +175,87 @@ const SentHeader = ({ title }: { title: string }) => {
   );
 };
 
-/** The thank-you coupon as a ticket: what it gives and until when, then the code to show or scan at the counter. */
-const CouponTicket = ({ coupon }: { coupon: FeedbackCoupon }) => {
+/**
+ * The thank-you coupon as a ticket: what it gives and until when, then the code
+ * to show or scan at the counter. It can be saved to the phone as a picture.
+ */
+const CouponTicket = ({ coupon, hospitalName }: { coupon: FeedbackCoupon; hospitalName?: string }) => {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { toastStore } = useStores();
   const months = useMonthNames();
+  const imageRef = useRef<Svg>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const validTo = formatRecordDate(coupon?.validTo, months);
+  const validity = validTo ? t('feedback.validUntil', { date: validTo }) : '';
   const amount = coupon?.isPercent ? `${coupon?.discountValue ?? 0}%` : formatTaka(coupon?.discountValue);
+  const discount = t('feedback.discount', { amount });
   const onTop = { color: theme.colors.onPrimary };
   const notch = { backgroundColor: theme.colors.background };
 
+  const saveCoupon = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const png = await couponPngOf(imageRef?.current);
+      const isSaved = await saveBase64File(png, `coupon-${coupon?.code?.replace(/[^\w-]+/g, '_') ?? ''}.png`);
+      // Not saved means the phone's own viewer has opened on it.
+      if (isSaved) toastStore?.show(t('fileViewer.downloaded'), 'success');
+    } catch (e: any) {
+      console.log('saveCoupon error ==>', e?.message);
+      toastStore?.show(t('feedback.downloadFailed'), 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
-    <View style={[styles.ticket, { backgroundColor: theme.colors.surface }]}>
-      <View style={[styles.ticketTop, { backgroundColor: theme.colors.primary }]}>
-        <View style={styles.couponTop}>
-          <Icon name="gift-outline" size={18} color={theme.colors.onPrimary} />
-          <Text style={[styles.couponTitle, onTop]}>{t('feedback.couponTitle')}</Text>
+    <>
+      <View style={[styles.ticket, { backgroundColor: theme.colors.surface }]}>
+        <View style={[styles.ticketTop, { backgroundColor: theme.colors.primary }]}>
+          <View style={styles.couponTop}>
+            <Icon name="gift-outline" size={18} color={theme.colors.onPrimary} />
+            <Text style={[styles.couponTitle, onTop]}>{t('feedback.couponTitle')}</Text>
+          </View>
+          <Text style={[styles.discount, onTop]}>{discount}</Text>
+          {validity ? <Text style={[styles.couponNote, onTop]}>{validity}</Text> : null}
         </View>
-        <Text style={[styles.discount, onTop]}>{t('feedback.discount', { amount })}</Text>
-        {validTo ? (
-          <Text style={[styles.couponNote, onTop]}>{t('feedback.validUntil', { date: validTo })}</Text>
-        ) : null}
+        {/* Where the ticket tears: a notch in each side. */}
+        <View>
+          <View style={[styles.notch, styles.notchLeft, notch]} />
+          <View style={[styles.notch, styles.notchRight, notch]} />
+        </View>
+        <View style={styles.ticketBottom}>
+          {/* Black on white in both themes, or a scanner cannot read it. */}
+          <View style={styles.barcode}>
+            <Code128Barcode value={coupon?.code} height={60} align="center" />
+            <Text selectable style={styles.code}>
+              {coupon?.code}
+            </Text>
+          </View>
+          <Text style={[styles.couponNote, { color: theme.colors.onSurfaceVariant }]}>{t('feedback.couponHint')}</Text>
+        </View>
       </View>
-      {/* Where the ticket tears: a notch in each side. */}
       <View>
-        <View style={[styles.notch, styles.notchLeft, notch]} />
-        <View style={[styles.notch, styles.notchRight, notch]} />
+        <CouponImage
+          svgRef={imageRef}
+          coupon={coupon}
+          hospitalName={hospitalName}
+          discount={discount}
+          validity={validity}
+        />
+        <CustomButton
+          mode="contained"
+          icon="download"
+          onPress={saveCoupon}
+          loading={isSaving}
+          disabled={isSaving}
+          style={styles.submit}
+        >
+          {t('feedback.downloadCoupon')}
+        </CustomButton>
       </View>
-      <View style={styles.ticketBottom}>
-        {/* Black on white in both themes, or a scanner cannot read it. */}
-        <View style={styles.barcode}>
-          <Code128Barcode value={coupon?.code} height={60} align="center" />
-          <Text selectable style={styles.code}>
-            {coupon?.code}
-          </Text>
-        </View>
-        <Text style={[styles.couponNote, { color: theme.colors.onSurfaceVariant }]}>{t('feedback.couponHint')}</Text>
-      </View>
-    </View>
+    </>
   );
 };
 
@@ -255,9 +308,6 @@ export const BillFeedbackScreen = () => {
         <>
           <View style={[styles.hero, { backgroundColor: theme.colors.primaryContainer }]}>
             <View style={styles.heroText}>
-              {feedback?.hospitalName ? (
-                <Text style={[styles.hospital, { color: theme.colors.onPrimaryContainer }]}>{feedback?.hospitalName}</Text>
-              ) : null}
               <Text style={[styles.heading, { color: theme.colors.onSurface }]}>{t('feedback.heading')}</Text>
               <Text style={[styles.intro, { color: theme.colors.onSurfaceVariant }]}>{t('feedback.intro')}</Text>
             </View>
@@ -277,7 +327,7 @@ export const BillFeedbackScreen = () => {
       ) : status === 'submitted' ? (
         <>
           <SentHeader title={t(viewModel?.isJustSent ? 'feedback.thanks' : 'feedback.alreadySent')} />
-          {feedback?.coupon ? <CouponTicket coupon={feedback?.coupon} /> : null}
+          {feedback?.coupon ? <CouponTicket coupon={feedback?.coupon} hospitalName={feedback?.hospitalName} /> : null}
         </>
       ) : status === 'expired' ? (
         <RecordState icon="clock-outline" title={t('feedback.expired')} />
@@ -300,10 +350,6 @@ const styles = StyleSheet.create({
   },
   heroText: {
     flex: 1,
-  },
-  hospital: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
   },
   heading: {
     fontFamily: fontFamilies.bold,
