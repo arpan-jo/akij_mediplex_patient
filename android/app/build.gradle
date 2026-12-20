@@ -91,8 +91,8 @@ android {
         applicationId "com.ibos.hms"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
-        versionName "1.8"
+        versionCode 9
+        versionName "1.9"
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
     signingConfigs {
