@@ -134,7 +134,7 @@ export const RescheduleSheet = memo<RescheduleSheetProps>(function RescheduleShe
         <Text style={[styles.label, { color: theme.colors.onSurface }]}>{t('reschedule.pickSlot')}</Text>
         {viewModel.isSlotsLoading ? (
           <View style={styles.state}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : viewModel.slotsError !== null ? (
           <View style={[styles.empty, { borderColor: theme.colors.outlineVariant }]}>
@@ -238,11 +238,11 @@ export const RescheduleSheet = memo<RescheduleSheetProps>(function RescheduleShe
         </CustomButton>
         <CustomButton
           mode="contained"
-          icon="calendar-check"
           onPress={viewModel.submit}
           disabled={!viewModel.canSubmit}
           loading={viewModel.isSaving}
-          style={styles.action}
+          style={styles.confirmAction}
+          labelStyle={styles.confirmLabel}
         >
           {t('reschedule.confirm')}
         </CustomButton>
@@ -400,6 +400,13 @@ const styles = StyleSheet.create({
   },
   action: {
     flex: 1,
+  },
+  // Wider than Cancel and without an icon: the long Bangla label has to fit a 360dp phone.
+  confirmAction: {
+    flex: 1.8,
+  },
+  confirmLabel: {
+    marginHorizontal: 12,
   },
 });
 

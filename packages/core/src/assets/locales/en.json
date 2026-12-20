@@ -543,7 +543,7 @@
     "tabPersonal": "Personal",
     "tabMedical": "Medical",
     "tabAllergies": "Allergies",
-    "idLabel": "ID: {{id}}",
+    "codeLabel": "Patient code: {{code}}",
     "years": "{{count}} yrs",
     "fullName": "Full Name",
     "dateOfBirth": "Date of Birth",

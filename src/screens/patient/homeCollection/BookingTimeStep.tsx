@@ -39,7 +39,7 @@ export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel; onAddFami
 
       {viewModel?.isSlotsLoading ? (
         <View style={styles.state}>
-          <ActivityIndicator size="small" color={theme.colors.primary} />
+          <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
         </View>
       ) : viewModel?.slotsError !== null ? (
         <View style={[styles.box, { borderColor: theme.colors.outlineVariant }]}>

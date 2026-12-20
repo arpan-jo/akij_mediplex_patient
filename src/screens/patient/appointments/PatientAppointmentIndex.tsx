@@ -172,8 +172,9 @@ export const PatientAppointmentIndex = observer(() => {
           <RefreshControl
             refreshing={viewModel.isRefreshing}
             onRefresh={handleRefresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
+            colors={[theme.colors.onPrimaryContainer]}
+            tintColor={theme.colors.onPrimaryContainer}
+            progressBackgroundColor={theme.colors.surface}
           />
         }
       >
@@ -181,7 +182,7 @@ export const PatientAppointmentIndex = observer(() => {
         <TodayQueueCard entries={queue.entries} />
         {viewModel.isLoading ? (
           <View style={styles.state}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : viewModel.error !== null ? (
           <View style={styles.state}>

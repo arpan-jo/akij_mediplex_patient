@@ -52,7 +52,7 @@ export const AppLightTheme = {
     surfaceVariant: '#EDF2F2',
     onSurface: '#14201F',
     onSurfaceVariant: '#55595C',
-    outline: '#9AA6A7', // the edge of a field
+    outline: '#7A8889', // the edge of a field: 3.7:1 on white
     outlineVariant: '#E2E8E8',
     error: '#B3261E',
     // A note that asks the patient to do something, short of an error (amber).

@@ -15,7 +15,7 @@ import {
   useStores,
 } from '@app/core';
 import { applyUnreadMessages, unreadMessagesSession } from '../../../hooks/useUnreadMessages';
-import { nextAppointmentOf, reportCountsOf } from './dashboardUi';
+import { nextAppointmentOf, readySectionOf, reportCountsOf } from './dashboardUi';
 
 interface DashboardLists {
   appointments: AppointmentSummary[];
@@ -126,6 +126,10 @@ export const useDashboard = () => {
     () => reportCountsOf([...(lists.pathology ?? []), ...(lists.radiology ?? [])]),
     [lists.pathology, lists.radiology],
   );
+  const readySection = useMemo(
+    () => readySectionOf(lists.pathology, lists.radiology),
+    [lists.pathology, lists.radiology],
+  );
   const dueTotal = useMemo(() => totalDueOf(lists.bills), [lists.bills]);
 
   return {
@@ -137,6 +141,8 @@ export const useDashboard = () => {
     next,
     pendingReports: reports.pending,
     readyReports: reports.ready,
+    /** Where those ready ones are, for the row that opens them. */
+    readySection,
     dueTotal,
     unreadMessages: notificationStore.unreadMessages,
     refresh: () => load(true),

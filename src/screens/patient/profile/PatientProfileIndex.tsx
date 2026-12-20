@@ -121,7 +121,7 @@ export const PatientProfileIndex = observer(() => {
         <ScreenHeader title={t('patientProfile.title')} leading="back" />
         {viewModel.isProfileLoading ? (
           <View style={styles.stateWrap}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : viewModel.hasNoProfile ? (
           isEmailAccount ? (

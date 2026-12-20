@@ -174,6 +174,8 @@ export const ProfileEditScreen = observer(() => {
           ?.navigate('HomeTab', {
             screen: 'DoctorDetails',
             params: { employeeId: returnToDoctorId },
+            // The directory under it, or Back from "Booking confirmed" has nowhere to go.
+            initial: false,
           });
       }
     })();
@@ -243,7 +245,7 @@ export const ProfileEditScreen = observer(() => {
       >
         {isWaitingForProfile ? (
           <View style={styles.loading}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : null}
         <ScrollView

@@ -76,8 +76,9 @@ export const HomeCollectionIndex = () => {
           <RefreshControl
             refreshing={viewModel.isRefreshing}
             onRefresh={viewModel.refresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
+            colors={[theme.colors.onPrimaryContainer]}
+            tintColor={theme.colors.onPrimaryContainer}
+            progressBackgroundColor={theme.colors.surface}
           />
         }
       >

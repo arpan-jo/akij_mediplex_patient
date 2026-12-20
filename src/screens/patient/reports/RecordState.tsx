@@ -36,7 +36,7 @@ export const RecordState = ({
   if (loading) {
     return (
       <View style={styles.state}>
-        <ActivityIndicator size="small" color={theme.colors.primary} />
+        <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
       </View>
     );
   }

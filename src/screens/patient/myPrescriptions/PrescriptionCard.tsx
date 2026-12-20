@@ -147,7 +147,7 @@ export const PrescriptionCard = memo<PrescriptionCardProps>(function Prescriptio
             style={[styles.iconButton, { backgroundColor: theme.colors.surfaceVariant }]}
           >
             {isDownloading ? (
-              <ActivityIndicator size={14} color={theme.colors.primary} />
+              <ActivityIndicator size={14} color={theme.colors.onPrimaryContainer} />
             ) : (
               <Icon name="download-outline" size={17} color={theme.colors.onPrimaryContainer} />
             )}

@@ -78,18 +78,11 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
           <Text numberOfLines={2} style={[styles.name, { color: ink }]}>
             {profile?.fullName || t('patientProfile.title')}
           </Text>
-          {/* A profile not saved yet has neither. */}
-          {profile?.patientProfileId ? (
-            <Text numberOfLines={1} style={[styles.meta, { color: withAlpha(ink, 0.8) }]}>
-              {t('patientProfile.idLabel', { id: `PT-${profile.patientProfileId}` })}
-            </Text>
-          ) : null}
+          {/* The hospital's own code, as everywhere else in the app. A profile not saved yet has none. */}
           {profile?.patientCode ? (
-            <View style={[styles.codePill, glass]}>
-              <Text numberOfLines={1} style={[styles.codeText, { color: ink }]}>
-                {profile.patientCode}
-              </Text>
-            </View>
+            <Text numberOfLines={1} style={[styles.meta, { color: withAlpha(ink, 0.8) }]}>
+              {t('patientProfile.codeLabel', { code: profile.patientCode })}
+            </Text>
           ) : null}
         </View>
 
@@ -172,18 +165,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.regular,
     fontSize: 11.5,
     marginTop: 2,
-  },
-  codePill: {
-    alignSelf: 'flex-start',
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    marginTop: 5,
-  },
-  codeText: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 10,
-    letterSpacing: 0.3,
   },
   editButton: {
     width: 36,

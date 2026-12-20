@@ -163,7 +163,7 @@ export const PrescriptionAttachments = memo<PrescriptionAttachmentsProps>(
 
         {isLoading ? (
           <View style={styles.loader}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : attachments?.length ? (
           attachments.map((attachment, index) => (

@@ -114,7 +114,7 @@ export const DoctorDetails = observer(() => {
       <SafeAreaView edges={['top', 'left', 'right']} style={containerStyle}>
         <ScreenHeader title={t('doctorProfile.title')} leading="back" />
         <View style={styles.centered}>
-          <ActivityIndicator color={theme.colors.primary} />
+          <ActivityIndicator color={theme.colors.onPrimaryContainer} />
         </View>
       </SafeAreaView>
     );

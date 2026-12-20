@@ -141,14 +141,15 @@ export const PatientFollowUpIndex = observer(() => {
           <RefreshControl
             refreshing={viewModel.isRefreshing}
             onRefresh={viewModel.refresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
+            colors={[theme.colors.onPrimaryContainer]}
+            tintColor={theme.colors.onPrimaryContainer}
+            progressBackgroundColor={theme.colors.surface}
           />
         }
       >
         {viewModel.isLoading ? (
           <View style={styles.state}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : error ? (
           // A failed read must not look like "no follow-ups" — the portal tells them apart too.
@@ -209,8 +210,10 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 14,
   },
+  // As wide as its label first, then a share of what is left: equal tabs cut the longest label.
   tab: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

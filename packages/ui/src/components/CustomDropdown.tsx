@@ -227,7 +227,7 @@ export function CustomDropdown<T extends string = string>({
 
         {loading ? (
           <View style={styles.stateWrap}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : (
           <ScrollView

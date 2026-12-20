@@ -25,8 +25,11 @@ export type ReportsSavedTo = { section: 'prescriptions' | 'pathology' | 'radiolo
  */
 export type ReportsForBill = { code: string; at: number };
 
+/** A section asked for by name — Home's "Reports ready" opens the one they are in. */
+export type ReportsOpenAt = { section: 'pathology' | 'radiology'; at: number };
+
 export type ReportsStackParamList = {
-  ReportsHome: { saved?: ReportsSavedTo; bill?: ReportsForBill } | undefined;
+  ReportsHome: { saved?: ReportsSavedTo; bill?: ReportsForBill; open?: ReportsOpenAt } | undefined;
   /**
    * One visit prescription, as the Reports page shows it. The list's own word on
    * whether the patient uploaded it, and from where: the detail call does not

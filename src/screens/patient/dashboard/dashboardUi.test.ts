@@ -1,5 +1,5 @@
 import { AppointmentSummary, LabTest } from '@app/core';
-import { nextAppointmentOf, reportCountsOf } from './dashboardUi';
+import { nextAppointmentOf, readySectionOf, reportCountsOf } from './dashboardUi';
 
 const visit = (over: Partial<AppointmentSummary>): AppointmentSummary =>
   ({
@@ -64,5 +64,24 @@ describe('reportCountsOf', () => {
 
   it('is zero for nothing', () => {
     expect(reportCountsOf(undefined)).toEqual({ pending: 0, ready: 0 });
+  });
+});
+
+describe('readySectionOf', () => {
+  const ready = [{ isReportReady: true }] as LabTest[];
+  const waiting = [{ isReportReady: false }] as LabTest[];
+
+  it('is pathology whenever it has a ready report', () => {
+    expect(readySectionOf(ready, ready)).toBe('pathology');
+    expect(readySectionOf(ready, [])).toBe('pathology');
+  });
+
+  it('is radiology when only radiology has one', () => {
+    expect(readySectionOf(waiting, ready)).toBe('radiology');
+  });
+
+  it('is pathology when neither has one, or nothing was read', () => {
+    expect(readySectionOf(waiting, waiting)).toBe('pathology');
+    expect(readySectionOf(undefined, null)).toBe('pathology');
   });
 });

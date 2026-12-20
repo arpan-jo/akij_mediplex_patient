@@ -224,7 +224,7 @@ export const CollectorHomeScreen = () => {
           {sectionTitle(t('collector.toVisit'), ahead.length)}
           <Pressable onPress={viewModel.refresh} hitSlop={8} accessibilityRole="button" style={styles.checked}>
             {viewModel?.isRefreshing ? (
-              <ActivityIndicator size={12} color={theme.colors.primary} />
+              <ActivityIndicator size={12} color={theme.colors.onPrimaryContainer} />
             ) : (
               <Icon name="refresh" size={14} color={theme.colors.onPrimaryContainer} />
             )}
@@ -545,8 +545,9 @@ export const CollectorHomeScreen = () => {
           <RefreshControl
             refreshing={!!viewModel?.isRefreshing}
             onRefresh={viewModel.refresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
+            colors={[theme.colors.onPrimaryContainer]}
+            tintColor={theme.colors.onPrimaryContainer}
+            progressBackgroundColor={theme.colors.surface}
           />
         }
       >

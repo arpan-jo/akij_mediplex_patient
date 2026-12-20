@@ -32,3 +32,12 @@ export const reportCountsOf = (tests: LabTest[] | null | undefined): { pending: 
   const ready = rows.filter(test => test?.isReportReady).length;
   return { pending: rows.length - ready, ready };
 };
+
+/** The Reports section the ready reports are in: radiology only when pathology has none ready. */
+export const readySectionOf = (
+  pathology: LabTest[] | null | undefined,
+  radiology: LabTest[] | null | undefined,
+): 'pathology' | 'radiology' =>
+  !pathology?.some(test => test?.isReportReady) && radiology?.some(test => test?.isReportReady)
+    ? 'radiology'
+    : 'pathology';

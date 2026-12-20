@@ -241,11 +241,6 @@ export const PatientPrescriptionIndex = observer(() => {
               value={photo || stripHonorific(member?.fullName)}
               fallback={stripHonorific(member?.fullName)}
               size={24}
-              style={{
-                backgroundColor: selected
-                  ? theme.colors.onPrimary
-                  : theme.colors.primaryContainer,
-              }}
             />
           ) : undefined
         }
@@ -304,7 +299,7 @@ export const PatientPrescriptionIndex = observer(() => {
 
   const emptyState = viewModel.isLoading ? (
     <View style={styles.state}>
-      <ActivityIndicator size="small" color={theme.colors.primary} />
+      <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
     </View>
   ) : viewModel.error !== null ? (
     <View style={styles.state}>
@@ -521,8 +516,9 @@ export const PatientPrescriptionIndex = observer(() => {
           <RefreshControl
             refreshing={viewModel.isRefreshing}
             onRefresh={viewModel.refresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
+            colors={[theme.colors.onPrimaryContainer]}
+            tintColor={theme.colors.onPrimaryContainer}
+            progressBackgroundColor={theme.colors.surface}
           />
         }
         contentContainerStyle={[

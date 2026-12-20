@@ -186,7 +186,7 @@ export const BookingTestsStep = memo<{ viewModel: NewLabOrderViewModel }>(functi
       ListFooterComponent={
         viewModel?.isLoadingMore ? (
           <View style={styles.more}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : null
       }

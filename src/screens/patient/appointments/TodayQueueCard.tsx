@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -10,6 +10,7 @@ import { statusTone } from './appointmentUi';
 interface TodayQueueCardProps {
   /** Today's appointments still waiting — nothing shows when there are none. */
   entries: TodayQueueEntry[];
+  style?: StyleProp<ViewStyle>;
 }
 
 /**
@@ -17,7 +18,7 @@ interface TodayQueueCardProps {
  * the token the doctor is seeing now, and how many are still ahead. It is
  * information, not a promise of a time.
  */
-export const TodayQueueCard = memo<TodayQueueCardProps>(function TodayQueueCard({ entries }) {
+export const TodayQueueCard = memo<TodayQueueCardProps>(function TodayQueueCard({ entries, style }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const live = statusTone('completed', theme.dark);
@@ -26,7 +27,7 @@ export const TodayQueueCard = memo<TodayQueueCardProps>(function TodayQueueCard(
   if (!entries?.length) return null;
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
+    <View style={[styles.card, { backgroundColor: theme.colors.surface }, style]}>
       <View style={styles.header}>
         <Icon name="timer-outline" size={17} color={theme.colors.onPrimaryContainer} />
         <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('appointments.queueTitle')}</Text>

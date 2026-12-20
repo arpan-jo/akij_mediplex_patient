@@ -205,7 +205,7 @@ export const PatientFindDoctorIndex = observer(() => {
     <View style={styles.searchStatus} accessibilityLiveRegion="polite">
       {isSearching ? (
         <>
-          <ActivityIndicator size={14} color={theme.colors.primary} />
+          <ActivityIndicator size={14} color={theme.colors.onPrimaryContainer} />
           <Text style={[styles.searchStatusMuted, { color: theme.colors.onSurfaceVariant }]}>
             {t('findDoctors.searching')}
           </Text>
@@ -240,7 +240,7 @@ export const PatientFindDoctorIndex = observer(() => {
       <View style={styles.flexSpacer} />
       {/* A new search on its way, with the last results still listed. */}
       {viewModel.isFetching && !viewModel.isLoading ? (
-        <ActivityIndicator size={14} color={theme.colors.primary} />
+        <ActivityIndicator size={14} color={theme.colors.onPrimaryContainer} />
       ) : null}
     </View>
   );
@@ -277,7 +277,7 @@ export const PatientFindDoctorIndex = observer(() => {
     if (isSearchMode && isSearching) {
       return (
         <View style={styles.listLoader}>
-          <ActivityIndicator size="small" color={theme.colors.primary} />
+          <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
         </View>
       );
     }
@@ -458,7 +458,7 @@ export const PatientFindDoctorIndex = observer(() => {
 
         {viewModel.isFilterOptionsLoading ? (
           <View style={styles.chipLoader}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : (
           <ScrollView
@@ -485,7 +485,7 @@ export const PatientFindDoctorIndex = observer(() => {
 
         {viewModel.isLoading ? (
           <View style={styles.listLoader}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : doctorCount > 0 ? (
           <>
