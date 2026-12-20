@@ -312,7 +312,7 @@ export const DoctorDetails = observer(() => {
             {
               backgroundColor: theme.colors.surface,
               borderTopColor: theme.colors.outlineVariant,
-              paddingBottom: insets.bottom + TAB_BAR_CLEARANCE - 24,
+              paddingBottom: insets.bottom + TAB_BAR_CLEARANCE - 14,
             },
           ]}
         >

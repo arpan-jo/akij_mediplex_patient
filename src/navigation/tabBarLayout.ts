@@ -6,4 +6,7 @@
  * pinned footer — on any screen that lives inside the tabs. It covers the bar's
  * height, its gap from the screen edge, and a little breathing room.
  */
-export const TAB_BAR_CLEARANCE = 100;
+export const TAB_BAR_CLEARANCE = 108;
+
+/** The air under the floating bar, above the phone's own navigation area. */
+export const TAB_BAR_GAP = 8;

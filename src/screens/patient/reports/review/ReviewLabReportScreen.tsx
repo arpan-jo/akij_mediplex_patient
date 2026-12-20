@@ -262,7 +262,7 @@ export const ReviewLabReportScreen = () => {
 
   const muted = theme.colors.onSurfaceVariant;
   // The Reports tab's bar floats over the bottom: the actions sit above it, as on the doctor's page.
-  const footerBottom = isKeyboardOpen ? 10 : insets.bottom + TAB_BAR_CLEARANCE - 24;
+  const footerBottom = isKeyboardOpen ? 10 : insets.bottom + TAB_BAR_CLEARANCE - 14;
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>

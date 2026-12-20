@@ -25,6 +25,7 @@ import ReportsStackNavigator, {
 import MoreScreen from '../screens/common/more/MoreScreen';
 import PatientDashboard from '../screens/patient/dashboard/PatientDashboard';
 import StethoscopeIcon from '../components/StethoscopeIcon';
+import { TAB_BAR_GAP } from './tabBarLayout';
 
 export type TabParamList = {
   /** The portal's dashboard — where the app opens, as the portal does since 2026-11-07. */
@@ -128,7 +129,7 @@ const TabIcon = ({ icon, filled, color }: { icon: TabConfig['icon']; filled: boo
     <Ionicons name={filled ? icon.filled : icon.outline} size={ICON_SIZE} color={color} />
   );
 
-/** One tab: a short teal bar grows in over the icon when the tab opens. */
+/** One tab: the icon sits on a soft teal pill that grows in when the tab opens. */
 const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
   const theme = useTheme();
   const progress = useRef(new Animated.Value(isFocused ? 1 : 0)).current;
@@ -159,7 +160,7 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
           style={[
             styles.indicator,
             {
-              backgroundColor: theme.colors.tertiary,
+              backgroundColor: theme.colors.primaryContainer,
               opacity: progress,
               transform: [
                 { scaleX: progress.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) },
@@ -203,8 +204,8 @@ const CustomTabBar = ({
         styles.bar,
         {
           backgroundColor: theme.colors.surface,
-          paddingBottom: insets.bottom + 8,
-          borderTopColor: theme.colors.outlineVariant,
+          bottom: insets.bottom + TAB_BAR_GAP,
+          borderColor: theme.colors.outlineVariant,
         },
       ]}
     >
@@ -267,16 +268,22 @@ export const TabNavigator = () => {
 };
 
 const styles = StyleSheet.create({
+  // A card floating over the screen's foot: content scrolls on behind it.
   bar: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+    left: 14,
+    right: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingTop: 10,
-    borderTopWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderRadius: 26,
+    elevation: 10,
+    shadowColor: '#000000',
+    shadowOpacity: 0.14,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
   item: {
     flex: 1,
@@ -285,17 +292,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   iconWrap: {
-    width: 60,
+    width: 52,
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
   indicator: {
-    position: 'absolute',
-    top: -3,
-    width: 18,
-    height: 3,
-    borderRadius: 2,
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
   },
   label: {
     fontSize: 11,

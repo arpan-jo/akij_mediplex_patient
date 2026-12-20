@@ -15,6 +15,7 @@ import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useSignOut } from '../../../hooks/useSignOut';
 import type { CollectorTab } from '../../../navigation/CollectorStackNavigator';
 import type { MainNavigationProp, MainParamList } from '../../../navigation/MainNavigator';
+import { TAB_BAR_CLEARANCE } from '../../../navigation/tabBarLayout';
 import type { TabParamList } from '../../../navigation/TabNavigator';
 import { useCollector } from '../../collector/CollectorContext';
 import { DashboardTone, useTone } from '../../patient/dashboard/DashboardTiles';
@@ -187,8 +188,7 @@ export const MoreScreen = observer(() => {
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        // Clears the tab bar, which lies over the screen.
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 92 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }]}
       >
         <Pressable
           onPress={() => openItem(GENERAL_MENU[0])}
