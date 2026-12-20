@@ -413,7 +413,7 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
 
       // A booking can move the registration to the doctor's hospital, and that
       // re-issues the patient code. Read the profile again, as the portal does,
-      // so the drawer and My Profile do not keep the old code.
+      // so More and My Profile do not keep the old code.
       PatientRepository.getProfile()
         .then(profile => {
           if (profile) profileStore.setPatientProfile(profile);

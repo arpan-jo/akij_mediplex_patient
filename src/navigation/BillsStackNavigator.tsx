@@ -18,7 +18,7 @@ export type BillsStackParamList = {
 
 const Stack = createNativeStackNavigator<BillsStackParamList>();
 
-/** Nested inside the drawer's "Bills" screen — its own back stack, own headers. */
+/** The "Bills" section — its own back stack, own headers. */
 export const BillsStackNavigator = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name="BillsList" component={PatientBillIndex} />

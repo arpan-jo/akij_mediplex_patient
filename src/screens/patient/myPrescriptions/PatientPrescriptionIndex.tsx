@@ -372,7 +372,7 @@ export const PatientPrescriptionIndex = observer(() => {
       <ScreenHeader
         title={t('myPrescriptions.title')}
         subtitle={subtitle}
-        leading="menu"
+        leading="back"
         right={
           <View style={styles.headerActions}>
             {/* Demo alarm, off since 2026-11-22 — see the AlarmSheet import.

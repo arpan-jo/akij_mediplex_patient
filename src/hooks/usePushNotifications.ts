@@ -11,17 +11,17 @@ import {
   watchPush,
 } from '@app/core';
 import { navigationRef } from '../navigation/navigationRef';
-import type { DrawerParamList } from '../navigation/DrawerNavigator';
+import type { MainParamList } from '../navigation/MainNavigator';
 import { openNotificationTarget } from '../screens/common/notifications/openNotificationTarget';
 import { useRefreshUnreadNotifications } from './useUnreadNotifications';
 
-/** Signed in, the root navigator is the drawer — what openNotificationTarget navigates. */
-const drawerRef = navigationRef as unknown as NavigationContainerRef<DrawerParamList>;
+/** Signed in, the root navigator is MainNavigator — what openNotificationTarget navigates. */
+const mainRef = navigationRef as unknown as NavigationContainerRef<MainParamList>;
 
 /** A tap that launched the app can come before navigation is ready: tried for a few seconds. */
 const openWhenReady = (target: NotificationTarget, tries = 20) => {
-  if (drawerRef?.isReady?.()) {
-    openNotificationTarget(drawerRef, target);
+  if (mainRef?.isReady?.()) {
+    openNotificationTarget(mainRef, target);
   } else if (tries > 0) {
     setTimeout(() => openWhenReady(target, tries - 1), 250);
   }

@@ -90,7 +90,7 @@ interface RecordDetailScreenProps {
   headerRight?: ReactNode;
   /**
    * Room under the last card. The default leaves room for the tab bar; a screen
-   * opened from the drawer (no tab bar) passes `insets.bottom + 24`.
+   * opened as a section (no tab bar) passes `insets.bottom + 24`.
    */
   bottomPadding?: number;
   /** The screen's main action, pinned under the scroll (above the keyboard) once the record is read. */

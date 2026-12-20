@@ -22,6 +22,7 @@ import AppointmentsStackNavigator, {
 import ReportsStackNavigator, {
   ReportsStackParamList,
 } from './ReportsStackNavigator';
+import MoreScreen from '../screens/common/more/MoreScreen';
 import PatientDashboard from '../screens/patient/dashboard/PatientDashboard';
 import StethoscopeIcon from '../components/StethoscopeIcon';
 
@@ -32,6 +33,8 @@ export type TabParamList = {
   ActivityTab: NavigatorScreenParams<AppointmentsStackParamList> | undefined;
   ReportsTab: NavigatorScreenParams<ReportsStackParamList> | undefined;
   ProfileTab: NavigatorScreenParams<ProfileStackParamList> | undefined;
+  /** Every section of the app as a grid, and Logout. */
+  MoreTab: undefined;
 };
 
 type TabConfig = {
@@ -44,7 +47,7 @@ type TabConfig = {
   icon: { outline: string; filled: string } | 'stethoscope';
   component: React.ComponentType<any>;
   /**
-   * A route with no button: the header avatar, the drawer, links and the
+   * A route with no button: the header avatar, the More tab, links and the
    * "complete your profile" prompt still open it.
    */
   hidden?: boolean;
@@ -52,12 +55,12 @@ type TabConfig = {
 
 /**
  * The tab bar — Home, Doctors, Appointments, Reports: what a patient opens
- * most. Profile stays a tab route but has no button; the avatar at the top of
- * Home and Find Doctors opens it, as does the drawer. Home comes first, so the
+ * most, then More for everything else. Profile stays a tab route but has no button; the avatar at the top of
+ * Home and Find Doctors opens it, as does More. Home comes first, so the
  * app opens on it, as the portal opens on its dashboard. The route names stay
  * as they were so existing `navigate('MainTabs', { screen: ... })` calls keep
  * working (`HomeTab` is Find Doctors, from before there was a home screen).
- * The drawer entries of the same names focus these tabs, so each screen exists
+ * More's entries of the same names focus these tabs, so each screen exists
  * exactly once whichever entry point is used.
  */
 export const TABS: TabConfig[] = [
@@ -91,6 +94,12 @@ export const TABS: TabConfig[] = [
     icon: { outline: 'person-outline', filled: 'person' },
     component: ProfileStackNavigator,
     hidden: true,
+  },
+  {
+    name: 'MoreTab',
+    titleKey: 'tabs.more',
+    icon: { outline: 'grid-outline', filled: 'grid' },
+    component: MoreScreen,
   },
 ];
 

@@ -5,7 +5,6 @@ import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -28,7 +27,7 @@ import {
 } from '@app/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
 import NotificationBell from '../../../components/NotificationBell';
-import { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { FindDoctorsStackParamList } from '../../../navigation/FindDoctorsStackNavigator';
 import { TAB_BAR_CLEARANCE } from '../../../navigation/tabBarLayout';
 import { useFindDoctorsViewModel } from './useFindDoctorsViewModel';
@@ -113,7 +112,7 @@ export const PatientFindDoctorIndex = observer(() => {
   );
 
   useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
-  // The profile's name first, as the portal's header and the drawer have it —
+  // The profile's name first, as the portal's header and More have it —
   // the account's own name is whatever was typed at sign-up ("dev.alamin").
   const userName =
     profileStore?.patientProfileData?.fullName?.trim() ||
@@ -134,7 +133,7 @@ export const PatientFindDoctorIndex = observer(() => {
   const handleProfile = useCallback(
     () =>
       navigation
-        ?.getParent?.<DrawerNavigationProp<DrawerParamList>>()
+        ?.getParent?.<MainNavigationProp>()
         ?.navigate?.('MainTabs', {
           screen: 'ProfileTab',
           params: { screen: 'ProfileMain', pop: true },
@@ -153,7 +152,7 @@ export const PatientFindDoctorIndex = observer(() => {
   const handleNotifications = useCallback(
     () =>
       navigation
-        .getParent<DrawerNavigationProp<DrawerParamList>>()
+        .getParent<MainNavigationProp>()
         ?.navigate('Notifications'),
     [navigation],
   );
@@ -345,7 +344,6 @@ export const PatientFindDoctorIndex = observer(() => {
         <ScreenHeader
           title={t('findDoctors.title')}
           subtitle={headerGreeting}
-          leading="menu"
           right={
             <View style={styles.headerActions}>
               <NotificationBell onPress={handleNotifications} />

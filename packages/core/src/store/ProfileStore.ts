@@ -70,7 +70,7 @@ export const ProfileStore = types
     /**
      * Kept only for the session that is signed in. A profile read started
      * before a logout can land after it; stored then, it would be the next
-     * account's profile in the drawer and on My Profile.
+     * account's profile in More and on My Profile.
      */
     setPatientProfile(profile: PatientProfile) {
       const auth = (getRoot(self) as { authStore?: SessionView })?.authStore;

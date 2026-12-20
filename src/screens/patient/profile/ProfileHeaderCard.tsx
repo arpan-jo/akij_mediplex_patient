@@ -36,7 +36,7 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
   // No date of birth, no age — not "0 yrs".
   const age = profile?.dateOfBirth ? calculateAge(profile.dateOfBirth) : null;
 
-  // Brand teal in light; in dark its container tone — the drawer card's rule.
+  // Brand teal in light; in dark its container tone — the More card's rule.
   const color = theme.dark ? theme.colors.primaryContainer : theme.colors.primary;
   const ink = theme.dark ? theme.colors.onPrimaryContainer : theme.colors.onPrimary;
   const glass = { backgroundColor: withAlpha(ink, 0.16) };

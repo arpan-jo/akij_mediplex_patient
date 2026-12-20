@@ -4,7 +4,6 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { formatLongDate, formatTaka } from '@app/core';
@@ -13,7 +12,7 @@ import ScreenHeader from '../../../components/ScreenHeader';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useKeyboardOverlap } from '../../../hooks/useKeyboardOverlap';
 import { useMonthNames } from '../../../hooks/useMonthNames';
-import type { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import type { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { HomeCollectionStackParamList } from '../../../navigation/HomeCollectionStackNavigator';
 import BookingAddressStep from './BookingAddressStep';
 import BookingReviewStep from './BookingReviewStep';
@@ -67,7 +66,7 @@ export const NewLabOrderScreen = () => {
   const openProfile = useCallback(
     () =>
       navigation
-        ?.getParent?.<DrawerNavigationProp<DrawerParamList>>()
+        ?.getParent?.<MainNavigationProp>()
         ?.navigate?.('MainTabs', { screen: 'ProfileTab', params: { screen: 'ProfileMain', pop: true } }),
     [navigation],
   );

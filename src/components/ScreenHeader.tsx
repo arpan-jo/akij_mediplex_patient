@@ -2,7 +2,7 @@ import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { fontFamilies } from '@app/ui';
@@ -11,13 +11,12 @@ import LanguagePill from './LanguagePill';
 interface ScreenHeaderProps {
   title: string;
   /**
-   * 'menu' for screens the drawer opens directly, 'back' for anything pushed on
-   * top of one. A drawer entry point has nothing to go back to, so it must
-   * offer the drawer instead.
+   * The back arrow, for anything opened over a tab. Left out on a tab's own
+   * first screen, which has nothing to go back to.
    */
-  leading: 'menu' | 'back';
+  leading?: 'back';
   /**
-   * Replaces the default drawer/back action. Screens that must not be returned
+   * Replaces the default back action. Screens that must not be returned
    * to — a placed booking, for one — send the user somewhere else instead.
    */
   onLeadingPress?: () => void;
@@ -42,12 +41,10 @@ export const ScreenHeader = memo<ScreenHeaderProps>(function ScreenHeader({
   const handlePress = useCallback(() => {
     if (onLeadingPress) {
       onLeadingPress();
-    } else if (leading === 'menu') {
-      navigation.dispatch(DrawerActions.openDrawer());
     } else if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  }, [leading, onLeadingPress, navigation]);
+  }, [onLeadingPress, navigation]);
 
   return (
     <View style={styles.header}>
@@ -63,19 +60,17 @@ export const ScreenHeader = memo<ScreenHeaderProps>(function ScreenHeader({
           },
         ]}
       />
-      <Pressable
-        onPress={handlePress}
-        style={styles.leadingButton}
-        hitSlop={8}
-        accessibilityRole="button"
-        accessibilityLabel={leading === 'menu' ? t('common.menu') : t('common.cancel')}
-      >
-        <Icon
-          name={leading === 'menu' ? 'menu' : 'chevron-left'}
-          size={leading === 'menu' ? 23 : 28}
-          color={theme.colors.onSurface}
-        />
-      </Pressable>
+      {leading ? (
+        <Pressable
+          onPress={handlePress}
+          style={styles.leadingButton}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.cancel')}
+        >
+          <Icon name="chevron-left" size={28} color={theme.colors.onSurface} />
+        </Pressable>
+      ) : null}
 
       <View style={styles.titles}>
         {/* Shrinks a little before it is cut — "My Reports & Documents" beside
@@ -127,10 +122,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: -6,
+    marginRight: 6,
   },
   titles: {
     flex: 1,
-    marginLeft: 6,
     marginRight: 8,
   },
   title: {

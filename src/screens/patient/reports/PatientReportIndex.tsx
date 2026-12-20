@@ -242,7 +242,6 @@ export const PatientReportIndex = observer(() => {
             ? t('reports.documentsStored', { count: uploads.total })
             : t(active.subtitleKey)
         }
-        leading="menu"
         right={
           section === 'uploads' ? (
             <Pressable

@@ -450,7 +450,8 @@
     "reports": "রিপোর্ট",
     "appointments": "অ্যাপয়েন্টমেন্ট",
     "profile": "প্রোফাইল",
-    "home": "হোম"
+    "home": "হোম",
+    "more": "আরো"
   },
   "myPrescriptions": {
     "uploaded": "আপলোড করা",
@@ -1002,7 +1003,7 @@
       "slow": "একটু সময় লাগছে…"
     }
   },
-  "drawer": {
+  "more": {
     "appointments": "অ্যাপয়েন্টমেন্ট",
     "prescriptions": "প্রেসক্রিপশন",
     "profile": "প্রোফাইল",
@@ -1556,7 +1557,6 @@
     "language": "ভাষা",
     "dark": "ডার্ক",
     "light": "লাইট",
-    "menu": "মেনু",
     "noDataFound": "কোনো তথ্য পাওয়া যায়নি",
     "na": "N/A",
     "retry": "আবার চেষ্টা করুন",

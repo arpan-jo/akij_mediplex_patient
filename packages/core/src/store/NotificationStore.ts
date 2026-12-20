@@ -1,7 +1,7 @@
 import { types } from 'mobx-state-tree';
 
 /**
- * The unread notification count behind the bell's badge, the drawer row and
+ * The unread notification count behind the bell's badge, the More tile and
  * the menu button's dot — and the unread messages behind the Messages row and
  * the home screen's tile. Not saved with the rest of the store: both are read
  * from the server while the app is signed in.

@@ -99,7 +99,7 @@ export const SettingsScreen = observer(() => {
       edges={['top', 'left', 'right']}
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScreenHeader title={t('settings.title')} leading="menu" />
+      <ScreenHeader title={t('settings.title')} leading="back" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}

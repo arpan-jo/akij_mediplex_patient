@@ -1902,16 +1902,6 @@
     use-latest-callback "^0.2.4"
     use-sync-external-store "^1.5.0"
 
-"@react-navigation/drawer@^7.0.19":
-  version "7.12.2"
-  resolved "https://registry.npmjs.org/@react-navigation/drawer/-/drawer-7.12.2.tgz"
-  integrity sha512-LEwER8YRq6Kjxjw9vECOVgWUAiP8l2jso3XntfAvthZqYWtVD4Ms1HdAUAf4Emwp78W15PEj7m0PV2StmglkLw==
-  dependencies:
-    "@react-navigation/elements" "^2.9.25"
-    color "^4.2.3"
-    react-native-drawer-layout "^4.2.5"
-    use-latest-callback "^0.2.4"
-
 "@react-navigation/elements@^2.9.25":
   version "2.9.25"
   resolved "https://registry.npmjs.org/@react-navigation/elements/-/elements-2.9.25.tgz"
@@ -6301,14 +6291,6 @@ react-native-dotenv@^3.4.11:
   integrity sha512-6vnIE+WHABSeHCaYP6l3O1BOEhWxKH6nHAdV7n/wKn/sciZ64zPPp2NUdEUf1m7g4uuzlLbjgr+6uDt89q2DOg==
   dependencies:
     dotenv "^16.4.5"
-
-react-native-drawer-layout@^4.2.5:
-  version "4.2.5"
-  resolved "https://registry.npmjs.org/react-native-drawer-layout/-/react-native-drawer-layout-4.2.5.tgz"
-  integrity sha512-Yl82uLkXjXuq7222hWGIDsq5A6R/bsCeCEgdIxQUxAEHf00oRdDnRByLx3Fsij3qwtmYNPGrHV1NH8G8hbCbLQ==
-  dependencies:
-    color "^4.2.3"
-    use-latest-callback "^0.2.4"
 
 react-native-gesture-handler@^3.0.1:
   version "3.0.2"

@@ -122,7 +122,7 @@ export const PatientBillIndex = () => {
       edges={['top', 'left', 'right']}
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScreenHeader title={t('bills.title')} subtitle={t('bills.subtitle')} leading="menu" />
+      <ScreenHeader title={t('bills.title')} subtitle={t('bills.subtitle')} leading="back" />
       <RecordListSection<PortalBill>
         kind="bills"
         viewModel={viewModel}

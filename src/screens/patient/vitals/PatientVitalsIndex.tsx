@@ -84,7 +84,7 @@ export const PatientVitalsIndex = () => {
       edges={['top', 'left', 'right']}
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScreenHeader title={t('vitals.title')} subtitle={t('vitals.subtitle')} leading="menu" />
+      <ScreenHeader title={t('vitals.title')} subtitle={t('vitals.subtitle')} leading="back" />
       {ready && viewModel.showPatients ? (
         <View style={styles.pills}>
           <FilterPills items={patientPills} selected={activeCode} onSelect={setPatientCode} />

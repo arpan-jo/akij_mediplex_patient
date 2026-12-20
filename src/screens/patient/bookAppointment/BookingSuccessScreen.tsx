@@ -57,7 +57,7 @@ export const BookingSuccessScreen = observer(() => {
 
   /** Where the portal sends a patient after booking: their appointments. */
   const handleViewAppointments = useCallback(() => {
-    // Switched on the tab navigator itself: sent through the drawer as
+    // Switched on the tab navigator itself: sent through the parent as
     // `MainTabs` params, the switch was lost to the pop below. `pop` lands on
     // the list even when an appointment's page was left open on that tab.
     navigation

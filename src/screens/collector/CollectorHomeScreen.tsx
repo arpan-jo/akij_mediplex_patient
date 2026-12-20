@@ -5,7 +5,6 @@ import { ActivityIndicator, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { CollectorJob, formatLongDate, formatTaka, toISODate } from '@app/core';
@@ -15,7 +14,7 @@ import ScreenHeader from '../../components/ScreenHeader';
 import { useFocusedStatusBar } from '../../hooks/useFocusedStatusBar';
 import { useMonthNames } from '../../hooks/useMonthNames';
 import type { CollectorStackParamList, CollectorTab } from '../../navigation/CollectorStackNavigator';
-import type { DrawerParamList } from '../../navigation/DrawerNavigator';
+import type { MainNavigationProp } from '../../navigation/MainNavigator';
 import RecordState from '../patient/reports/RecordState';
 import { formatRecordTime } from '../patient/reports/reportsUi';
 import { useCollector } from './CollectorContext';
@@ -103,7 +102,7 @@ export const CollectorHomeScreen = () => {
   // The desk unlinked this account: collector mode closes, as the portal's menu does.
   useEffect(() => {
     if (status === 'patient') {
-      navigation?.getParent?.<DrawerNavigationProp<DrawerParamList>>()?.navigate?.('MainTabs', { screen: 'DashboardTab' });
+      navigation?.getParent?.<MainNavigationProp>()?.navigate?.('MainTabs', { screen: 'DashboardTab' });
     }
   }, [status, navigation]);
 
@@ -155,7 +154,7 @@ export const CollectorHomeScreen = () => {
   const openProfile = useCallback(
     () =>
       navigation
-        ?.getParent?.<DrawerNavigationProp<DrawerParamList>>()
+        ?.getParent?.<MainNavigationProp>()
         ?.navigate?.('MainTabs', { screen: 'ProfileTab', params: { screen: 'ProfileMain', pop: true } }),
     [navigation],
   );
@@ -525,7 +524,7 @@ export const CollectorHomeScreen = () => {
       {dutySwitch}
       <Text style={[styles.hint, { color: muted }]}>{t('collector.dutyFootnote')}</Text>
       <CustomButton mode="outlined" icon="account-circle-outline" onPress={openProfile} style={styles.handoverButton}>
-        {t('drawer.profile')}
+        {t('more.profile')}
       </CustomButton>
     </View>
   );
@@ -538,7 +537,7 @@ export const CollectorHomeScreen = () => {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader title={t('collector.title')} subtitle={t('collector.subtitle')} leading="menu" />
+      <ScreenHeader title={t('collector.title')} subtitle={t('collector.subtitle')} leading="back" />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         showsVerticalScrollIndicator={false}

@@ -106,7 +106,7 @@ export const useUploadsViewModel = () => {
     load('initial');
   }, [load]);
 
-  // A drawer screen stays mounted: a document added on the portal shows on return.
+  // The screen stays mounted: a document added on the portal shows on return.
   useReloadOnRefocus(() => load('quiet'));
 
   /** Counted over the whole list, whatever is typed in the search. */

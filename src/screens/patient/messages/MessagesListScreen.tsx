@@ -174,7 +174,7 @@ export const MessagesListScreen = () => {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader title={t('messages.title')} subtitle={t('messages.subtitle')} leading="menu" />
+      <ScreenHeader title={t('messages.title')} subtitle={t('messages.subtitle')} leading="back" />
       <FlatList
         data={viewModel.isLoading || viewModel.error !== null ? [] : viewModel.threads}
         keyExtractor={(item, index) => `${item?.doctorEmployeeId}-${item?.patientRegistrationId}-${index}`}

@@ -17,7 +17,7 @@ export type MyPrescriptionsStackParamList = {
 
 const Stack = createNativeStackNavigator<MyPrescriptionsStackParamList>();
 
-/** Nested inside the drawer's "My Prescriptions" screen — its own back stack, own headers. */
+/** The "My Prescriptions" section — its own back stack, own headers. */
 export const MyPrescriptionsStackNavigator = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name="MyPrescriptionsList" component={PatientPrescriptionIndex} />

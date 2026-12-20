@@ -4,13 +4,12 @@ import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { FollowUp, FollowUpBucket } from '@app/core';
 import { CustomButton, fontFamilies } from '@app/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
-import { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import { MainNavigationProp, MainParamList } from '../../../navigation/MainNavigator';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useRequirePatientProfile } from '../../../hooks/useRequirePatientProfile';
 import FollowUpCard, { BUCKET_LABEL_KEY } from './FollowUpCard';
@@ -28,10 +27,10 @@ const EMPTY_KEY: Record<FollowUpBucket, { title: string; hint: string }> = {
 export const PatientFollowUpIndex = observer(() => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const navigation = useNavigation<DrawerNavigationProp<DrawerParamList>>();
+  const navigation = useNavigation<MainNavigationProp>();
   const insets = useSafeAreaInsets();
   const viewModel = useFollowUpsViewModel();
-  const route = useRoute<RouteProp<DrawerParamList, 'FollowUps'>>();
+  const route = useRoute<RouteProp<MainParamList, 'FollowUps'>>();
 
   // Opened from the menu or a notification: Upcoming, as the portal's page
   // starts — where a newly scheduled follow-up is. Back from a doctor's page
@@ -82,7 +81,7 @@ export const PatientFollowUpIndex = observer(() => {
       edges={['top', 'left', 'right']}
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScreenHeader title={t('followUps.title')} subtitle={t('followUps.subtitle')} leading="menu" />
+      <ScreenHeader title={t('followUps.title')} subtitle={t('followUps.subtitle')} leading="back" />
 
       <View
         accessibilityRole="tablist"

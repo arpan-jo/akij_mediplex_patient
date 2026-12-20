@@ -1,6 +1,6 @@
 import type { NotificationTarget } from '@app/core';
 import type { NavigationProp } from '@react-navigation/native';
-import type { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import type { MainParamList } from '../../../navigation/MainNavigator';
 
 /**
  * The app screen a portal link names — the same places the portal's links
@@ -9,7 +9,7 @@ import type { DrawerParamList } from '../../../navigation/DrawerNavigator';
  * there (and a bare tab shows whatever was left open), so Back reopened it.
  */
 export const openNotificationTarget = (
-  navigation: Pick<NavigationProp<DrawerParamList>, 'navigate'>,
+  navigation: Pick<NavigationProp<MainParamList>, 'navigate'>,
   target: NotificationTarget,
 ) => {
   switch (target.screen) {

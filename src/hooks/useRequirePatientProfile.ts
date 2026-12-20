@@ -1,6 +1,5 @@
 import { useCallback, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { useTranslation } from 'react-i18next';
 import {
   isPatientProfileComplete,
@@ -8,7 +7,7 @@ import {
   serverMessageOf,
   useStores,
 } from '@app/core';
-import { DrawerParamList } from '../navigation/DrawerNavigator';
+import { MainNavigationProp } from '../navigation/MainNavigator';
 
 /** The API's "no profile yet" — the profile form then creates it. */
 const NOT_FOUND = 404;
@@ -36,13 +35,13 @@ export const useRequirePatientProfile = () => {
     if (isPatientProfileComplete(profileStore.patientProfileData)) return true;
     if (isCheckingRef.current) return false;
 
-    // A drawer screen such as Follow-ups has no parent: its own navigation is the drawer's.
-    const drawer =
-      navigation.getParent<DrawerNavigationProp<DrawerParamList>>() ??
-      (navigation as unknown as DrawerNavigationProp<DrawerParamList>);
+    // A section such as Follow-ups has no parent: its own navigation is the main one.
+    const main =
+      navigation.getParent<MainNavigationProp>() ??
+      (navigation as unknown as MainNavigationProp);
     // Straight to the form, with the profile screen under it to go back to.
     const openProfileForm = () =>
-      drawer?.navigate('MainTabs', {
+      main?.navigate('MainTabs', {
         screen: 'ProfileTab',
         params: { screen: 'ProfileEdit', params: { returnToDoctorId }, initial: false },
       });

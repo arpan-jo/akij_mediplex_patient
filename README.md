@@ -31,7 +31,7 @@ HMS-APP/
 │   ├── assets/               # Bundled images
 │   ├── components/           # Components shared between screens
 │   ├── hooks/                # Hooks shared between screens
-│   ├── navigation/           # Navigation routers (Drawer, Bottom Tabs, Stack)
+│   ├── navigation/           # Navigation routers (Bottom Tabs, Stack)
 │   └── screens/              # Screen-wise nested Views & ViewModel Hooks
 │       ├── auth/             # Login, sign-up, OTP verification and password screens
 │       ├── common/           # File viewer, profile sheets, settings (theme & language)
@@ -721,7 +721,7 @@ To add a new screen (e.g. `Dashboard`):
       );
     });
     ```
-4.  **Register Screen:** Add the screen references to `src/navigation/DrawerNavigator.tsx` or `src/navigation/TabNavigator.tsx`.
+4.  **Register Screen:** Add the screen references to `src/navigation/MainNavigator.tsx` or `src/navigation/TabNavigator.tsx`.
 
 ---
 

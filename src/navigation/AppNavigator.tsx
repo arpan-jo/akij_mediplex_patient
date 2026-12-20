@@ -10,13 +10,13 @@ import {
 } from '@app/core';
 import { useMedicineReminders } from '../hooks/useMedicineReminders';
 import AuthStackNavigator from './AuthStackNavigator';
-import DrawerNavigator from './DrawerNavigator';
+import MainNavigator from './MainNavigator';
 import { NavigationLightTheme, NavigationDarkTheme } from '@app/ui';
 import { navigationRef } from './navigationRef';
 
 /**
  * Route names here must match the navigator NavigationContainer actually renders.
- * Auth and Drawer are swapped in below rather than nested under a shared parent,
+ * Auth and Main are swapped in below rather than nested under a shared parent,
  * so both trees' routes sit side by side at the top level — only one is ever
  * mounted, and the unmounted one's paths simply never match.
  */
@@ -27,7 +27,7 @@ const linking = {
       // Unauthenticated screen (AuthStackNavigator)
       Login: 'login',
 
-      // Authenticated screens (DrawerNavigator)
+      // Authenticated screens (MainNavigator)
       MainTabs: {
         path: 'main',
         screens: {
@@ -86,7 +86,7 @@ export const AppNavigator = observer(() => {
       theme={themeStore.isDarkMode ? NavigationDarkTheme : NavigationLightTheme}
       linking={linking}
     >
-      {authStore.isAuthenticated ? <DrawerNavigator /> : <AuthStackNavigator />}
+      {authStore.isAuthenticated ? <MainNavigator /> : <AuthStackNavigator />}
     </NavigationContainer>
   );
 });

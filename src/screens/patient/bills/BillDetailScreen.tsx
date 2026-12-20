@@ -4,13 +4,12 @@ import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { BillItem, BillPayment, BillsRepository, PortalBill, formatTaka, useDownload, useStores } from '@app/core';
 import { fontFamilies } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import { BillsStackParamList } from '../../../navigation/BillsStackNavigator';
-import type { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import type { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { DetailCard, DetailHeading, RecordDetailScreen } from '../reports/RecordDetail';
 import { useBadgeColors } from '../reports/RecordCard';
 import { RECORD_TONE, formatRecordDate, formatRecordDateTime, recordTone } from '../reports/reportsUi';
@@ -228,7 +227,7 @@ export const BillDetailScreen = () => {
   const openReports = useCallback(() => {
     if (!billCode) return;
     navigation
-      ?.getParent?.<DrawerNavigationProp<DrawerParamList>>()
+      ?.getParent?.<MainNavigationProp>()
       ?.navigate?.('MainTabs', {
         screen: 'ReportsTab',
         params: {

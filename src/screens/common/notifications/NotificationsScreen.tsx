@@ -12,13 +12,12 @@ import { Menu, Text, useTheme } from 'react-native-paper';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AppNotification, NotificationTarget, notificationTarget } from '@app/core';
 import { CustomButton, CustomDialog, fontFamilies } from '@app/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
-import { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import NotificationItem from './NotificationItem';
@@ -35,7 +34,7 @@ import { NotificationSection, useNotificationsViewModel } from './useNotificatio
 export const NotificationsScreen = observer(() => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const navigation = useNavigation<DrawerNavigationProp<DrawerParamList>>();
+  const navigation = useNavigation<MainNavigationProp>();
   const insets = useSafeAreaInsets();
   const months = useMonthNames();
   const viewModel = useNotificationsViewModel();

@@ -68,7 +68,7 @@ export const HomeCollectionIndex = () => {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader title={t('homeCollection.title')} subtitle={t('homeCollection.subtitle')} leading="menu" />
+      <ScreenHeader title={t('homeCollection.title')} subtitle={t('homeCollection.subtitle')} leading="back" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}

@@ -10,8 +10,7 @@ import {
 import { ActivityIndicator, Text } from 'react-native-paper';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
-import { DrawerActions, useFocusEffect, useNavigation } from '@react-navigation/native';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
@@ -31,7 +30,7 @@ import NotificationBell from '../../../components/NotificationBell';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useSignOut } from '../../../hooks/useSignOut';
 import { useRefreshUnreadNotifications } from '../../../hooks/useUnreadNotifications';
-import { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { TAB_BAR_CLEARANCE } from '../../../navigation/tabBarLayout';
 import TodayMedicinesPanel, { TodayMedicinesSummary } from '../myPrescriptions/TodayMedicinesPanel';
 import TodayQueueCard from '../appointments/TodayQueueCard';
@@ -112,9 +111,9 @@ export const PatientDashboard = observer(() => {
   const tracker = useTrackerPeople();
   useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
 
-  /** Everything this page opens lives on the drawer, the tabs among it. */
-  const drawer = useCallback(
-    () => navigation.getParent<DrawerNavigationProp<DrawerParamList>>(),
+  /** Everything this page opens lives on the main navigator, the tabs among it. */
+  const main = useCallback(
+    () => navigation.getParent<MainNavigationProp>(),
     [navigation],
   );
 
@@ -134,7 +133,6 @@ export const PatientDashboard = observer(() => {
   const patientCode = profileStore?.patientProfileData?.patientCode?.trim() ?? '';
   const firstName = greetingName(profileStore?.patientProfileData?.fullName || authStore?.user?.fullName);
 
-  const openMenu = useCallback(() => navigation.dispatch(DrawerActions.openDrawer()), [navigation]);
   // Every shortcut names its section's list, as the portal's links open the
   // page itself: a section left on an inner screen (a doctor, a thread, a
   // file) is taken back to its list instead of reopening that screen. `pop`
@@ -142,66 +140,66 @@ export const PatientDashboard = observer(() => {
   // over the inner screen, and Back from it reopens the old screen.
   const openFindDoctors = useCallback(
     () =>
-      drawer()?.navigate?.('MainTabs', {
+      main()?.navigate?.('MainTabs', {
         screen: 'HomeTab',
         params: { screen: 'PatientFindDoctorIndex', pop: true },
       }),
-    [drawer],
+    [main],
   );
   // The header's search is not a field: it opens Find Doctors with its search
   // field focused, so the keyboard comes up as the patient expects.
   const openDoctorSearch = useCallback(
     () =>
-      drawer()?.navigate?.('MainTabs', {
+      main()?.navigate?.('MainTabs', {
         screen: 'HomeTab',
         params: { screen: 'PatientFindDoctorIndex', params: { focusSearch: Date.now() }, pop: true },
       }),
-    [drawer],
+    [main],
   );
   const openAppointments = useCallback(
     () =>
-      drawer()?.navigate?.('MainTabs', {
+      main()?.navigate?.('MainTabs', {
         screen: 'ActivityTab',
         params: { screen: 'AppointmentsList', pop: true },
       }),
-    [drawer],
+    [main],
   );
   const openAppointment = useCallback(
     (appointment: AppointmentSummary) => {
       if (!appointment?.id) return;
-      drawer()?.navigate?.('MainTabs', {
+      main()?.navigate?.('MainTabs', {
         screen: 'ActivityTab',
         params: { screen: 'AppointmentDetails', params: { appointmentId: appointment.id }, initial: false },
       });
     },
-    [drawer],
+    [main],
   );
   const openReports = useCallback(
     () =>
-      drawer()?.navigate?.('MainTabs', {
+      main()?.navigate?.('MainTabs', {
         screen: 'ReportsTab',
         params: { screen: 'ReportsHome', pop: true },
       }),
-    [drawer],
+    [main],
   );
   const openBills = useCallback(
-    () => drawer()?.navigate?.('Bills', { screen: 'BillsList', pop: true }),
-    [drawer],
+    () => main()?.navigate?.('Bills', { screen: 'BillsList', pop: true }),
+    [main],
   );
   const openMessages = useCallback(
-    () => drawer()?.navigate?.('Messages', { screen: 'MessagesList', pop: true }),
-    [drawer],
+    () => main()?.navigate?.('Messages', { screen: 'MessagesList', pop: true }),
+    [main],
   );
   const openPrescriptions = useCallback(
-    () => drawer()?.navigate?.('Prescriptions', { screen: 'MyPrescriptionsList', pop: true }),
-    [drawer],
+    () => main()?.navigate?.('Prescriptions', { screen: 'MyPrescriptionsList', pop: true }),
+    [main],
   );
-  const openVitals = useCallback(() => drawer()?.navigate?.('Vitals'), [drawer]);
+  const openVitals = useCallback(() => main()?.navigate?.('Vitals'), [main]);
   // Home is the only way into the Visit Tracker. A visit going on opens on its
   // person; with one person on the account the tracker opens on them anyway.
   const openTracker = useCallback(
-    () => drawer()?.navigate?.('Tracker', { screen: 'TrackerHome', pop: true }),
-    [drawer],
+    () => main()?.navigate?.('Tracker', { screen: 'TrackerHome', pop: true }),
+    [main],
   );
   const trackerPeople = tracker.people;
   const openTrackerFor = useCallback(
@@ -210,28 +208,28 @@ export const PatientDashboard = observer(() => {
         openTracker();
         return;
       }
-      drawer()?.navigate?.('Tracker', {
+      main()?.navigate?.('Tracker', {
         screen: 'TrackerVisit',
         params: { patientId: person.patientId, name: person?.patientName ?? '' },
         initial: false,
       });
     },
-    [drawer, openTracker, trackerPeople],
+    [main, openTracker, trackerPeople],
   );
   // HOME-COLLECTION-OFF (2026-12-08): the "Order lab test" card below is off.
   // const openHomeCollection = useCallback(
-  //   () => drawer()?.navigate?.('HomeCollection', { screen: 'HomeCollectionList', pop: true }),
-  //   [drawer],
+  //   () => main()?.navigate?.('HomeCollection', { screen: 'HomeCollectionList', pop: true }),
+  //   [main],
   // );
   const openProfile = useCallback(
     () =>
-      drawer()?.navigate?.('MainTabs', {
+      main()?.navigate?.('MainTabs', {
         screen: 'ProfileTab',
         params: { screen: 'ProfileMain', pop: true },
       }),
-    [drawer],
+    [main],
   );
-  const openNotifications = useCallback(() => drawer()?.navigate?.('Notifications'), [drawer]);
+  const openNotifications = useCallback(() => main()?.navigate?.('Notifications'), [main]);
 
   const { pendingReports, readyReports, dueTotal, unreadMessages } = viewModel;
   // Every figure read and every one nought: one line in place of four zeros.
@@ -389,18 +387,6 @@ export const PatientDashboard = observer(() => {
       >
         <View style={[styles.hero, { paddingTop: insets.top + 8 }]}>
           <View style={styles.heroBar}>
-            <Pressable
-              onPress={openMenu}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.menu')}
-              style={[
-                styles.menuButton,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
-              ]}
-            >
-              <Icon name="menu" size={22} color={theme.colors.onSurface} />
-            </Pressable>
             <View style={styles.flex}>
               {/* Drawn for a white ground, so it keeps one in dark mode. */}
               <View style={[styles.logoPlate, theme.dark && styles.logoPlateDark]}>
@@ -540,14 +526,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-  },
-  menuButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   logoPlate: {
     alignSelf: 'flex-start',

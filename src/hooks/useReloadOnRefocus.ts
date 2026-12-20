@@ -4,7 +4,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 /**
  * Calls `reload` each time the screen comes back into view.
  *
- * Tab and drawer screens stay mounted, so a screen left open still shows what
+ * Tabs and sections stay mounted, so a screen left open still shows what
  * it read the first time: a change made on another screen, or on the portal,
  * would not appear until the app restarted. The focus that comes with
  * mounting is skipped — the screen's own first read covers it — but only when

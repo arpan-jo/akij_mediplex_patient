@@ -7,8 +7,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { BillsRepository, CollectorJob, formatLongDate, formatTaka, readLocation, useStores } from '@app/core';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
-import type { DrawerParamList } from '../../navigation/DrawerNavigator';
+import type { MainNavigationProp } from '../../navigation/MainNavigator';
 import { CustomButton, CustomInput, fontFamilies } from '@app/ui';
 import Code128Barcode from '../../components/Code128Barcode';
 import { useMonthNames } from '../../hooks/useMonthNames';
@@ -102,7 +101,7 @@ export const CollectorJobScreen = () => {
   // The desk unlinked this account: collector mode closes.
   useEffect(() => {
     if (status === 'patient') {
-      navigation?.getParent?.<DrawerNavigationProp<DrawerParamList>>()?.navigate?.('MainTabs', { screen: 'DashboardTab' });
+      navigation?.getParent?.<MainNavigationProp>()?.navigate?.('MainTabs', { screen: 'DashboardTab' });
     }
   }, [status, navigation]);
 

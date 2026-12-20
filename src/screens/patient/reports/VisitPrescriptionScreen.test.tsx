@@ -30,7 +30,6 @@ jest.mock('@react-navigation/native', () => ({
   DefaultTheme: { dark: false, colors: {}, fonts: {} },
   DarkTheme: { dark: true, colors: {}, fonts: {} },
   useNavigation: () => ({}),
-  DrawerActions: {},
   useRoute: () => ({ params: mockRouteParams }),
 }));
 jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => () => null);

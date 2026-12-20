@@ -4,7 +4,6 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
@@ -25,7 +24,7 @@ import {
 } from '@app/core';
 import { CustomButton, CustomDialog, fontFamilies } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
-import type { DrawerParamList } from '../../../navigation/DrawerNavigator';
+import type { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { HomeCollectionStackParamList } from '../../../navigation/HomeCollectionStackNavigator';
 import { DetailCard, DetailFacts, DetailHeading, RecordDetailScreen } from '../reports/RecordDetail';
 import { formatRecordDate, formatRecordDateTime, formatRecordTime } from '../reports/reportsUi';
@@ -163,7 +162,7 @@ export const LabOrderDetailScreen = () => {
   const openBills = useCallback(
     () =>
       navigation
-        ?.getParent?.<DrawerNavigationProp<DrawerParamList>>()
+        ?.getParent?.<MainNavigationProp>()
         ?.navigate?.('Bills', { screen: 'BillsList', pop: true }),
     [navigation],
   );
@@ -181,7 +180,7 @@ export const LabOrderDetailScreen = () => {
   const openReports = useCallback(
     () =>
       navigation
-        ?.getParent?.<DrawerNavigationProp<DrawerParamList>>()
+        ?.getParent?.<MainNavigationProp>()
         ?.navigate?.('MainTabs', { screen: 'ReportsTab', params: { screen: 'ReportsHome', pop: true } }),
     [navigation],
   );
@@ -216,7 +215,7 @@ export const LabOrderDetailScreen = () => {
       errorFallback={t('homeCollection.openFailed')}
       onRetry={viewModel.retry}
       onRefresh={viewModel.refresh}
-      // Opened from the drawer: no tab bar to clear.
+      // A section: no tab bar to clear.
       bottomPadding={insets.bottom + 24}
     >
       {order ? (

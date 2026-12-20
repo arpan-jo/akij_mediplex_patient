@@ -450,7 +450,8 @@
     "reports": "Reports",
     "appointments": "Appointments",
     "profile": "Profile",
-    "home": "Home"
+    "home": "Home",
+    "more": "More"
   },
   "myPrescriptions": {
     "uploaded": "Uploaded",
@@ -1002,7 +1003,7 @@
       "slow": "Taking a little longer…"
     }
   },
-  "drawer": {
+  "more": {
     "appointments": "Appointments",
     "prescriptions": "Prescriptions",
     "profile": "Profile",
@@ -1556,7 +1557,6 @@
     "language": "Language",
     "dark": "Dark",
     "light": "Light",
-    "menu": "Menu",
     "noDataFound": "Data not found",
     "na": "N/A",
     "retry": "Retry",

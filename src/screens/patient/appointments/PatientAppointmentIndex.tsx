@@ -96,7 +96,6 @@ export const PatientAppointmentIndex = observer(() => {
             ? t('appointments.loading')
             : t('appointments.totalBookings', { count: viewModel.total })
         }
-        leading="menu"
         right={
           <Pressable
             onPress={goToDoctors}
