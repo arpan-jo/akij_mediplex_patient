@@ -1,8 +1,11 @@
+import i18n from '../utils/i18n';
 import { authErrorMessageOf } from './authErrorMessage';
 
 const answer = (status: number, data?: unknown) => Object.assign(new Error(`Error: ${status}`), { status, data });
 
 describe('authErrorMessageOf', () => {
+  beforeAll(() => i18n.changeLanguage('en'));
+
   it("passes the server's words through first — the sign-in lockout says why", () => {
     expect(authErrorMessageOf(answer(429, { message: 'Too many failed attempts. Try again in 15 minutes.' }))).toBe(
       'Too many failed attempts. Try again in 15 minutes.',

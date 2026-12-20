@@ -13,7 +13,7 @@ i18next
       en: { translation: en },
       bn: { translation: bn },
     },
-    lng: 'en',
+    lng: 'bn',
     fallbackLng: 'en',
     interpolation: {
       escapeValue: false,

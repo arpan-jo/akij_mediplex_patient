@@ -1,5 +1,6 @@
 import apiRequest from '../network/apiRequest';
 import { ENDPOINTS } from '../network/endpoints';
+import i18n from '../utils/i18n';
 import { AuthRepository } from './AuthRepository';
 
 jest.mock('../network/apiRequest', () => ({ __esModule: true, default: jest.fn() }));
@@ -87,6 +88,7 @@ describe('AuthRepository — calls that send a code or a link', () => {
 });
 
 describe('AuthRepository.login — an answer without a token', () => {
+  beforeAll(() => i18n.changeLanguage('en'));
   beforeEach(() => request.mockReset());
 
   it("fails in the patient's words, not a developer's", async () => {

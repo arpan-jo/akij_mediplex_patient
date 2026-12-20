@@ -3,7 +3,7 @@ import i18next from '../utils/i18n';
 
 export const LanguageStore = types
   .model('LanguageStore', {
-    language: types.optional(types.enumeration(['en', 'bn']), 'en'),
+    language: types.optional(types.enumeration(['en', 'bn']), 'bn'),
   })
   .actions((self) => ({
     setLanguage(lang: 'en' | 'bn') {
