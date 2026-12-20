@@ -66,7 +66,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
       <View>
         {head}
         <View style={[cardStyle, styles.loading]}>
-          <ActivityIndicator color={theme.colors.primary} />
+          <ActivityIndicator color={theme.colors.onPrimaryContainer} />
         </View>
       </View>
     );

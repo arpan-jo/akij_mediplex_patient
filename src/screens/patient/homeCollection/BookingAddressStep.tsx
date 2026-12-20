@@ -60,7 +60,7 @@ export const BookingAddressStep = memo<{ viewModel: NewLabOrderViewModel }>(func
           ]}
         >
           {locating ? (
-            <ActivityIndicator size={18} color={theme.colors.primary} />
+            <ActivityIndicator size={18} color={theme.colors.onPrimaryContainer} />
           ) : (
             <Icon name={pinned ? 'crosshairs-gps' : 'crosshairs'} size={20} color={theme.colors.onPrimaryContainer} />
           )}
@@ -88,7 +88,7 @@ export const BookingAddressStep = memo<{ viewModel: NewLabOrderViewModel }>(func
 
       {viewModel?.isSetupLoading ? (
         <View style={styles.setupRow}>
-          <ActivityIndicator size={16} color={theme.colors.primary} />
+          <ActivityIndicator size={16} color={theme.colors.onPrimaryContainer} />
           <Text style={[styles.locateHint, { color: muted }]}>{t('homeCollection.areasLoading')}</Text>
         </View>
       ) : viewModel?.setupError !== null && viewModel?.setupError !== undefined ? (

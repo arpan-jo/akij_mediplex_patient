@@ -131,7 +131,7 @@ export const NewMessageSheet = memo<NewMessageSheetProps>(function NewMessageShe
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
         {isLoading ? (
           <View style={styles.state}>
-            <ActivityIndicator color={theme.colors.primary} />
+            <ActivityIndicator color={theme.colors.onPrimaryContainer} />
           </View>
         ) : error !== null ? (
           <View style={styles.state}>

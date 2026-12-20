@@ -164,7 +164,7 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
             { backgroundColor: theme.colors.surface },
           ]}
         >
-          <ActivityIndicator size="small" color={theme.colors.primary} />
+          <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
         </View>
       );
     }

@@ -52,7 +52,7 @@ export function CustomFlatList<T>({
   if (loading && (!data || data.length === 0)) {
     return (
       <View style={[styles.centered, styles.container]}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <ActivityIndicator size="large" color={theme.colors.onPrimaryContainer} />
       </View>
     );
   }
@@ -79,7 +79,7 @@ export function CustomFlatList<T>({
     if (!loadingMore) return null;
     return (
       <View style={styles.footerLoader}>
-        <ActivityIndicator size="small" color={theme.colors.primary} />
+        <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
       </View>
     );
   };
@@ -89,8 +89,9 @@ export function CustomFlatList<T>({
     <RefreshControl
       refreshing={refreshing}
       onRefresh={onRefresh}
-      colors={[theme.colors.primary]}
-      tintColor={theme.colors.primary}
+      colors={[theme.colors.onPrimaryContainer]}
+      tintColor={theme.colors.onPrimaryContainer}
+      progressBackgroundColor={theme.colors.surface}
     />
   ) : undefined;
 

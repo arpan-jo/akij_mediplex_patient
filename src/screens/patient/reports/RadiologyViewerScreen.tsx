@@ -148,7 +148,7 @@ export const RadiologyViewerScreen = () => {
     if (viewer.status === 'loading') {
       return (
         <View style={styles.center}>
-          <ActivityIndicator size="small" color={theme.colors.primary} />
+          <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
         </View>
       );
     }

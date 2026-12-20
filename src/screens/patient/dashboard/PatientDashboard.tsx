@@ -182,6 +182,15 @@ export const PatientDashboard = observer(() => {
       }),
     [main],
   );
+  const { readySection } = viewModel;
+  const openReadyReports = useCallback(
+    () =>
+      main()?.navigate?.('MainTabs', {
+        screen: 'ReportsTab',
+        params: { screen: 'ReportsHome', params: { open: { section: readySection, at: Date.now() } }, pop: true },
+      }),
+    [main, readySection],
+  );
   const openBills = useCallback(
     () => main()?.navigate?.('Bills', { screen: 'BillsList', pop: true }),
     [main],
@@ -282,7 +291,7 @@ export const PatientDashboard = observer(() => {
         value: String(readyReports ?? 0),
         icon: 'flask-outline',
         tone: 'green',
-        onPress: openReports,
+        onPress: openReadyReports,
       },
       {
         key: 'bills',
@@ -306,7 +315,7 @@ export const PatientDashboard = observer(() => {
       },
     ];
     return items?.filter?.(item => (Number(item?.count) || 0) > 0) ?? [];
-  }, [t, pendingReports, readyReports, dueTotal, unreadMessages, openTracker, openReports, openBills, openMessages]);
+  }, [t, pendingReports, readyReports, dueTotal, unreadMessages, openTracker, openReadyReports, openBills, openMessages]);
 
   const shortcuts: QuickActionItem[] = useMemo(
     () => [
@@ -379,8 +388,9 @@ export const PatientDashboard = observer(() => {
           <RefreshControl
             refreshing={viewModel.isRefreshing}
             onRefresh={refresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
+            colors={[theme.colors.onPrimaryContainer]}
+            tintColor={theme.colors.onPrimaryContainer}
+            progressBackgroundColor={theme.colors.surface}
             progressViewOffset={insets.top}
           />
         }
@@ -409,7 +419,7 @@ export const PatientDashboard = observer(() => {
               ) : null}
               {patientCode ? (
                 <Text numberOfLines={1} style={[styles.patientCode, { color: theme.colors.onSurfaceVariant }]}>
-                  {t('patientProfile.idLabel', { id: patientCode })}
+                  {t('patientProfile.codeLabel', { code: patientCode })}
                 </Text>
               ) : null}
             </View>
@@ -447,6 +457,8 @@ export const PatientDashboard = observer(() => {
         >
           {/* While a visit is going on, where it stands comes first. */}
           {trackerLive ? trackerCard : null}
+          {/* Today's tokens, when there is a visit today — as the portal puts them up top. */}
+          <TodayQueueCard entries={queue.entries} style={styles.queue} />
           <QuickActions primaries={primaries} items={shortcuts} />
 
           {viewModel?.allFailed && !viewModel?.isLoading ? (
@@ -463,9 +475,6 @@ export const PatientDashboard = observer(() => {
 
           {nextCard}
 
-          {/* Today's tokens, when there is a visit today — as the portal puts them up top. */}
-          <TodayQueueCard entries={queue.entries} />
-
           {trackerLive ? null : trackerCard}
           <MedicinesSummaryCard summary={medsSummary} onPress={goToMedicines} />
 
@@ -479,7 +488,7 @@ export const PatientDashboard = observer(() => {
             <AllClearRow />
           ) : viewModel?.isLoading ? (
             <View style={[styles.attentionLoading, { backgroundColor: theme.colors.surface }]}>
-              <ActivityIndicator color={theme.colors.primary} />
+              <ActivityIndicator color={theme.colors.onPrimaryContainer} />
             </View>
           ) : null}
 
@@ -579,6 +588,10 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: 20,
     gap: 14,
+  },
+  // The page's own gap spaces the cards here.
+  queue: {
+    marginBottom: 0,
   },
   sectionRow: {
     flexDirection: 'row',

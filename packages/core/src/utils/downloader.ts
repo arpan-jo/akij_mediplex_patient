@@ -215,6 +215,24 @@ export const saveFileToDownloads = async (
 };
 
 /**
+ * Saves a picture the app drew itself (base64, no `data:` prefix) to the phone's
+ * Downloads, and answers true. Where that needs a permission the app does not
+ * hold, the OS viewer is opened on it instead, and the answer is false.
+ */
+export const saveBase64File = async (base64: string, filename: string): Promise<boolean> => {
+  const path = getDestinationPath(filename, 'cache');
+  await RNBlobUtil.fs.writeFile(path, base64, 'base64');
+
+  const savedUri = await saveFileToDownloads(path, filename);
+  if (!savedUri) {
+    await openFile(path, filename);
+    return false;
+  }
+  await RNBlobUtil.fs.unlink(path).catch(() => {});
+  return true;
+};
+
+/**
  * Opens a downloaded file using the OS viewer.
  * Android: ACTION_VIEW intent. iOS: Share sheet (allows Open In…).
  */

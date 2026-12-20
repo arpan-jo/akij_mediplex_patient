@@ -68,7 +68,7 @@ export const LabOrderRescheduleSheet = memo<LabOrderRescheduleSheetProps>(functi
 
         {viewModel?.isLoading ? (
           <View style={styles.state}>
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : viewModel?.error !== null ? (
           <View style={[styles.box, { borderColor: theme.colors.outlineVariant }]}>

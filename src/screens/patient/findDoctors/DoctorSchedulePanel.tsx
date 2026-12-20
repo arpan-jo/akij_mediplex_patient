@@ -223,7 +223,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
 
             {isSlotsLoading ? (
               <View style={styles.loader}>
-                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
               </View>
             ) : (slots?.length ?? 0) === 0 ? (
               <View style={[styles.emptyBox, { borderColor: theme.colors.outlineVariant }]}>

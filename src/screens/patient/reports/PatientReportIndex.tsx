@@ -132,6 +132,13 @@ export const PatientReportIndex = observer(() => {
   }, [savedAt, savedSection, openSection]);
   const closeUpload = useCallback(() => setUploadVisible(false), []);
 
+  // Asked for by name, as Home's "Reports ready" does.
+  const openAt = route?.params?.open?.at ?? 0;
+  const askedSection = route?.params?.open?.section;
+  useEffect(() => {
+    if (openAt && askedSection) openSection(askedSection);
+  }, [openAt, askedSection, openSection]);
+
   // Asked for from a bill: both lab sections are searched by the bill's code.
   // Pathology opens at once; once both lists are read, a bill only radiology
   // has moves there — unless the patient has already gone elsewhere.

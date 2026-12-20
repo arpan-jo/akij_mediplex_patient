@@ -141,8 +141,9 @@ export const RecordDetailScreen = ({
               <RefreshControl
                 refreshing={isRefreshing}
                 onRefresh={onRefresh}
-                colors={[theme.colors.primary]}
-                tintColor={theme.colors.primary}
+                colors={[theme.colors.onPrimaryContainer]}
+                tintColor={theme.colors.onPrimaryContainer}
+                progressBackgroundColor={theme.colors.surface}
               />
             ) : undefined
           }

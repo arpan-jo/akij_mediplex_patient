@@ -180,7 +180,7 @@ export const FileViewerScreen = () => {
               style={[styles.download, { backgroundColor: theme.colors.primaryContainer }]}
             >
               {isDownloading ? (
-                <ActivityIndicator size={16} color={theme.colors.primary} />
+                <ActivityIndicator size={16} color={theme.colors.onPrimaryContainer} />
               ) : (
                 <Icon name="download-outline" size={20} color={theme.colors.onPrimaryContainer} />
               )}
@@ -192,7 +192,7 @@ export const FileViewerScreen = () => {
       <View style={[styles.stage, { backgroundColor: theme.colors.surfaceVariant }]}>
         {isFetching ? (
           <View style={styles.overlay} pointerEvents="none">
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           </View>
         ) : canRender && source ? (
           <>
@@ -217,7 +217,7 @@ export const FileViewerScreen = () => {
 
             {isLoading ? (
               <View style={styles.overlay} pointerEvents="none">
-                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
               </View>
             ) : null}
           </>

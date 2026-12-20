@@ -37,7 +37,7 @@ export const CustomLoader = memo<CustomLoaderProps>(function CustomLoader({
   const content = (
     <View style={backdropStyle}>
       <View style={boxStyle}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <ActivityIndicator size="large" color={theme.colors.onPrimaryContainer} />
         {message && (
           <Text style={[styles.text, { color: theme.colors.onSurface }]}>
             {message}

@@ -11,7 +11,7 @@ export const SectionLoader = memo(function SectionLoader() {
 
   return (
     <View style={styles.sectionLoader}>
-      <ActivityIndicator size="small" color={theme.colors.primary} />
+      <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
     </View>
   );
 });

@@ -254,7 +254,7 @@ export const AppointmentDetailsScreen = observer(() => {
         <ScreenHeader title={t('appointmentDetails.title')} leading="back" />
         <View style={styles.state}>
           {viewModel.isLoading ? (
-            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
           ) : (
             <>
               <View style={[styles.emptyIcon, { backgroundColor: theme.colors.errorContainer }]}>

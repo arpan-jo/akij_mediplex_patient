@@ -125,7 +125,7 @@ export const DoctorReviewsPanel = memo<DoctorReviewsPanelProps>(function DoctorR
   if (viewModel.isLoading) {
     return (
       <View style={styles.state}>
-        <ActivityIndicator color={theme.colors.primary} />
+        <ActivityIndicator color={theme.colors.onPrimaryContainer} />
       </View>
     );
   }

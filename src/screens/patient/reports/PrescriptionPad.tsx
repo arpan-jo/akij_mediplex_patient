@@ -128,6 +128,9 @@ export const PadPatient = ({ rows }: { rows: PadField[][] }) => {
             <Text key={`${asText(field?.label)}-${fieldIndex}`} selectable style={styles.patientPair}>
               <Text style={styles.patientLabel}>{`${asText(field?.label)}: `}</Text>
               <Text style={styles.patientValue}>{asText(field?.value).trim()}</Text>
+              {/* Slack: Android 15+ can draw a line a hair wider than it was measured, and the
+                  last word then wrapped out of sight (the Bangla name and sex). */}
+              {' '}
             </Text>
           ))}
         </View>

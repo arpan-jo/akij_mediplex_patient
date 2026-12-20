@@ -29,7 +29,7 @@ export const UploadProgressModal = memo<UploadProgressModalProps>(function Uploa
   const { t } = useTranslation();
   const visible = Boolean(progress);
   const isReading = progress?.stage === 'reading';
-  const accent = isReading ? theme.colors.aiGlow : theme.colors.primary;
+  const accent = isReading ? theme.colors.aiGlow : theme.colors.onPrimaryContainer;
 
   const [isSlow, setIsSlow] = useState(false);
   useEffect(() => {
