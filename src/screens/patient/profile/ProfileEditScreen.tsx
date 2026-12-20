@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useTheme } from 'react-native-paper';
+import { ActivityIndicator, useTheme } from 'react-native-paper';
 import { observer } from 'mobx-react-lite';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
@@ -90,12 +90,20 @@ export const ProfileEditScreen = observer(() => {
   const profile = viewModel.profile;
   const isCreating = !profile?.registrationId;
 
+  const isProfileLoading = viewModel.isProfileLoading;
+  /**
+   * The kept profile can be days old — staff at the desk may have changed it
+   * since — and Save sends the whole form. So the form waits for this
+   * screen's own read; the kept copy is used only when that read fails.
+   */
+  const isWaitingForProfile = !isSeeded && isProfileLoading;
+
   // Seed the form once the profile lands; a new profile keeps the empty form.
   useEffect(() => {
-    if (isSeeded || !profile) return;
+    if (isSeeded || isProfileLoading || !profile) return;
     reset(toFormValues(toPatientProfileForm(profile)));
     setIsSeeded(true);
-  }, [profile, isSeeded, reset]);
+  }, [profile, isSeeded, isProfileLoading, reset]);
 
   const goBack = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -203,7 +211,13 @@ export const ProfileEditScreen = observer(() => {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        {isWaitingForProfile ? (
+          <View style={styles.loading}>
+            <ActivityIndicator size="small" color={theme.colors.primary} />
+          </View>
+        ) : null}
         <ScrollView
+          style={isWaitingForProfile ? styles.hidden : undefined}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scrollContent}
@@ -425,7 +439,7 @@ export const ProfileEditScreen = observer(() => {
             mode="contained"
             onPress={handleSave}
             loading={isSaving}
-            disabled={isSaving}
+            disabled={isSaving || isWaitingForProfile}
             style={styles.footerButton}
           >
             {isCreating ? t('patientProfile.createProfile') : t('patientProfile.saveProfile')}
@@ -449,6 +463,14 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hidden: {
+    display: 'none',
   },
   scrollContent: {
     paddingHorizontal: 16,

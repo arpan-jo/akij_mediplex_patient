@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { observer } from 'mobx-react-lite';
@@ -10,6 +10,7 @@ import {
   AppointmentDetail,
   AppointmentStatus,
   formatLongDate,
+  fromISODate,
   getFileUrl,
   groupThousands,
   stripHonorific,
@@ -32,14 +33,6 @@ import {
   paymentBadge,
   statusTone,
 } from './appointmentUi';
-
-type DetailTab = 'overview' | 'consultation' | 'prescriptions';
-
-const DETAIL_TABS: { key: DetailTab; labelKey: string; icon: string }[] = [
-  { key: 'overview', labelKey: 'appointmentDetails.tabOverview', icon: 'view-dashboard-outline' },
-  { key: 'consultation', labelKey: 'appointmentDetails.tabConsultation', icon: 'stethoscope' },
-  { key: 'prescriptions', labelKey: 'appointmentDetails.tabPrescriptions', icon: 'pill' },
-];
 
 const money = (amount: number) => `৳${groupThousands(amount)}`;
 
@@ -103,33 +96,59 @@ const Row = memo<{
   );
 });
 
-const Tile = memo<{ icon: string; label: string; value: string }>(function Tile({ icon, label, value }) {
+/**
+ * One thing the patient can do to the visit: a tinted icon, what it does in a
+ * line, and a chevron — a real row to tap, not a box to read. While its work
+ * runs the chevron turns into a spinner and the row stops answering.
+ */
+const ActionRow = memo<{
+  icon: string;
+  title: string;
+  hint: string;
+  danger?: boolean;
+  busy?: boolean;
+  disabled?: boolean;
+  divided?: boolean;
+  onPress: () => void;
+}>(function ActionRow({ icon, title, hint, danger, busy, disabled, divided, onPress }) {
   const theme = useTheme();
-  return (
-    <View style={[styles.tile, { backgroundColor: theme.colors.surfaceVariant }]}>
-      <Icon name={icon} size={16} color={theme.colors.primary} />
-      <Text style={[styles.tileLabel, { color: theme.colors.onSurfaceVariant }]}>{label}</Text>
-      <Text numberOfLines={1} style={[styles.tileValue, { color: theme.colors.onSurface }]}>
-        {value}
-      </Text>
-    </View>
-  );
-});
+  const ink = danger ? theme.colors.error : theme.colors.primary;
+  const inactive = disabled || busy;
 
-const EmptyPanel = memo<{ icon: string; title: string; description: string }>(function EmptyPanel({
-  icon,
-  title,
-  description,
-}) {
-  const theme = useTheme();
   return (
-    <View style={[styles.card, styles.emptyPanel, { backgroundColor: theme.colors.surface }]}>
-      <View style={[styles.emptyIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-        <Icon name={icon} size={24} color={theme.colors.primary} />
+    <Pressable
+      onPress={onPress}
+      disabled={inactive}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!inactive, busy: !!busy }}
+      accessibilityHint={hint}
+      style={({ pressed }) => [
+        styles.action,
+        divided && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outlineVariant },
+        pressed && { backgroundColor: theme.colors.surfaceVariant },
+        disabled && !busy && styles.actionDisabled,
+      ]}
+    >
+      <View
+        style={[
+          styles.actionIcon,
+          { backgroundColor: danger ? theme.colors.errorContainer : theme.colors.primaryContainer },
+        ]}
+      >
+        <Icon name={icon} size={20} color={ink} />
       </View>
-      <Text style={[styles.emptyTitle, { color: theme.colors.onSurface }]}>{title}</Text>
-      <Text style={[styles.emptyDesc, { color: theme.colors.onSurfaceVariant }]}>{description}</Text>
-    </View>
+      <View style={styles.actionBody}>
+        <Text style={[styles.actionTitle, { color: danger ? theme.colors.error : theme.colors.onSurface }]}>
+          {title}
+        </Text>
+        <Text style={[styles.actionHint, { color: theme.colors.onSurfaceVariant }]}>{hint}</Text>
+      </View>
+      {busy ? (
+        <ActivityIndicator size="small" color={ink} />
+      ) : (
+        <Icon name="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
+      )}
+    </Pressable>
   );
 });
 
@@ -214,10 +233,6 @@ export const AppointmentDetailsScreen = observer(() => {
   const viewModel = useAppointmentDetailsViewModel(appointmentId);
   const detail = viewModel.detail;
 
-  const [tab, setTab] = useState<DetailTab>('overview');
-  // The screen is reused when another appointment is opened onto it: that one
-  // starts on its Overview, not on the tab the last one was left on.
-  useEffect(() => setTab('overview'), [appointmentId]);
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
   const [isRescheduling, setIsRescheduling] = useState(false);
   const months = useMemo(() => Array.from({ length: 12 }, (_, index) => t(`months.${index}`)), [t]);
@@ -281,6 +296,9 @@ export const AppointmentDetailsScreen = observer(() => {
   const date = formatLongDate(detail.date, months) || '—';
   const time = to12Hour(detail.time) || '—';
   const token = detail.token ? `#${detail.token}` : '—';
+  // "Thursday" for a date the server sent as YYYY-MM-DD…; nothing for any other shape.
+  const isoDay = String(detail.date ?? '').slice(0, 10);
+  const weekday = /^\d{4}-\d{2}-\d{2}$/.test(isoDay) ? t(`dayNames.${fromISODate(isoDay).getDay()}`) : '';
   const payment = paymentBadge(detail.paymentStatus, theme.dark);
   const showDesignation =
     !!detail.doctorDesignation && detail.doctorDesignation !== detail.doctorSpecialty;
@@ -306,14 +324,14 @@ export const AppointmentDetailsScreen = observer(() => {
           { paddingBottom: keyboardHeight ? keyboardHeight + 24 : insets.bottom + TAB_BAR_CLEARANCE },
         ]}
       >
-        {/* Doctor */}
+        {/* ── The visit: who, when, where, and how far along ── */}
         <Card>
           <View style={styles.doctorRow}>
             <CustomAvatar
               type={photoUri ? 'image' : 'text'}
               value={photoUri || stripHonorific(detail.doctorName) || '?'}
               fallback={stripHonorific(detail.doctorName)}
-              size={60}
+              size={56}
             />
             <View style={styles.doctorInfo}>
               <Text numberOfLines={2} style={[styles.doctorName, { color: theme.colors.onSurface }]}>
@@ -336,100 +354,82 @@ export const AppointmentDetailsScreen = observer(() => {
             </View>
           </View>
 
-          <View style={styles.tiles}>
-            <Tile icon="calendar-blank-outline" label={t('appointments.date')} value={date} />
-            <Tile icon="clock-outline" label={t('appointments.time')} value={time} />
-            <Tile icon="ticket-confirmation-outline" label={t('appointments.token')} value={token} />
+          {/* When: the date leads; the token sits apart, as on a ticket. Plain text — nothing here is tapped. */}
+          <View style={[styles.when, { borderColor: theme.colors.outlineVariant }]}>
+            <Icon name="calendar-blank-outline" size={22} color={theme.colors.primary} />
+            <View style={styles.whenBody}>
+              <Text style={[styles.whenDate, { color: theme.colors.onSurface }]}>{date}</Text>
+              <Text style={[styles.whenTime, { color: theme.colors.onSurfaceVariant }]}>
+                {[weekday, time].filter(Boolean).join('  ·  ')}
+              </Text>
+            </View>
+            <View style={[styles.tokenCol, { borderLeftColor: theme.colors.outlineVariant }]}>
+              <Text style={[styles.overline, { color: theme.colors.onSurfaceVariant }]}>
+                {t('appointments.token')}
+              </Text>
+              <Text style={[styles.tokenValue, { color: theme.colors.onSurface }]}>{token}</Text>
+            </View>
           </View>
 
           {isRemote || detail.locationName ? (
-            <View style={[styles.location, { backgroundColor: theme.colors.surfaceVariant }]}>
+            <View style={styles.place}>
               <Icon
                 name={isRemote ? 'monitor-cellphone' : 'map-marker-outline'}
-                size={18}
+                size={20}
                 color={theme.colors.primary}
               />
-              <View style={styles.locationBody}>
-                <Text style={[styles.locationLabel, { color: theme.colors.onSurfaceVariant }]}>
-                  {t(isRemote ? 'appointmentDetails.consultationMode' : 'appointmentDetails.visitLocation')}
-                </Text>
-                <Text style={[styles.locationName, { color: theme.colors.onSurface }]}>
+              <View style={styles.placeBody}>
+                <Text style={[styles.placeName, { color: theme.colors.onSurface }]}>
                   {isRemote ? t('appointments.remote') : detail.locationName}
                 </Text>
                 {!isRemote && detail.locationAddress ? (
-                  <Text style={[styles.locationAddress, { color: theme.colors.onSurfaceVariant }]}>
+                  <Text style={[styles.placeAddress, { color: theme.colors.onSurfaceVariant }]}>
                     {detail.locationAddress}
                   </Text>
                 ) : null}
               </View>
             </View>
           ) : null}
+
+          <View style={[styles.statusBlock, { borderTopColor: theme.colors.outlineVariant }]}>
+            <StatusTimeline status={status} />
+          </View>
         </Card>
 
-        {/* Booking summary */}
-        <Card title={t('appointmentDetails.bookingSummary')} icon="receipt">
-          <Row label={t('appointmentDetails.patient')} value={detail.patientName || '—'} />
-          <Row label={t('appointmentDetails.patientCode')} value={detail.patientCode} />
-          <Row label={t('appointmentDetails.consultation')} value={t(type.labelKey)} />
-          <Row label={t('appointments.date')} value={date} />
-          <Row label={t('appointments.time')} value={time} />
-          <Row label={t('appointments.token')} value={detail.token ? token : ''} />
-          {!isRemote ? <Row label={t('appointmentDetails.office')} value={detail.locationName} /> : null}
-          <Row label={t('appointmentDetails.paid')} value={detail.paidAmount > 0 ? money(detail.paidAmount) : ''} />
-          <Row label={t('appointmentDetails.due')} value={detail.dueAmount > 0 ? money(detail.dueAmount) : ''} />
+        {/* ── Payment: the only money facts, once ── */}
+        <Card title={t('appointmentDetails.payment')} icon="receipt">
           <Row
             label={t('appointmentDetails.fee')}
             value={detail.fee > 0 ? money(detail.fee) : '—'}
             strong
-            last
+            last={!(detail.paidAmount > 0) && !(detail.dueAmount > 0)}
             right={
               <View style={[styles.payBadge, { backgroundColor: payment.tone.tint }]}>
                 <Text style={[styles.payText, { color: payment.tone.color }]}>{t(payment.labelKey)}</Text>
               </View>
             }
           />
+          <Row
+            label={t('appointmentDetails.paid')}
+            value={detail.paidAmount > 0 ? money(detail.paidAmount) : ''}
+            last={!(detail.dueAmount > 0)}
+          />
+          <Row label={t('appointmentDetails.due')} value={detail.dueAmount > 0 ? money(detail.dueAmount) : ''} last />
         </Card>
 
-        {/* Sections */}
-        <View
-          accessibilityRole="tablist"
-          style={[styles.tabs, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}
-        >
-          {DETAIL_TABS.map(item => {
-            const selected = tab === item.key;
-            const color = selected ? theme.colors.onPrimary : theme.colors.onSurfaceVariant;
-            return (
-              <Pressable
-                key={item.key}
-                onPress={() => setTab(item.key)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                style={[styles.tab, selected ? { backgroundColor: theme.colors.primary } : null]}
-              >
-                <Icon name={item.icon} size={14} color={color} />
-                <Text numberOfLines={1} style={[styles.tabText, { color }]}>
-                  {t(item.labelKey)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <PatientCard detail={detail} />
 
-        {tab === 'overview' ? (
-          <OverviewTab detail={detail} />
-        ) : tab === 'consultation' ? (
-          <EmptyPanel
-            icon="stethoscope"
-            title={t('appointmentDetails.noConsultation')}
-            description={t('appointmentDetails.noConsultationDesc')}
-          />
-        ) : (
-          <EmptyPanel
-            icon="pill"
-            title={t('appointmentDetails.noPrescription')}
-            description={t('appointmentDetails.noPrescriptionDesc')}
-          />
-        )}
+        {detail?.reason ? (
+          <Card title={t('appointmentDetails.reason')} icon="text-box-outline">
+            <Text style={[styles.paragraph, { color: theme.colors.onSurface }]}>{detail.reason}</Text>
+          </Card>
+        ) : null}
+
+        {detail?.doctorNotes ? (
+          <Card title={t('appointmentDetails.doctorNotes')} icon="note-text-outline">
+            <Text style={[styles.paragraph, { color: theme.colors.onSurface }]}>{detail.doctorNotes}</Text>
+          </Card>
+        ) : null}
 
         {/* Rate the doctor once the visit has happened, as on the portal. */}
         {status === 'completed' && detail?.doctorEmployeeId ? (
@@ -443,33 +443,27 @@ export const AppointmentDetailsScreen = observer(() => {
           </View>
         ) : null}
 
+        {/* ── What can still be done: the same two actions, as rows in one card ── */}
         {viewModel.canCancel ? (
-          <View style={styles.cancelBlock}>
+          <View style={[styles.card, styles.actionsCard, { backgroundColor: theme.colors.surface }]}>
             {viewModel.canReschedule ? (
-              <CustomButton
-                mode="outlined"
+              <ActionRow
                 icon="calendar-clock"
-                onPress={() => setIsRescheduling(true)}
+                title={t('reschedule.button')}
+                hint={t('reschedule.subtitle')}
                 disabled={viewModel.isCancelling}
-                style={styles.rescheduleButton}
-              >
-                {t('reschedule.button')}
-              </CustomButton>
+                onPress={() => setIsRescheduling(true)}
+              />
             ) : null}
-            <CustomButton
-              mode="outlined"
-              icon="close-circle-outline"
+            <ActionRow
+              icon="calendar-remove-outline"
+              title={t('appointmentDetails.cancel')}
+              hint={t('appointmentDetails.cancelNote')}
+              danger
+              busy={viewModel.isCancelling}
+              divided={viewModel.canReschedule}
               onPress={() => setIsConfirmingCancel(true)}
-              loading={viewModel.isCancelling}
-              disabled={viewModel.isCancelling}
-              textColor={theme.colors.error}
-              style={[styles.cancelButton, { borderColor: theme.colors.error }]}
-            >
-              {t('appointmentDetails.cancel')}
-            </CustomButton>
-            <Text style={[styles.cancelNote, { color: theme.colors.onSurfaceVariant }]}>
-              {t('appointmentDetails.cancelNote')}
-            </Text>
+            />
           </View>
         ) : null}
       </ScrollView>
@@ -496,8 +490,8 @@ export const AppointmentDetailsScreen = observer(() => {
   );
 });
 
-/** Where the visit stands, who it is for, and what the patient wrote. */
-const OverviewTab = memo<{ detail: AppointmentDetail }>(function OverviewTab({ detail }) {
+/** Who the visit is for: the name leads, the rest is one line, the phone can be called. */
+const PatientCard = memo<{ detail: AppointmentDetail }>(function PatientCard({ detail }) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -508,42 +502,41 @@ const OverviewTab = memo<{ detail: AppointmentDetail }>(function OverviewTab({ d
   const gender = detail?.patientGender
     ? `${detail.patientGender.charAt(0).toUpperCase()}${detail.patientGender.slice(1)}`
     : '';
+  const facts = [
+    detail?.patientAge !== null && detail?.patientAge !== undefined
+      ? t('appointmentDetails.ageValue', { count: detail.patientAge })
+      : '',
+    gender,
+    detail?.patientBloodType ? `${t('appointmentDetails.bloodGroup')} ${detail.patientBloodType}` : '',
+  ].filter(Boolean);
+
+  if (!detail?.patientName && !detail?.patientCode && facts.length === 0 && !detail?.patientPhone) return null;
 
   return (
-    <>
-      <Card title={t('appointmentDetails.status')} icon="progress-check">
-        <StatusTimeline status={detail?.status} />
-      </Card>
-
-      <Card title={t('appointmentDetails.patientInformation')} icon="account-outline">
-        <Row label={t('appointmentDetails.fullName')} value={detail?.patientName} />
-        <Row label={t('appointmentDetails.patientCode')} value={detail?.patientCode} />
-        <Row
-          label={t('appointmentDetails.age')}
-          value={detail?.patientAge !== null ? t('appointmentDetails.ageValue', { count: detail?.patientAge ?? 0 }) : ''}
-        />
-        <Row label={t('appointmentDetails.gender')} value={gender} />
-        <Row label={t('appointmentDetails.bloodGroup')} value={detail?.patientBloodType} />
-        <Row
-          label={t('appointmentDetails.phone')}
-          value={detail?.patientPhone}
-          onPress={detail?.patientPhone ? callPatient : undefined}
-          last
-        />
-      </Card>
-
-      {detail?.reason ? (
-        <Card title={t('appointmentDetails.reason')} icon="text-box-outline">
-          <Text style={[styles.paragraph, { color: theme.colors.onSurface }]}>{detail.reason}</Text>
-        </Card>
+    <Card title={t('appointmentDetails.patientInformation')} icon="account-outline">
+      {detail?.patientName ? (
+        <Text style={[styles.patientName, { color: theme.colors.onSurface }]}>{detail.patientName}</Text>
       ) : null}
-
-      {detail?.doctorNotes ? (
-        <Card title={t('appointmentDetails.doctorNotes')} icon="note-text-outline">
-          <Text style={[styles.paragraph, { color: theme.colors.onSurface }]}>{detail.doctorNotes}</Text>
-        </Card>
+      {detail?.patientCode ? (
+        <Text style={[styles.patientMeta, { color: theme.colors.onSurfaceVariant }]}>
+          {`${t('appointmentDetails.patientCode')}  ${detail.patientCode}`}
+        </Text>
       ) : null}
-    </>
+      {facts.length ? (
+        <Text style={[styles.patientMeta, { color: theme.colors.onSurfaceVariant }]}>{facts.join('  ·  ')}</Text>
+      ) : null}
+      {detail?.patientPhone ? (
+        <Pressable
+          onPress={callPatient}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('appointmentDetails.phone')} ${detail.patientPhone}`}
+          style={[styles.phoneRow, { borderTopColor: theme.colors.outlineVariant }]}
+        >
+          <Icon name="phone-outline" size={18} color={theme.colors.primary} />
+          <Text style={[styles.phoneText, { color: theme.colors.primary }]}>{detail.patientPhone}</Text>
+        </Pressable>
+      ) : null}
+    </Card>
   );
 });
 
@@ -639,56 +632,89 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
   },
-  tiles: {
+  when: {
     flexDirection: 'row',
-    gap: 8,
-    marginTop: 14,
-  },
-  tile: {
-    flex: 1,
     alignItems: 'center',
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-    gap: 2,
+    gap: 12,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    marginTop: 14,
+    paddingVertical: 12,
   },
-  tileLabel: {
+  whenBody: {
+    flex: 1,
+  },
+  whenDate: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 17,
+  },
+  whenTime: {
     fontFamily: fontFamilies.medium,
-    fontSize: 10,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
+    fontSize: 13,
     marginTop: 2,
   },
-  tileValue: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
+  tokenCol: {
+    alignItems: 'center',
+    borderLeftWidth: 1,
+    paddingLeft: 14,
+    minWidth: 64,
   },
-  location: {
-    flexDirection: 'row',
-    gap: 10,
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 10,
-  },
-  locationBody: {
-    flex: 1,
-  },
-  locationLabel: {
+  overline: {
     fontFamily: fontFamilies.medium,
     fontSize: 10.5,
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
-  locationName: {
+  tokenValue: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 20,
+    marginTop: 1,
+  },
+  place: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingTop: 12,
+  },
+  placeBody: {
+    flex: 1,
+  },
+  placeName: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 13.5,
+    fontSize: 14,
+  },
+  placeAddress: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12.5,
+    lineHeight: 18,
     marginTop: 2,
   },
-  locationAddress: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 12,
+  statusBlock: {
+    borderTopWidth: 1,
+    marginTop: 12,
+    paddingTop: 4,
+  },
+  patientName: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 15,
     marginTop: 2,
-    lineHeight: 17,
+  },
+  patientMeta: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 13,
+    marginTop: 3,
+  },
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderTopWidth: 1,
+    marginTop: 12,
+    paddingTop: 12,
+    minHeight: 44,
+  },
+  phoneText: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 14,
   },
   row: {
     flexDirection: 'row',
@@ -727,31 +753,6 @@ const styles = StyleSheet.create({
   payText: {
     fontFamily: fontFamilies.semibold,
     fontSize: 10.5,
-  },
-  tabs: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    marginBottom: 12,
-  },
-  tab: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 9,
-    borderRadius: 10,
-  },
-  tabText: {
-    flexShrink: 1,
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12,
-  },
-  emptyPanel: {
-    alignItems: 'center',
-    paddingVertical: 28,
   },
   emptyIcon: {
     width: 56,
@@ -823,22 +824,42 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 12,
   },
-  cancelBlock: {
-    marginTop: 4,
+  // The rows run edge to edge so their pressed tint fills the card.
+  actionsCard: {
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    overflow: 'hidden',
+  },
+  action: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
+    minHeight: 64,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  rescheduleButton: {
-    alignSelf: 'stretch',
-    marginBottom: 10,
+  actionDisabled: {
+    opacity: 0.45,
   },
-  cancelButton: {
-    alignSelf: 'stretch',
+  actionIcon: {
+    width: 40,
+    height: 40,
     borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  cancelNote: {
+  actionBody: {
+    flex: 1,
+  },
+  actionTitle: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 14.5,
+  },
+  actionHint: {
     fontFamily: fontFamilies.regular,
     fontSize: 12,
-    marginTop: 8,
+    lineHeight: 17,
+    marginTop: 2,
   },
 });
 

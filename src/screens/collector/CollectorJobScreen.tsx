@@ -175,6 +175,16 @@ export const CollectorJobScreen = () => {
     if (!printed) toastStore.show(t('collector.printFailed'), 'error');
   }, [job, toastStore, t]);
   const tests = job?.tests ?? [];
+  const fasting = (job?.fasting ?? []).join('; ');
+  const tubes = tubeSummary(job);
+  // What to take at the door: the cash rule, else what the bill says.
+  const paymentText = rule
+    ? `${t('collector.cashToCollect')}: ${formatTaka(rule.max)}${
+        rule.min !== null ? ` · ${t('collector.minimum', { amount: formatTaka(rule.min), pct: rule.percent ?? 0 })}` : ''
+      }`
+    : (job?.billDue ?? 0) > 0
+      ? `${t('collector.payment')}: ${t('collector.due')} ${formatTaka(job?.billDue ?? 0)}`
+      : `${t('collector.payment')}: ${t('collector.paid')}`;
 
   // ── The one main step button ──
   const action =
@@ -241,6 +251,8 @@ export const CollectorJobScreen = () => {
               </View>
             </View>
             {job?.note ? <Text style={[styles.meta, { color: muted }]}>{`${t('collector.patientNote')}: ${job.note}`}</Text> : null}
+            {/* Before going it sits in "Before you go"; on every later step it stays here, as on the portal. */}
+            {phase !== 0 ? <Text style={[styles.meta, { color: muted }]}>{paymentText}</Text> : null}
             {phase < 4 ? (
               <View style={styles.stack}>
                 {job?.phone ? (
@@ -317,20 +329,12 @@ export const CollectorJobScreen = () => {
                 <Text style={[styles.strongText, { color: theme.colors.primary }]}>{countdown(job, now, t)}</Text>
               ) : null}
               <Text style={[styles.meta, { color: muted }]}>
-                {`${t('collector.carryTubes')}: ${tubeSummary(job) || t('collector.asTestsNeed')}`}
+                {`${t('collector.carryTubes')}: ${tubes || t('collector.asTestsNeed')}`}
               </Text>
-              {(job?.fasting ?? []).length ? (
-                <Text style={[styles.meta, { color: warnInk }]}>{`${t('collector.fasting')}: ${(job?.fasting ?? []).join('; ')}`}</Text>
+              {fasting ? (
+                <Text style={[styles.meta, { color: warnInk }]}>{`${t('collector.fasting')}: ${fasting}`}</Text>
               ) : null}
-              <Text style={[styles.meta, { color: muted }]}>
-                {rule
-                  ? `${t('collector.cashToCollect')}: ${formatTaka(rule.max)}${
-                      rule.min !== null ? ` · ${t('collector.minimum', { amount: formatTaka(rule.min), pct: rule.percent ?? 0 })}` : ''
-                    }`
-                  : (job?.billDue ?? 0) > 0
-                    ? `${t('collector.payment')}: ${t('collector.due')} ${formatTaka(job?.billDue ?? 0)}`
-                    : `${t('collector.payment')}: ${t('collector.paid')}`}
-              </Text>
+              <Text style={[styles.meta, { color: muted }]}>{paymentText}</Text>
             </DetailCard>
           ) : null}
 
@@ -512,6 +516,13 @@ export const CollectorJobScreen = () => {
             ) : (
               <Text style={[styles.meta, { color: muted }]}>{job?.hasPrescription ? t('collector.perPrescription') : '—'}</Text>
             )}
+            {/* Before going, "Before you go" already says both. */}
+            {phase !== 0 && fasting ? (
+              <Text style={[styles.meta, { color: warnInk }]}>{`${t('collector.fasting')}: ${fasting}`}</Text>
+            ) : null}
+            {phase !== 0 && tubes ? (
+              <Text style={[styles.meta, { color: muted }]}>{`${t('collector.tubes')}: ${tubes}`}</Text>
+            ) : null}
           </DetailCard>
 
           {/* ── Can't collect ── */}

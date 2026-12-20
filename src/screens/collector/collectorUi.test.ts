@@ -1,6 +1,7 @@
 import { CollectorJob, CollectorJobs } from '@app/core';
 import {
   alertIds,
+  byCollectedDay,
   collectorStatusLabel,
   ageOf,
   cashProblem,
@@ -205,5 +206,34 @@ describe('dayCounts', () => {
         }),
       ),
     ).toEqual({ visits: 3, collected: 2, left: 1, paidCash: 1, paidNoCash: 1, handedOver: 1 });
+  });
+});
+
+describe('byCollectedDay', () => {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const words = { today: 'Today', yesterday: 'Yesterday', noDate: 'No date' };
+
+  it('heads each new day once, in the order the server sent', () => {
+    const rows = byCollectedDay(
+      [
+        job({ orderId: 1, collectedAt: '2026-12-12T16:00:00' }),
+        job({ orderId: 2, collectedAt: '2026-12-12T09:30:00' }),
+        job({ orderId: 3, collectedAt: '2026-12-02T10:00:00' }),
+        job({ orderId: 4, collectedAt: undefined }),
+      ],
+      months,
+      words,
+      '2026-12-13',
+    );
+    expect(rows.map(row => [row.job.orderId, row.heading])).toEqual([
+      [1, 'Yesterday'],
+      [2, null],
+      [3, expect.stringContaining('Dec')],
+      [4, 'No date'],
+    ]);
+  });
+
+  it('is empty for nothing', () => {
+    expect(byCollectedDay(null, months, words)).toEqual([]);
   });
 });

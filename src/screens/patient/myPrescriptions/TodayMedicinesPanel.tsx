@@ -3,20 +3,20 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Svg, { Circle } from 'react-native-svg';
 import {
   MEDICINE_REMINDER_CHANNEL_ID,
-  MEDICINE_SLOTS,
   MedicineSlot,
   TodayMedicine,
   medicineCourse,
   to12Hour,
 } from '@app/core';
-import { CustomButton, CustomDatePicker, fontFamilies } from '@app/ui';
+import { fontFamilies } from '@app/ui';
 import { useReminderPermission } from '../../../hooks/useReminderPermission';
 import { doseKey, useTodayMedicines } from './useTodayMedicines';
-import { doctorTitle } from './prescriptionUi';
 import ReminderNote from './ReminderNote';
-import CompactSlots from './CompactSlots';
+import TodaySlots, { TONE } from './TodaySlots';
+import ReminderTimesSheet from './ReminderTimesSheet';
 
 const SLOT_LOOK: Record<
   MedicineSlot,
@@ -33,26 +33,18 @@ const SLOT_LOOK: Record<
 };
 
 const DONE = '#16A34A';
-const DONE_TINT = '#DCFCE7';
 
-/** 'HH:mm' ↔ the time picker's Date. */
-const toDate = (hhmm: string) => {
-  const [h, m] = String(hhmm ?? '')
-    .split(':')
-    .map(Number);
-  const date = new Date();
-  date.setHours(Number.isFinite(h) ? h : 0, Number.isFinite(m) ? m : 0, 0, 0);
-  return date;
-};
+/** The progress ring, Home's and the full list's. */
+const RING = 52;
+const RING_STROKE = 5;
+const RING_RADIUS = (RING - RING_STROKE) / 2;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
 /** 'HH:mm' as minutes since midnight; 0 for anything else. */
 const minutesOf = (hhmm?: string) => {
   const [h, m] = String(hhmm ?? '').split(':').map(Number);
   return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
 };
-const toHHmm = (date: Date) =>
-  `${String(date.getHours()).padStart(2, '0')}:${String(
-    date.getMinutes(),
-  ).padStart(2, '0')}`;
 
 /** Today in a line, for a summary elsewhere on the page (the home screen's). */
 export interface TodayMedicinesSummary {
@@ -71,7 +63,7 @@ interface TodayMedicinesPanelProps {
   onSummary?: (summary: TodayMedicinesSummary | null) => void;
   /**
    * Home's short form: no title of its own (the page's heading names it), the
-   * next dose in the header, and each slot one line with only the next open.
+   * next dose in the header, and each dose in two lines, the long slots cut short.
    */
   compact?: boolean;
 }
@@ -206,12 +198,11 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
       );
     }
 
-    const total = today.totalDoses;
-    const taken = today.takenDoses;
+    const total = today?.totalDoses ?? 0;
+    const taken = today?.takenDoses ?? 0;
     const allTaken = total > 0 && taken === total;
     const percent = total > 0 ? Math.round((taken / total) * 100) : 0;
     const lateNight = !allTaken && new Date().getHours() >= 21;
-    const accent = allTaken ? DONE : theme.colors.primary;
     const progress = allTaken
       ? t('todayMedicines.allTaken')
       : t('todayMedicines.takenOf', { taken, count: total });
@@ -222,47 +213,66 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
             time: to12Hour(nextTime),
           })
         : '';
-    const percentRing = (
-      <View style={[styles.percent, { borderColor: accent }]}>
-        <Text style={[styles.percentText, { color: accent }]}>{`${percent}%`}</Text>
+    const doneInk = TONE.done[theme.dark ? 'dark' : 'light'][0];
+    const ringColor = allTaken ? doneInk : theme.colors.primary;
+
+    // The full list's header: today's date, then where the day stands — the
+    // next dose, all taken, or (nothing left to come) how many were taken.
+    const todayDate = new Date();
+    const dateLine = `${t(`dayNames.${todayDate.getDay()}`)}, ${todayDate.getDate()} ${t(
+      `monthNames.${todayDate.getMonth()}`,
+    )}`;
+    const statusLine = allTaken ? progress : nextLine || progress;
+    const statusColor = allTaken ? doneInk : nextLine ? theme.colors.primary : muted;
+
+    const progressRing = (
+      <View accessible accessibilityLabel={t('todayMedicines.takenOf', { taken, count: total })} style={styles.ring}>
+        <Svg width={RING} height={RING}>
+          <Circle
+            cx={RING / 2}
+            cy={RING / 2}
+            r={RING_RADIUS}
+            stroke={theme.colors.primaryContainer}
+            strokeWidth={RING_STROKE}
+            fill="none"
+          />
+          {percent > 0 ? (
+            <Circle
+              cx={RING / 2}
+              cy={RING / 2}
+              r={RING_RADIUS}
+              stroke={ringColor}
+              strokeWidth={RING_STROKE}
+              strokeLinecap="round"
+              strokeDasharray={`${(RING_LENGTH * percent) / 100} ${RING_LENGTH}`}
+              fill="none"
+              rotation={-90}
+              originX={RING / 2}
+              originY={RING / 2}
+            />
+          ) : null}
+        </Svg>
+        <View style={styles.ringCenter}>
+          <Text style={[styles.ringText, { color: theme.colors.onSurface }]}>{`${taken}/${total}`}</Text>
+        </View>
       </View>
     );
 
-    // Under the header on the full list; beside it, at the end, on Home.
-    const scheduleToggle = (
+    // The reminder times, in a sheet — on Home and on the full list alike.
+    const bell = (
       <Pressable
-        onPress={() => setShowSettings(value => !value)}
+        onPress={() => setShowSettings(true)}
         accessibilityRole="button"
-        accessibilityState={{ expanded: showSettings }}
-        hitSlop={compact ? 8 : undefined}
-        style={[
-          styles.scheduleToggle,
-          compact ? styles.scheduleToggleCompact : null,
-          showSettings
-            ? {
-                backgroundColor: theme.colors.primary,
-                borderColor: theme.colors.primary,
-              }
-            : { borderColor: theme.colors.outlineVariant },
+        accessibilityLabel={t('todayMedicines.reminderTimes')}
+        style={({ pressed }) => [
+          styles.bell,
+          { backgroundColor: theme.colors.primaryContainer, opacity: pressed ? 0.7 : 1 },
         ]}
       >
         <Icon
-          name="cog-outline"
-          size={14}
-          color={showSettings ? theme.colors.onPrimary : muted}
-        />
-        <Text
-          style={[
-            styles.scheduleText,
-            { color: showSettings ? theme.colors.onPrimary : muted },
-          ]}
-        >
-          {t('todayMedicines.schedule')}
-        </Text>
-        <Icon
-          name={showSettings ? 'chevron-up' : 'chevron-down'}
-          size={14}
-          color={showSettings ? theme.colors.onPrimary : muted}
+          name={reminders?.state?.notifications === 'off' ? 'bell-off-outline' : 'bell-outline'}
+          size={21}
+          color={theme.colors.primary}
         />
       </Pressable>
     );
@@ -277,79 +287,37 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
           },
         ]}
       >
-        {/* Header — on Home, the progress and the next dose beside the schedule switch. */}
-        {compact ? (
-          <View style={styles.header}>
-            {percentRing}
+        <View style={styles.header}>
+          {progressRing}
+          {compact ? (
+            // Home: the page's heading names the panel, so the progress leads.
             <View style={styles.headerBody}>
-              <Text style={[styles.compactProgress, { color: allTaken ? DONE : theme.colors.onSurface }]}>
+              <Text style={[styles.compactProgress, { color: allTaken ? doneInk : theme.colors.onSurface }]}>
                 {progress}
               </Text>
               {nextLine ? (
-                <Text style={[styles.compactNext, { color: theme.colors.primary }]}>{nextLine}</Text>
+                <Text style={[styles.statusLine, { color: theme.colors.primary }]}>{nextLine}</Text>
               ) : null}
             </View>
-            {scheduleToggle}
-          </View>
-        ) : null}
-
-        {compact ? null : (
-        <>
-        <View style={styles.header}>
-          <View
-            style={[
-              styles.headerIcon,
-              { backgroundColor: theme.colors.primaryContainer },
-            ]}
-          >
-            <Icon name="pill" size={18} color={theme.colors.primary} />
-          </View>
-          <View style={styles.headerBody}>
-            <View style={styles.titleRow}>
-              <Text style={[styles.title, { color: theme.colors.onSurface }]}>
-                {t('todayMedicines.title')}
-              </Text>
-              {patientName ? (
-                <View
-                  style={[
-                    styles.badge,
-                    { backgroundColor: theme.colors.primaryContainer },
-                  ]}
-                >
-                  <Icon
-                    name="account-outline"
-                    size={11}
-                    color={theme.colors.primary}
-                  />
-                  <Text
-                    style={[styles.badgeText, { color: theme.colors.primary }]}
-                  >
-                    {patientName}
-                  </Text>
-                </View>
-              ) : null}
+          ) : (
+            <View style={styles.headerBody}>
+              <Text style={[styles.dateLine, { color: muted }]}>{dateLine}</Text>
+              <View style={styles.titleRow}>
+                <Text style={[styles.title, { color: theme.colors.onSurface }]}>
+                  {t('todayMedicines.title')}
+                </Text>
+                {patientName ? (
+                  <View style={[styles.badge, { backgroundColor: theme.colors.primaryContainer }]}>
+                    <Icon name="account-outline" size={11} color={theme.colors.primary} />
+                    <Text style={[styles.badgeText, { color: theme.colors.primary }]}>{patientName}</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={[styles.statusLine, { color: statusColor }]}>{statusLine}</Text>
             </View>
-            <Text
-              style={[styles.progressText, { color: allTaken ? DONE : muted }]}
-            >
-              {progress}
-            </Text>
-          </View>
-          {percentRing}
+          )}
+          {bell}
         </View>
-
-        <View
-          style={[styles.bar, { backgroundColor: theme.colors.surfaceVariant }]}
-        >
-          <View
-            style={[
-              styles.barFill,
-              { width: `${percent}%`, backgroundColor: accent },
-            ]}
-          />
-        </View>
-        </>
-        )}
 
         {/* Reminders cannot come at all: said where the medicines are, with the switch. */}
         {reminders.state?.notifications === 'off' ? (
@@ -366,287 +334,19 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
           />
         ) : null}
 
-        {compact ? null : scheduleToggle}
-
-        {/* Reminder times */}
-        {showSettings ? (
-          <View
-            style={[
-              styles.settings,
-              { backgroundColor: theme.colors.surfaceVariant },
-            ]}
-          >
-            <Text
-              style={[styles.settingsTitle, { color: theme.colors.onSurface }]}
-            >
-              {t('todayMedicines.reminderTimes')}
-            </Text>
-            <Text style={[styles.settingsHint, { color: muted }]}>
-              {t('todayMedicines.reminderHint')}
-            </Text>
-            {/* Android 12+ without "Alarms & reminders": they come, but late. */}
-            {reminders.state?.onTime === 'off' &&
-            reminders.state?.notifications !== 'off' ? (
-              <ReminderNote
-                icon="clock-alert-outline"
-                message={t('medicineReminder.onTimeOff')}
-                actionLabel={t('medicineReminder.allow')}
-                onAction={reminders.openOnTimeSettings}
-              />
-            ) : null}
-            <View style={styles.timeGrid}>
-              {MEDICINE_SLOTS.map(slot => (
-                <View
-                  key={slot}
-                  style={[
-                    styles.timeCell,
-                    { backgroundColor: theme.colors.surface },
-                  ]}
-                >
-                  <View style={styles.slotLabelRow}>
-                    <Icon
-                      name={SLOT_LOOK[slot].icon}
-                      size={14}
-                      color={SLOT_LOOK[slot].color}
-                    />
-                    <Text
-                      style={[
-                        styles.slotLabel,
-                        { color: theme.colors.onSurface },
-                      ]}
-                    >
-                      {t(`todayMedicines.slot.${slot}`)}
-                    </Text>
-                  </View>
-                  <CustomDatePicker
-                    label=""
-                    mode="time"
-                    value={toDate(today.draftTimes?.[slot])}
-                    onChange={(date?: Date) => {
-                      if (date) today.setDraftTime(slot, toHHmm(date));
-                    }}
-                  />
-                  <Text style={[styles.activeTime, { color: muted }]}>
-                    {t('todayMedicines.active', {
-                      time: to12Hour(today.slotTimes?.[slot]),
-                    })}
-                  </Text>
-                </View>
-              ))}
-            </View>
-            <View style={styles.settingsActions}>
-              <CustomButton
-                mode="outlined"
-                icon="refresh"
-                onPress={today.resetSchedule}
-                disabled={today.isScheduling}
-                style={styles.settingsButton}
-              >
-                {t('todayMedicines.resetDefaults')}
-              </CustomButton>
-              <CustomButton
-                mode="contained"
-                icon="check"
-                onPress={async () => {
-                  if (await today.saveSchedule()) setShowSettings(false);
-                }}
-                loading={today.isScheduling}
-                disabled={today.isScheduling}
-                style={styles.settingsButton}
-              >
-                {t('todayMedicines.saveSchedule')}
-              </CustomButton>
-            </View>
-          </View>
-        ) : null}
-
-        {/* Slots — on Home, one line each with only the next open. */}
-        {compact ? (
-          <View style={styles.compactSlots}>
-            <CompactSlots
-              groups={today?.groups ?? []}
-              log={today?.log}
-              slotTimes={today?.slotTimes}
-              slotState={today?.slotState}
-              onToggle={today?.toggleTaken}
-              openFirst={nextSlot}
-              showPatient={!patientCode && severalPeople}
-              slotLook={SLOT_LOOK}
-            />
-          </View>
-        ) : null}
-        {compact ? null : today.groups.map(group => {
-          const look = SLOT_LOOK[group.slot];
-          const state = today.slotState(group.slot);
-          const slotDone = group.medicines.every(
-            item => today.log?.[doseKey(item?.prescriptionId, group.slot)],
-          );
-          return (
-            <View key={group.slot} style={styles.slot}>
-              <View style={[styles.slotHeader, { backgroundColor: look.tint }]}>
-                <Icon name={look.icon} size={16} color={look.color} />
-                <Text style={[styles.slotName, { color: look.color }]}>
-                  {t(`todayMedicines.slot.${group.slot}`)}
-                </Text>
-                <Text style={[styles.slotTime, { color: muted }]}>
-                  {to12Hour(today.slotTimes?.[group.slot])}
-                </Text>
-                {state === 'now' ? (
-                  <View
-                    style={[
-                      styles.stateTag,
-                      { backgroundColor: theme.colors.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.stateTagText,
-                        { color: theme.colors.onPrimary },
-                      ]}
-                    >
-                      {t('todayMedicines.now')}
-                    </Text>
-                  </View>
-                ) : state === 'past' ? (
-                  <View
-                    style={[
-                      styles.stateTag,
-                      { backgroundColor: 'rgba(0,0,0,0.08)' },
-                    ]}
-                  >
-                    <Text style={[styles.stateTagText, { color: muted }]}>
-                      {t('todayMedicines.past')}
-                    </Text>
-                  </View>
-                ) : null}
-                {slotDone ? (
-                  <View style={styles.slotDone}>
-                    <Icon name="check" size={12} color={DONE} />
-                    <Text style={[styles.slotDoneText, { color: DONE }]}>
-                      {t('todayMedicines.slotAllTaken')}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-
-              {group.medicines.map(item => {
-                const key = doseKey(item?.prescriptionId, group.slot);
-                const isTaken = !!today.log?.[key];
-                return (
-                  <Pressable
-                    key={key}
-                    onPress={() =>
-                      today.toggleTaken(item?.prescriptionId, group.slot)
-                    }
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isTaken }}
-                    style={[
-                      styles.dose,
-                      {
-                        backgroundColor: isTaken
-                          ? DONE_TINT
-                          : theme.colors.surfaceVariant,
-                        borderColor: isTaken ? DONE : 'transparent',
-                      },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.check,
-                        {
-                          borderColor: isTaken ? DONE : theme.colors.outline,
-                          backgroundColor: isTaken ? DONE : 'transparent',
-                        },
-                      ]}
-                    >
-                      {isTaken ? (
-                        <Icon name="check" size={13} color="#FFFFFF" />
-                      ) : null}
-                    </View>
-                    <View style={styles.doseBody}>
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.doseName,
-                          { color: isTaken ? DONE : theme.colors.onSurface },
-                          isTaken ? styles.struck : null,
-                        ]}
-                      >
-                        {item?.medicine}
-                      </Text>
-                      {item?.dosage || item?.formType ? (
-                        <Text style={[styles.doseMeta, { color: muted }]}>
-                          {[item?.dosage, item?.formType]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </Text>
-                      ) : null}
-                      {item?.instructions ? (
-                        <Text
-                          numberOfLines={1}
-                          style={[styles.doseNote, { color: muted }]}
-                        >
-                          {item.instructions}
-                        </Text>
-                      ) : null}
-                      {courseLine(item) ? (
-                        <View style={styles.courseRow}>
-                          <Icon
-                            name="calendar-clock-outline"
-                            size={12}
-                            color={isTaken ? muted : theme.colors.primary}
-                          />
-                          <Text
-                            numberOfLines={2}
-                            style={[
-                              styles.courseText,
-                              { color: isTaken ? muted : theme.colors.primary },
-                            ]}
-                          >
-                            {courseLine(item)}
-                          </Text>
-                        </View>
-                      ) : null}
-                      {item?.doctorName ? (
-                        <Text style={[styles.doseMeta, { color: muted }]}>
-                          {doctorTitle(item.doctorName)}
-                        </Text>
-                      ) : null}
-                      {!patientCode && severalPeople && item?.patientName ? (
-                        <View
-                          style={[
-                            styles.badge,
-                            styles.doseBadge,
-                            { backgroundColor: theme.colors.primaryContainer },
-                          ]}
-                        >
-                          <Icon
-                            name="account-outline"
-                            size={10}
-                            color={theme.colors.primary}
-                          />
-                          <Text
-                            style={[
-                              styles.badgeText,
-                              { color: theme.colors.primary },
-                            ]}
-                          >
-                            {item.patientName}
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-                    {isTaken ? (
-                      <Text style={[styles.doneTag, { color: DONE }]}>
-                        {t('todayMedicines.done')}
-                      </Text>
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </View>
-          );
-        })}
+        {/* Only the slot due next open; on Home each dose in two lines and the long ones cut short. */}
+        <TodaySlots
+          groups={today?.groups ?? []}
+          log={today?.log}
+          slotTimes={today?.slotTimes}
+          slotState={today?.slotState}
+          onToggle={today?.toggleTaken}
+          openFirst={nextSlot}
+          showPatient={!patientCode && severalPeople}
+          slotLook={SLOT_LOOK}
+          courseLine={compact ? undefined : courseLine}
+          compact={compact}
+        />
 
         {lateNight ? (
           <View style={styles.warning}>
@@ -656,6 +356,20 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
             </Text>
           </View>
         ) : null}
+
+        <ReminderTimesSheet
+          visible={showSettings}
+          onClose={() => setShowSettings(false)}
+          draftTimes={today?.draftTimes}
+          slotTimes={today?.slotTimes}
+          setDraftTime={today?.setDraftTime}
+          isScheduling={today?.isScheduling}
+          saveSchedule={today?.saveSchedule}
+          resetSchedule={today?.resetSchedule}
+          onTimeOff={reminders?.state?.onTime === 'off' && reminders?.state?.notifications !== 'off'}
+          openOnTimeSettings={reminders?.openOnTimeSettings}
+          slotLook={SLOT_LOOK}
+        />
       </View>
     );
   },
@@ -702,13 +416,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  headerIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   headerBody: {
     flex: 1,
   },
@@ -720,7 +427,36 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 15,
+    fontSize: 17,
+  },
+  dateLine: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 12,
+  },
+  statusLine: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 13,
+    marginTop: 3,
+  },
+  ring: {
+    width: RING,
+    height: RING,
+  },
+  ringCenter: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ringText: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 13.5,
+  },
+  bell: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badge: {
     flexDirection: 'row',
@@ -734,211 +470,9 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.medium,
     fontSize: 10.5,
   },
-  progressText: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  percent: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  percentText: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 11,
-  },
-  bar: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-    marginTop: 12,
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: 3,
-  },
-  scheduleToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 5,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    marginTop: 12,
-  },
-  scheduleText: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12,
-  },
-  scheduleToggleCompact: {
-    alignSelf: 'center',
-    marginTop: 0,
-  },
   compactProgress: {
     fontFamily: fontFamilies.semibold,
     fontSize: 14.5,
-  },
-  compactNext: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
-    marginTop: 2,
-  },
-  compactSlots: {
-    marginTop: 12,
-  },
-  settings: {
-    borderRadius: 14,
-    padding: 12,
-    marginTop: 10,
-  },
-  settingsTitle: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 13.5,
-  },
-  settingsHint: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 11.5,
-    marginTop: 2,
-  },
-  timeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 10,
-  },
-  timeCell: {
-    width: '48%',
-    flexGrow: 1,
-    borderRadius: 10,
-    padding: 8,
-  },
-  slotLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  slotLabel: {
-    fontFamily: fontFamilies.medium,
-    fontSize: 12,
-  },
-  activeTime: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 10.5,
-  },
-  // Stacked: side by side, "Reset to Defaults" does not fit a phone's width.
-  settingsActions: {
-    flexDirection: 'column-reverse',
-    gap: 8,
-    marginTop: 10,
-  },
-  settingsButton: {
-    borderRadius: 10,
-    marginVertical: 0,
-  },
-  slot: {
-    marginTop: 14,
-  },
-  slotHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    marginBottom: 8,
-  },
-  slotName: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
-  },
-  slotTime: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 11.5,
-  },
-  stateTag: {
-    borderRadius: 999,
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-  },
-  stateTagText: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 10,
-  },
-  slotDone: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    marginLeft: 'auto',
-  },
-  slotDoneText: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 10.5,
-  },
-  dose: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 10,
-    marginBottom: 8,
-  },
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  doseBody: {
-    flex: 1,
-  },
-  doseName: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 13.5,
-  },
-  struck: {
-    textDecorationLine: 'line-through',
-  },
-  doseMeta: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 11.5,
-    marginTop: 2,
-  },
-  doseNote: {
-    fontFamily: fontFamilies.regular,
-    fontStyle: 'italic',
-    fontSize: 11,
-    marginTop: 2,
-  },
-  courseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 3,
-  },
-  courseText: {
-    flex: 1,
-    fontFamily: fontFamilies.medium,
-    fontSize: 11.5,
-  },
-  doseBadge: {
-    alignSelf: 'flex-start',
-    marginTop: 5,
-  },
-  doneTag: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 9.5,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
   warning: {
     flexDirection: 'row',

@@ -315,13 +315,14 @@ export const CollectorProvider = ({ children, onCollector }: CollectorProviderPr
   }, [status, onDuty, enRoute]);
 
   // Where the phone is, once the account turns out to be a collector's — the distances on new jobs
-  // and the "you" point, read as the portal reads it when the page opens, on duty or not. Only with
-  // a permission already given; a fresher fix from a step or a ping is kept.
+  // and the "you" point, read as the portal reads it when the page opens, on duty or not. Like the
+  // portal it asks for the permission here, but only with the app in front (never a dialog from
+  // the background); a fresher fix from a step or a ping is kept.
   const isCollector = status === 'collector';
   useEffect(() => {
     if (!isCollector) return undefined;
     let live = true;
-    readLocation(false, { ask: false })
+    readLocation(false, { ask: AppState?.currentState === 'active' })
       .then(found => {
         if (live && found?.ok) setHere(previous => previous ?? { lat: found.lat, lng: found.lng });
       })

@@ -1,6 +1,7 @@
 /** How collector mode reads on screen — the portal's rules for a collector's day and each visit. */
 import { CollectorJob, CollectorJobs, CollectorMe, to12Hour, toISODate } from '@app/core';
 import { bdInstant, kmBetween } from '../patient/homeCollection/labOrderUi';
+import { dayLabel } from '../patient/messages/messagesUi';
 
 /** A visit's step, as the portal counts it: 0 start, 1 arrive, 2 verify, 3 collect, 4 done or not mine to move. */
 export type CollectorPhase = 0 | 1 | 2 | 3 | 4;
@@ -166,6 +167,23 @@ export const doneJobs = (
     earlier: all.filter(job => dayOf(job?.collectedAt) !== today),
   };
 };
+
+/**
+ * Earlier collections in the server's order, each new day led by its heading —
+ * "Yesterday", "2 Dec 2026", or "No date" — as the portal lists them.
+ */
+export const byCollectedDay = (
+  jobs: CollectorJob[] | null | undefined,
+  months: string[],
+  words: { today: string; yesterday: string; noDate: string },
+  today = toISODate(new Date()),
+): { job: CollectorJob; heading: string | null }[] =>
+  (jobs ?? []).map((job, index, list) => {
+    const day = dayOf(job?.collectedAt);
+    const isNewDay = index === 0 || dayOf(list[index - 1]?.collectedAt) !== day;
+    if (!isNewDay) return { job, heading: null };
+    return { job, heading: day ? dayLabel(day, months, words, today) : words.noDate };
+  });
 
 /**
  * The ids that count for the "New job" alert, as on the portal: a job still

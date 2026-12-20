@@ -24,6 +24,7 @@ import CollectorJobRow, { COLLECTOR_DONE, COLLECTOR_WARN, openLink } from './Col
 import {
   HANDOVER_LIMIT_MIN,
   VisitGroup,
+  byCollectedDay,
   dayCounts,
   directionsUrl,
   distanceText,
@@ -34,6 +35,7 @@ import {
   shortCode,
   slotText,
   visitsAhead,
+  whoOf,
 } from './collectorUi';
 import { useCollectorActions } from './useCollectorActions';
 import { useCollectorJobs } from './useCollectorJobs';
@@ -68,6 +70,14 @@ export const CollectorHomeScreen = () => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const months = useMonthNames();
+  const dayWords = useMemo(
+    () => ({
+      today: t('collector.group.today'),
+      yesterday: t('collector.group.yesterday'),
+      noDate: t('collector.group.noDate'),
+    }),
+    [t],
+  );
   const navigation = useNavigation<NativeStackNavigationProp<CollectorStackParamList>>();
   const route = useRoute<RouteProp<CollectorStackParamList, 'CollectorHome'>>();
   const { me, here, status, showPatientMenu } = useCollector();
@@ -304,9 +314,14 @@ export const CollectorHomeScreen = () => {
       {done.earlier.length ? (
         <View style={styles.section}>
           {sectionTitle(t('collector.previousJobs'), done.earlier.length)}
-          {(showAllEarlier ? done.earlier : done.earlier.slice(0, EARLIER_SHOWN)).map(job => (
-            <CollectorJobRow key={`earlier-${job?.orderId}`} job={job} months={months} done onOpen={openJob} />
-          ))}
+          {byCollectedDay(showAllEarlier ? done.earlier : done.earlier.slice(0, EARLIER_SHOWN), months, dayWords).map(
+            ({ job, heading }) => (
+              <View key={`earlier-${job?.orderId}`} style={styles.rowGap}>
+                {heading ? <Text style={[styles.groupLabel, { color: muted }]}>{heading}</Text> : null}
+                <CollectorJobRow job={job} months={months} done onOpen={openJob} />
+              </View>
+            ),
+          )}
           {!showAllEarlier && done.earlier.length > EARLIER_SHOWN ? (
             <CustomButton mode="text" onPress={() => setShowAllEarlier(true)}>
               {t('collector.showMore', { count: done.earlier.length })}
@@ -355,7 +370,7 @@ export const CollectorHomeScreen = () => {
             />
             <View style={styles.flex}>
               <Text numberOfLines={1} style={[styles.routeName, { color: theme.colors.onSurface }]}>
-                {job?.patientName || '—'}
+                {whoOf(job)}
               </Text>
               <Text numberOfLines={2} style={[styles.hint, { color: muted }]}>
                 {[slotText(job?.slot), [job?.address, job?.landmark].filter(Boolean).join(', '), distanceText(here, job)]
