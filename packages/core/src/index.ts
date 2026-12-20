@@ -26,6 +26,7 @@ export * from './utils/fileType';
 export * from './utils/bdPhone';
 export * from './utils/location';
 export * from './utils/geocode';
+export * from './utils/patientLocation';
 export * from './utils/htmlText';
 export * from './repositories/AuthRepository';
 export * from './repositories/FindDoctorsRepository';

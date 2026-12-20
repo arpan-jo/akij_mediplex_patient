@@ -9,6 +9,7 @@ import { API_URL } from '@env';
 import apiRequest from '../network/apiRequest';
 import { ENDPOINTS } from '../network/endpoints';
 import { toLocalBdMobile } from '../utils/bdPhone';
+import { LOCATION_MAX_LENGTH, LocationSuggestion, PatientLocation } from '../utils/patientLocation';
 import FileRepository, { UploadFile } from './FileRepository';
 
 /** One profile as `GET /hms/patient/profile` returns it. */
@@ -48,6 +49,11 @@ export interface PatientProfile {
   religion: string;
   nationality: string;
   identityMark: string;
+  /** Where the patient lives, as picked from the map or typed. */
+  location: string;
+  /** The picked place's pin; null when the Location was typed. */
+  locationLat: number | null;
+  locationLon: number | null;
 }
 
 /** What the profile form edits — the fields the portal's form has. */
@@ -76,6 +82,8 @@ export interface PatientProfileForm {
   identityMark: string;
   religion: string;
   email: string;
+  /** Only when the patient changed it: left out, the saved Location stays as it is. */
+  location?: PatientLocation;
 }
 
 // Backend only accepts these two ('active'|'resolved') — no 'chronic' value exists in the API.
@@ -171,6 +179,12 @@ export const ALLERGY_SEVERITIES: AllergySeverity[] = ['Mild', 'Moderate', 'Sever
 
 const toText = (value: any): string => String(value ?? '').trim();
 
+/** A map coordinate; null when there is none (0 is a real one, so `|| null` would not do). */
+const toCoordinate = (value: any): number | null => {
+  const number = value === null || value === undefined || value === '' ? NaN : Number(value);
+  return Number.isFinite(number) ? number : null;
+};
+
 /** 'spouse' -> 'Spouse'. */
 const toTitleCase = (value: string): string =>
   value ? `${value.charAt(0).toUpperCase()}${value.slice(1).toLowerCase()}` : '';
@@ -216,7 +230,27 @@ const toPatientProfile = (raw: any): PatientProfile => ({
   religion: toText(raw?.religion),
   nationality: toText(raw?.nationality),
   identityMark: toText(raw?.identityMark),
+  location: toText(raw?.location),
+  locationLat: toCoordinate(raw?.locationLat),
+  locationLon: toCoordinate(raw?.locationLon),
 });
+
+/** One map suggestion; null without a pin, which is what picking it is for. */
+const toLocationSuggestion = (raw: any): LocationSuggestion | null => {
+  const lat = toCoordinate(raw?.lat);
+  const lon = toCoordinate(raw?.lon);
+  if (lat === null || lon === null) return null;
+  return {
+    name: toText(raw?.name),
+    displayName: toText(raw?.displayName),
+    type: toText(raw?.type),
+    lat,
+    lon,
+    division: toText(raw?.division),
+    district: toText(raw?.district),
+    upazila: toText(raw?.upazila),
+  };
+};
 
 /** The form, filled from a profile — blank where the profile has nothing. */
 export const toPatientProfileForm = (
@@ -363,6 +397,14 @@ const toRegistrationFields = (form: PatientProfileForm) => {
     identityMark: orNull(form?.identityMark),
     religion: orNull(form?.religion),
     email: orNull(form?.email),
+    // "" clears it and null keeps it, so a blank one goes out as "".
+    ...(form?.location
+      ? {
+          location: form?.location?.location?.trim()?.slice(0, LOCATION_MAX_LENGTH) ?? '',
+          locationLat: form?.location?.lat ?? null,
+          locationLon: form?.location?.lon ?? null,
+        }
+      : {}),
   };
 };
 
@@ -370,6 +412,7 @@ const toRegistrationFields = (form: PatientProfileForm) => {
  * Every field the registration update takes. The update replaces the whole
  * record, so each is carried over from the stored one — the profile shows
  * only some of them (father's name, marital status, … are kept by staff).
+ * Location is the exception: left out, the server keeps the saved one.
  */
 const REGISTRATION_FIELDS = [
   'identificationType',
@@ -495,6 +538,24 @@ export const PatientRepository = {
     }
 
     return PatientRepository.getProfile();
+  },
+
+  /**
+   * `GET /hms/registration/patients/location-search` — places on the map for
+   * what the patient typed, at most six. Empty when nothing matches, and also
+   * when the map is down: typed text can be saved either way.
+   */
+  searchLocations: async (query: string): Promise<LocationSuggestion[]> => {
+    const response = await apiRequest<any>({
+      url: ENDPOINTS.patientLocationSearch,
+      method: 'GET',
+      baseUrl: API_URL,
+      params: { q: query?.trim() ?? '' },
+    });
+
+    return (Array.isArray(response) ? response : [])
+      .map(toLocationSuggestion)
+      .filter((place): place is LocationSuggestion => place !== null);
   },
 
   /** Uploads the picked image and stores it as the profile photo; returns the profile as saved. */

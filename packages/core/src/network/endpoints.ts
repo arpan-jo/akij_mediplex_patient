@@ -8,6 +8,7 @@ export const ENDPOINTS = {
   patientProfileMedicalHistory: '/hms/patient/profile/medical-history',
   /** The registration a patient's profile is — where the profile is created and saved. */
   patientRegistration: '/hms/registration/patients',
+  patientLocationSearch: '/hms/registration/patients/location-search',
   sendOtp: '/hms/auth/otp/send',
   verifyOtp: '/hms/auth/otp/verify',
   registerWithOtp: '/hms/auth/otp/register',
