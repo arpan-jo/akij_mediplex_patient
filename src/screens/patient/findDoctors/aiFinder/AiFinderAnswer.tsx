@@ -68,9 +68,9 @@ export const AiFinderAnswer = memo<AiFinderAnswerProps>(function AiFinderAnswer(
                 <Icon
                   name={isAudioPlaying ? 'stop-circle-outline' : 'volume-high'}
                   size={16}
-                  color={theme.colors.primary}
+                  color={theme.colors.onPrimaryContainer}
                 />
-                <Text style={[styles.listenText, { color: theme.colors.primary }]}>
+                <Text style={[styles.listenText, { color: theme.colors.onPrimaryContainer }]}>
                   {t(isAudioPlaying ? 'findDoctors.ai.stopListening' : 'findDoctors.ai.listen')}
                 </Text>
               </Pressable>
@@ -85,13 +85,13 @@ export const AiFinderAnswer = memo<AiFinderAnswerProps>(function AiFinderAnswer(
                 ]}
               >
                 <View style={[styles.specialistIcon, { backgroundColor: theme.colors.surface }]}>
-                  <Icon name="stethoscope" size={16} color={theme.colors.primary} />
+                  <Icon name="stethoscope" size={16} color={theme.colors.onPrimaryContainer} />
                 </View>
                 <View style={styles.specialistText}>
                   <Text style={[styles.specialistLabel, { color: theme.colors.onSurfaceVariant }]}>
                     {t('findDoctors.ai.recommended')}
                   </Text>
-                  <Text numberOfLines={2} style={[styles.specialistName, { color: theme.colors.primary }]}>
+                  <Text numberOfLines={2} style={[styles.specialistName, { color: theme.colors.onPrimaryContainer }]}>
                     {match.specialist}
                   </Text>
                 </View>

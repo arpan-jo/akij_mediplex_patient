@@ -56,7 +56,7 @@ export const PrescriptionFilterSheet = memo<PrescriptionFilterSheetProps>(
             {t('myPrescriptions.filterTitle')}
           </Text>
           <Pressable onPress={handleReset} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.reset, { color: theme.colors.primary }]}>
+            <Text style={[styles.reset, { color: theme.colors.onPrimaryContainer }]}>
               {t('myPrescriptions.reset')}
             </Text>
           </Pressable>
@@ -113,7 +113,7 @@ export const PrescriptionFilterSheet = memo<PrescriptionFilterSheetProps>(
             mode="outlined"
             onPress={onClose}
             style={[styles.actionButton, { borderColor: theme.colors.primary }]}
-            textColor={theme.colors.primary}
+            textColor={theme.colors.onPrimaryContainer}
           >
             {t('common.cancel')}
           </CustomButton>

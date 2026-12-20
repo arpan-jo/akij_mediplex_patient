@@ -90,7 +90,7 @@ export const ReviewCard = ({ title, icon, children, right }: { title?: string; i
     <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
       {title ? (
         <View style={styles.cardHead}>
-          {icon ? <Icon name={icon} size={16} color={theme.colors.primary} /> : null}
+          {icon ? <Icon name={icon} size={16} color={theme.colors.onPrimaryContainer} /> : null}
           <Text style={[styles.cardTitle, { color: theme.colors.onSurface }]}>{title}</Text>
           {right ?? null}
         </View>
@@ -151,7 +151,7 @@ export const AiReadNote = () => {
   const { t } = useTranslation();
   return (
     <View style={[styles.aiNote, { backgroundColor: theme.colors.primaryContainer }]}>
-      <Icon name="creation" size={18} color={theme.colors.primary} />
+      <Icon name="creation" size={18} color={theme.colors.onPrimaryContainer} />
       <Text style={[styles.aiNoteText, { color: theme.colors.onPrimaryContainer }]}>{t('reports.review.aiNote')}</Text>
     </View>
   );

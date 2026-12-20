@@ -97,16 +97,16 @@ export const DoctorSearchRow = memo<DoctorSearchRowProps>(function DoctorSearchR
           <Highlighted
             text={doctor?.fullName || t('common.na')}
             query={query}
-            color={theme.colors.primary}
+            color={theme.colors.onPrimaryContainer}
           />
         </Text>
         <View style={styles.subRow}>
           <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onSurfaceVariant }]}>
-            <Highlighted text={specialty} query={query} color={theme.colors.primary} />
+            <Highlighted text={specialty} query={query} color={theme.colors.onPrimaryContainer} />
           </Text>
           {/* A row this short has room for a fee, not for "Fee on request" — the doctor's page says that. */}
           {fee > 0 ? (
-            <Text style={[styles.fee, { color: theme.colors.primary }]}>{` · ${taka(fee)}`}</Text>
+            <Text style={[styles.fee, { color: theme.colors.onPrimaryContainer }]}>{` · ${taka(fee)}`}</Text>
           ) : null}
         </View>
       </View>

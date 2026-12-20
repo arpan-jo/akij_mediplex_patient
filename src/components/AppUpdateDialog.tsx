@@ -24,7 +24,7 @@ export const AppUpdateDialog = () => {
         contentContainerStyle={[styles.card, { backgroundColor: theme.colors.surface }]}
       >
         <View style={[styles.iconCircle, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="cellphone-arrow-down" size={34} color={theme.colors.primary} />
+          <Icon name="cellphone-arrow-down" size={34} color={theme.colors.onPrimaryContainer} />
         </View>
 
         <Text style={[styles.title, { color: theme.colors.onSurface }]}>

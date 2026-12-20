@@ -76,14 +76,14 @@ export const PrescriptionCard = memo<PrescriptionCardProps>(function Prescriptio
     <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
       <View style={styles.header}>
         <View style={[styles.dateIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="calendar-blank-outline" size={15} color={theme.colors.primary} />
+          <Icon name="calendar-blank-outline" size={15} color={theme.colors.onPrimaryContainer} />
         </View>
         <Text style={[styles.date, { color: theme.colors.onSurface }]}>
           {day ? formatLongDate(day, monthNames) : '—'}
         </Text>
         {prescription?.patientName ? (
           <View style={[styles.forBadge, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Text numberOfLines={1} style={[styles.forText, { color: theme.colors.primary }]}>
+            <Text numberOfLines={1} style={[styles.forText, { color: theme.colors.onPrimaryContainer }]}>
               {t('myPrescriptions.forPatient', { name: prescription.patientName })}
             </Text>
           </View>
@@ -130,7 +130,7 @@ export const PrescriptionCard = memo<PrescriptionCardProps>(function Prescriptio
 
       <View style={[styles.footer, { borderTopColor: theme.colors.outlineVariant }]}>
         <View style={styles.countRow}>
-          <Icon name="pill" size={15} color={theme.colors.primary} />
+          <Icon name="pill" size={15} color={theme.colors.onPrimaryContainer} />
           <Text numberOfLines={1} style={[styles.count, { color: theme.colors.onSurface }]}>
             {t('myPrescriptions.medicinesPrescribed', { count: prescription?.medicineCount ?? 0 })}
           </Text>
@@ -149,7 +149,7 @@ export const PrescriptionCard = memo<PrescriptionCardProps>(function Prescriptio
             {isDownloading ? (
               <ActivityIndicator size={14} color={theme.colors.primary} />
             ) : (
-              <Icon name="download-outline" size={17} color={theme.colors.primary} />
+              <Icon name="download-outline" size={17} color={theme.colors.onPrimaryContainer} />
             )}
           </Pressable>
           */}
@@ -167,7 +167,7 @@ export const PrescriptionCard = memo<PrescriptionCardProps>(function Prescriptio
             <Icon
               name="paperclip"
               size={17}
-              color={isExpanded ? theme.colors.onPrimary : theme.colors.primary}
+              color={isExpanded ? theme.colors.onPrimary : theme.colors.onPrimaryContainer}
             />
           </Pressable>
           <Pressable

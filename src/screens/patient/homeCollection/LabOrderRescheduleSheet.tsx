@@ -53,7 +53,7 @@ export const LabOrderRescheduleSheet = memo<LabOrderRescheduleSheetProps>(functi
     <CustomBottomSheet visible={visible} onClose={close}>
       <View style={styles.header}>
         <View style={[styles.headerIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="calendar-clock" size={20} color={theme.colors.primary} />
+          <Icon name="calendar-clock" size={20} color={theme.colors.onPrimaryContainer} />
         </View>
         <View style={styles.flex}>
           <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('homeCollection.rescheduleTitle')}</Text>

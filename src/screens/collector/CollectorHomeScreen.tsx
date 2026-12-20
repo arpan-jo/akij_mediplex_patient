@@ -227,9 +227,9 @@ export const CollectorHomeScreen = () => {
             {viewModel?.isRefreshing ? (
               <ActivityIndicator size={12} color={theme.colors.primary} />
             ) : (
-              <Icon name="refresh" size={14} color={theme.colors.primary} />
+              <Icon name="refresh" size={14} color={theme.colors.onPrimaryContainer} />
             )}
-            <Text style={[styles.checkedText, { color: theme.colors.primary }]}>
+            <Text style={[styles.checkedText, { color: theme.colors.onPrimaryContainer }]}>
               {viewModel?.readAt
                 ? t('collector.checkedAt', { time: formatRecordTime(new Date(viewModel.readAt).toISOString()) })
                 : t('collector.refresh')}
@@ -299,7 +299,7 @@ export const CollectorHomeScreen = () => {
             {sectionTitle(t('collector.collectedToday'), done.today.length)}
             {handover.orders > 0 ? (
               <Pressable onPress={() => setTab('handover')} hitSlop={8} accessibilityRole="button">
-                <Text style={[styles.checkedText, { color: theme.colors.primary }]}>
+                <Text style={[styles.checkedText, { color: theme.colors.onPrimaryContainer }]}>
                   {t('collector.toHandOverCount', { count: handover.orders })}
                 </Text>
               </Pressable>
@@ -366,7 +366,7 @@ export const CollectorHomeScreen = () => {
             <Icon
               name="map-marker"
               size={22}
-              color={job?.lat !== null && job?.lng !== null ? theme.colors.primary : theme.colors.outline}
+              color={job?.lat !== null && job?.lng !== null ? theme.colors.onPrimaryContainer : theme.colors.outline}
             />
             <View style={styles.flex}>
               <Text numberOfLines={1} style={[styles.routeName, { color: theme.colors.onSurface }]}>
@@ -387,7 +387,7 @@ export const CollectorHomeScreen = () => {
                 accessibilityLabel={t('collector.navigate')}
                 style={[styles.iconButton, { backgroundColor: theme.colors.primaryContainer }]}
               >
-                <Icon name="navigation-variant-outline" size={18} color={theme.colors.primary} />
+                <Icon name="navigation-variant-outline" size={18} color={theme.colors.onPrimaryContainer} />
               </Pressable>
             ) : null}
           </Pressable>
@@ -433,7 +433,7 @@ export const CollectorHomeScreen = () => {
               accessibilityRole="button"
               style={[styles.routeRow, { backgroundColor: theme.colors.surface }]}
             >
-              <Icon name="test-tube" size={20} color={theme.colors.primary} />
+              <Icon name="test-tube" size={20} color={theme.colors.onPrimaryContainer} />
               <View style={styles.flex}>
                 <Text style={[styles.routeName, { color: theme.colors.onSurface }]}>
                   {[shortCode(job), job?.patientName].filter(Boolean).join(' · ')}
@@ -575,7 +575,7 @@ export const CollectorHomeScreen = () => {
                 accessibilityRole="button"
                 style={[styles.stat, { borderColor: theme.colors.outlineVariant }]}
               >
-                <Icon name={stat.icon} size={16} color={theme.colors.primary} />
+                <Icon name={stat.icon} size={16} color={theme.colors.onPrimaryContainer} />
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit

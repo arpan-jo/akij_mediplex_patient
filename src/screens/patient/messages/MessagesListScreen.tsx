@@ -52,7 +52,7 @@ const ThreadRow = memo<{ thread: PortalMessageThread; months: string[]; onOpen: 
               {thread?.doctorName || t('messages.doctor')}
             </Text>
             {when ? (
-              <Text style={[styles.time, { color: unread ? theme.colors.primary : muted }]}>{when}</Text>
+              <Text style={[styles.time, { color: unread ? theme.colors.onPrimaryContainer : muted }]}>{when}</Text>
             ) : null}
           </View>
           <View style={styles.rowBottom}>
@@ -75,8 +75,8 @@ const ThreadRow = memo<{ thread: PortalMessageThread; months: string[]; onOpen: 
           </View>
           {thread?.patientName ? (
             <View style={styles.patient}>
-              <Icon name="account-outline" size={12} color={theme.colors.primary} />
-              <Text numberOfLines={1} style={[styles.patientText, { color: theme.colors.primary }]}>
+              <Icon name="account-outline" size={12} color={theme.colors.onPrimaryContainer} />
+              <Text numberOfLines={1} style={[styles.patientText, { color: theme.colors.onPrimaryContainer }]}>
                 {thread.patientName}
               </Text>
             </View>

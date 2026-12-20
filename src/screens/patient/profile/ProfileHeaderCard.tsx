@@ -95,7 +95,7 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
             accessibilityLabel={t('patientProfile.editProfile')}
             style={[styles.editButton, { backgroundColor: theme.colors.primaryContainer }]}
           >
-            <Icon name="pencil-outline" size={16} color={theme.colors.primary} />
+            <Icon name="pencil-outline" size={16} color={theme.colors.onPrimaryContainer} />
           </Pressable>
         ) : null}
       </View>
@@ -103,7 +103,7 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
       <View style={styles.chipRow}>
         {age !== null ? (
           <View style={[styles.chip, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Text style={[styles.chipText, { color: theme.colors.primary }]}>
+            <Text style={[styles.chipText, { color: theme.colors.onPrimaryContainer }]}>
               {t('patientProfile.years', { count: age })}
             </Text>
           </View>

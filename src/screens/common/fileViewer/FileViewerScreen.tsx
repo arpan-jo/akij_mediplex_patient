@@ -182,7 +182,7 @@ export const FileViewerScreen = () => {
               {isDownloading ? (
                 <ActivityIndicator size={16} color={theme.colors.primary} />
               ) : (
-                <Icon name="download-outline" size={20} color={theme.colors.primary} />
+                <Icon name="download-outline" size={20} color={theme.colors.onPrimaryContainer} />
               )}
             </Pressable>
           ) : undefined
@@ -224,7 +224,7 @@ export const FileViewerScreen = () => {
         ) : (
           <View style={styles.fallback}>
             <View style={[styles.fallbackIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon name="file-question-outline" size={24} color={theme.colors.primary} />
+              <Icon name="file-question-outline" size={24} color={theme.colors.onPrimaryContainer} />
             </View>
 
             <Text style={[styles.fallbackTitle, { color: theme.colors.onSurface }]}>

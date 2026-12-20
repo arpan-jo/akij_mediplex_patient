@@ -70,8 +70,8 @@ export const ForgotPasswordScreen = observer(() => {
   );
 
   const linkStyle = useMemo(
-    () => [styles.link, { color: theme.colors.primary }],
-    [theme.colors.primary],
+    () => [styles.link, { color: theme.colors.onPrimaryContainer }],
+    [theme.colors.onPrimaryContainer],
   );
 
   const badgeStyle = useMemo(
@@ -101,7 +101,7 @@ export const ForgotPasswordScreen = observer(() => {
                 <Icon
                   name="check-circle-outline"
                   size={36}
-                  color={theme.colors.primary}
+                  color={theme.colors.onPrimaryContainer}
                 />
               </View>
 
@@ -164,7 +164,7 @@ export const ForgotPasswordScreen = observer(() => {
               style={styles.backLinkRow}
               accessibilityRole="button"
             >
-              <Icon name="arrow-left" size={16} color={theme.colors.primary} />
+              <Icon name="arrow-left" size={16} color={theme.colors.onPrimaryContainer} />
               <Text style={linkStyle}>{t('forgotPassword.backToSignIn')}</Text>
             </Pressable>
           </>

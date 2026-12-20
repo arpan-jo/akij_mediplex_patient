@@ -43,7 +43,7 @@ const PRESS_ID = 'reminder-press';
 
 /** Status-bar icon — res/drawable/ic_stat_alarm; the launcher icon reads as a blank circle there. */
 export const SMALL_ICON = 'ic_stat_alarm';
-export const ACCENT = '#2F45E5';
+export const ACCENT = '#2CCED6';
 
 export interface ReminderChannel {
   /** One per kind of reminder, so the patient can silence one kind in the phone's settings. */

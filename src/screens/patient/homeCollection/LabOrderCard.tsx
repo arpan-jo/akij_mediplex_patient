@@ -27,7 +27,7 @@ export const StatusChip = memo<{ order: LabOrder }>(function StatusChip({ order 
       ? [theme.colors.onSurfaceVariant, theme.colors.surfaceVariant]
       : status === 'report_ready' || status === 'completed'
         ? [doneInk, doneTint]
-        : [theme.colors.primary, theme.colors.primaryContainer];
+        : [theme.colors.onPrimaryContainer, theme.colors.primaryContainer];
   return (
     <View style={[styles.chip, { backgroundColor: tint }]}>
       {status === 'cancelled' ? <Icon name="cancel" size={12} color={ink} /> : null}

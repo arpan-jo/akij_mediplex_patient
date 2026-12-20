@@ -66,12 +66,12 @@ const CopyCode = memo<{ code: string }>(function CopyCode({ code }) {
       accessibilityLabel={t('patientProfile.copyCode')}
       style={[styles.copy, { backgroundColor: theme.colors.primaryContainer }]}
     >
-      <Text style={[styles.code, { color: theme.colors.primary }]}>{code || '—'}</Text>
+      <Text style={[styles.code, { color: theme.colors.onPrimaryContainer }]}>{code || '—'}</Text>
       {code ? (
         <Icon
           name={isCopied ? 'check' : 'content-copy'}
           size={13}
-          color={isCopied ? '#1B9C5D' : theme.colors.primary}
+          color={isCopied ? '#1B9C5D' : theme.colors.onPrimaryContainer}
         />
       ) : null}
     </Pressable>
@@ -271,7 +271,7 @@ const MemberCard = memo<{
               accessibilityLabel={t('patientProfile.editProfile')}
               style={[styles.iconButton, { backgroundColor: theme.colors.primaryContainer }]}
             >
-              <Icon name="pencil-outline" size={15} color={theme.colors.primary} />
+              <Icon name="pencil-outline" size={15} color={theme.colors.onPrimaryContainer} />
             </Pressable>
             <Pressable
               onPress={onRemove}
@@ -470,7 +470,7 @@ export const FamilyProfilesTab = memo<FamilyProfilesTabProps>(function FamilyPro
             style={[styles.addCard, { borderColor: theme.colors.outlineVariant }]}
           >
             <View style={[styles.addIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon name="plus" size={20} color={theme.colors.primary} />
+              <Icon name="plus" size={20} color={theme.colors.onPrimaryContainer} />
             </View>
             <Text style={[styles.addText, { color: theme.colors.onSurfaceVariant }]}>
               {t('patientProfile.addFamilyMember')}

@@ -131,7 +131,7 @@ export const DoctorAboutPanel = memo<DoctorAboutPanelProps>(function DoctorAbout
                     </Text>
                   ) : null}
                 </View>
-                <Text style={[styles.feeValue, { color: theme.colors.primary }]}>{taka(fee.value)}</Text>
+                <Text style={[styles.feeValue, { color: theme.colors.onPrimaryContainer }]}>{taka(fee.value)}</Text>
               </View>
             ))}
           </View>

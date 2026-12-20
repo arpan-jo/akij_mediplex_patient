@@ -90,7 +90,7 @@ export const VisitTrackerCard = memo<VisitTrackerCardProps>(function VisitTracke
             ) : null}
           </View>
           <View style={styles.flex}>
-            <Text numberOfLines={1} style={[styles.eyebrow, { color: theme.colors.primary }]}>
+            <Text numberOfLines={1} style={[styles.eyebrow, { color: theme.colors.onPrimaryContainer }]}>
               {t('tracker.title')}
             </Text>
             <Text numberOfLines={2} style={[styles.restHeadline, { color: theme.colors.onSurface }]}>
@@ -106,7 +106,7 @@ export const VisitTrackerCard = memo<VisitTrackerCardProps>(function VisitTracke
         </View>
         <View style={[styles.rule, styles.restRule, { backgroundColor: theme.colors.outlineVariant }]} />
         <View style={styles.restFoot}>
-          <Icon name="pulse" size={16} color={theme.colors.primary} style={styles.lineIcon} />
+          <Icon name="pulse" size={16} color={theme.colors.onPrimaryContainer} style={styles.lineIcon} />
           <Text style={[styles.restHint, { color: muted }]}>{t('dashboard.trackerHint')}</Text>
         </View>
       </Pressable>

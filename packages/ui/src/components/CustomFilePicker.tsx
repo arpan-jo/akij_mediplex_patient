@@ -88,6 +88,7 @@ export const CustomFilePicker = memo<CustomFilePickerProps>(function CustomFileP
     <View style={[styles.container, style]}>
       <Button
         mode="outlined"
+        textColor={theme.colors.onPrimaryContainer}
         icon="file-upload-outline"
         onPress={handlePickFile}
         style={styles.pickerButton}

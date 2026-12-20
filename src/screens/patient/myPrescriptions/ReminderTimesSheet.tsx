@@ -108,12 +108,12 @@ export const ReminderTimesSheet = memo<ReminderTimesSheetProps>(function Reminde
               ]}
             >
               <View style={[styles.tile, { backgroundColor: tile }]}>
-                <Icon name={look?.icon ?? 'clock-outline'} size={19} color={look?.color ?? theme.colors.primary} />
+                <Icon name={look?.icon ?? 'clock-outline'} size={19} color={look?.color ?? theme.colors.onPrimaryContainer} />
               </View>
               <View style={styles.flex}>
                 <Text style={[styles.slotName, { color: theme.colors.onSurface }]}>{name}</Text>
                 {changed ? (
-                  <Text style={[styles.changed, { color: theme.colors.primary }]}>
+                  <Text style={[styles.changed, { color: theme.colors.onPrimaryContainer }]}>
                     {t('todayMedicines.changedFrom', { time: to12Hour(saved) })}
                   </Text>
                 ) : null}
@@ -132,8 +132,8 @@ export const ReminderTimesSheet = memo<ReminderTimesSheetProps>(function Reminde
                     { opacity: pressed ? 0.7 : 1 },
                   ]}
                 >
-                  <Icon name="clock-outline" size={16} color={changed ? theme.colors.primary : muted} />
-                  <Text style={[styles.timeText, { color: changed ? theme.colors.primary : theme.colors.onSurface }]}>
+                  <Icon name="clock-outline" size={16} color={changed ? theme.colors.onPrimaryContainer : muted} />
+                  <Text style={[styles.timeText, { color: changed ? theme.colors.onPrimaryContainer : theme.colors.onSurface }]}>
                     {to12Hour(draft)}
                   </Text>
                 </Pressable>

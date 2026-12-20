@@ -1,6 +1,6 @@
 import React, { memo, useState, useCallback } from 'react';
 import { StyleSheet, View, StyleProp, ViewStyle, TextStyle } from 'react-native';
-import { TextInput, HelperText } from 'react-native-paper';
+import { TextInput, HelperText, useTheme } from 'react-native-paper';
 import { fontFamilies } from '../theme/typography';
 
 interface CustomInputProps {
@@ -65,6 +65,7 @@ export const CustomInput = memo<CustomInputProps>(function CustomInput({
   disabled = false,
   compact = false,
 }) {
+  const theme = useTheme();
   const [passwordVisible, setPasswordVisible] = useState(!secureTextEntry);
 
   const togglePasswordVisibility = useCallback(
@@ -118,6 +119,7 @@ export const CustomInput = memo<CustomInputProps>(function CustomInput({
         numberOfLines={numberOfLines}
         submitBehavior={submitBehavior}
         mode="outlined"
+        activeOutlineColor={theme.colors.onPrimaryContainer}
         error={!!error}
         left={leftIcon ? leftAdornment() : null}
         right={rightAdornment()}

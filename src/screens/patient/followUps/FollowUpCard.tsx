@@ -90,7 +90,7 @@ export const FollowUpCard = memo<FollowUpCardProps>(function FollowUpCard({
             {name}
           </Text>
           {followUp?.doctorSpecialty ? (
-            <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.primary }]}>
+            <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
               {followUp.doctorSpecialty}
             </Text>
           ) : null}
@@ -105,8 +105,8 @@ export const FollowUpCard = memo<FollowUpCardProps>(function FollowUpCard({
 
       {followUp?.patientName ? (
         <View style={[styles.forChip, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="account-outline" size={13} color={theme.colors.primary} />
-          <Text numberOfLines={1} style={[styles.forText, { color: theme.colors.primary }]}>
+          <Icon name="account-outline" size={13} color={theme.colors.onPrimaryContainer} />
+          <Text numberOfLines={1} style={[styles.forText, { color: theme.colors.onPrimaryContainer }]}>
             {t('followUps.for', { name: followUp.patientName })}
           </Text>
         </View>
@@ -155,7 +155,7 @@ export const FollowUpCard = memo<FollowUpCardProps>(function FollowUpCard({
 
       {followUp?.notes ? (
         <View style={[styles.section, divider]}>
-          <Text style={[styles.notesLabel, { color: theme.colors.primary }]}>
+          <Text style={[styles.notesLabel, { color: theme.colors.onPrimaryContainer }]}>
             {t('followUps.doctorNotes')}
           </Text>
           <Text style={[styles.notesText, { color: muted }]}>{followUp.notes}</Text>
@@ -169,10 +169,10 @@ export const FollowUpCard = memo<FollowUpCardProps>(function FollowUpCard({
           accessibilityRole="link"
           style={[styles.section, styles.linkRow, divider]}
         >
-          <Text style={[styles.linkText, { color: theme.colors.primary }]}>
+          <Text style={[styles.linkText, { color: theme.colors.onPrimaryContainer }]}>
             {t('followUps.viewConsultation')}
           </Text>
-          <Icon name="arrow-right" size={15} color={theme.colors.primary} />
+          <Icon name="arrow-right" size={15} color={theme.colors.onPrimaryContainer} />
         </Pressable>
       ) : null}
     </View>

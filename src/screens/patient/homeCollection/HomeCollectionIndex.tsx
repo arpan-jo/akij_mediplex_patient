@@ -102,8 +102,8 @@ export const HomeCollectionIndex = () => {
                   .join(' · ')}
               </Text>
             </View>
-            <Text style={[styles.currentAction, { color: theme.colors.primary }]}>{t('homeCollection.track')}</Text>
-            <Icon name="chevron-right" size={18} color={theme.colors.primary} />
+            <Text style={[styles.currentAction, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.track')}</Text>
+            <Icon name="chevron-right" size={18} color={theme.colors.onPrimaryContainer} />
           </Pressable>
         ) : null}
 
@@ -125,8 +125,8 @@ export const HomeCollectionIndex = () => {
             accessibilityRole="button"
             style={({ pressed }) => [styles.heroButton, { backgroundColor: theme.colors.surface, opacity: pressed ? 0.9 : 1 }]}
           >
-            <Icon name="plus" size={18} color={theme.colors.primary} />
-            <Text style={[styles.heroButtonText, { color: theme.colors.primary }]}>{t('homeCollection.book')}</Text>
+            <Icon name="plus" size={18} color={theme.colors.onPrimaryContainer} />
+            <Text style={[styles.heroButtonText, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.book')}</Text>
           </Pressable>
         </View>
 
@@ -136,7 +136,7 @@ export const HomeCollectionIndex = () => {
             <View key={step?.titleKey} style={styles.stepRow}>
               <View style={styles.stepRail}>
                 <View style={[styles.stepIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-                  <Icon name={step?.icon} size={17} color={theme.colors.primary} />
+                  <Icon name={step?.icon} size={17} color={theme.colors.onPrimaryContainer} />
                 </View>
                 {index < HOW_IT_WORKS.length - 1 ? (
                   <View style={[styles.stepLine, { backgroundColor: theme.colors.outlineVariant }]} />
@@ -144,7 +144,7 @@ export const HomeCollectionIndex = () => {
               </View>
               <View style={[styles.flex, styles.stepText]}>
                 <Text style={[styles.stepTitle, { color: theme.colors.onSurface }]}>
-                  <Text style={{ color: theme.colors.primary }}>{`${index + 1}. `}</Text>
+                  <Text style={{ color: theme.colors.onPrimaryContainer }}>{`${index + 1}. `}</Text>
                   {t(step?.titleKey ?? '')}
                 </Text>
                 <Text style={[styles.stepHint, { color: muted }]}>{t(step?.hintKey ?? '')}</Text>

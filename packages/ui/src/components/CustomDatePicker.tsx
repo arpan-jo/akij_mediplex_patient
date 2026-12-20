@@ -175,8 +175,8 @@ export const CustomDatePicker = memo<CustomDatePickerProps>(function CustomDateP
               />
             </Dialog.Content>
             <Dialog.Actions>
-              <Button onPress={handleIosCancel}>Cancel</Button>
-              <Button onPress={handleIosConfirm}>Confirm</Button>
+              <Button textColor={theme.colors.onPrimaryContainer} onPress={handleIosCancel}>Cancel</Button>
+              <Button textColor={theme.colors.onPrimaryContainer} onPress={handleIosConfirm}>Confirm</Button>
             </Dialog.Actions>
           </Dialog>
         </Portal>

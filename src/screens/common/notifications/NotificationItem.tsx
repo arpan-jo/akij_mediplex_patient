@@ -105,17 +105,17 @@ export const NotificationItem = memo<NotificationItemProps>(function Notificatio
             numberOfLines={1}
             style={[
               styles.time,
-              { color: unread ? theme.colors.primary : theme.colors.onSurfaceVariant },
+              { color: unread ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant },
             ]}
           >
             {timeLabel}
           </Text>
           {targetLabel ? (
             <View style={styles.openLink}>
-              <Text numberOfLines={1} style={[styles.openText, { color: theme.colors.primary }]}>
+              <Text numberOfLines={1} style={[styles.openText, { color: theme.colors.onPrimaryContainer }]}>
                 {t(targetLabel)}
               </Text>
-              <Icon name="chevron-right" size={16} color={theme.colors.primary} />
+              <Icon name="chevron-right" size={16} color={theme.colors.onPrimaryContainer} />
             </View>
           ) : null}
         </View>

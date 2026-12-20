@@ -81,7 +81,7 @@ const WeekdayRow = memo<{ days: string[] }>(function WeekdayRow({ days }) {
                   color: isToday
                     ? theme.colors.onPrimary
                     : isOpen
-                    ? theme.colors.primary
+                    ? theme.colors.onPrimaryContainer
                     : theme.colors.onSurfaceVariant,
                 },
               ]}
@@ -168,7 +168,7 @@ export const DoctorListItem = memo<DoctorListItemProps>(
               {doctor?.fullName || t('common.na')}
             </Text>
             <Text numberOfLines={1} style={styles.field}>
-              <Text style={{ color: field ? theme.colors.primary : theme.colors.onSurfaceVariant }}>
+              <Text style={{ color: field ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant }}>
                 {field || t('findDoctors.specialtyNotListed')}
               </Text>
               {extraDepartment ? (
@@ -181,8 +181,8 @@ export const DoctorListItem = memo<DoctorListItemProps>(
               <View style={styles.pillRow}>
                 {experienceYears > 0 ? (
                   <View style={[styles.expPill, { backgroundColor: withAlpha(theme.colors.primary, 0.08) }]}>
-                    <Icon name="briefcase-outline" size={11} color={theme.colors.primary} />
-                    <Text style={[styles.expText, { color: theme.colors.primary }]}>
+                    <Icon name="briefcase-outline" size={11} color={theme.colors.onPrimaryContainer} />
+                    <Text style={[styles.expText, { color: theme.colors.onPrimaryContainer }]}>
                       {t('findDoctors.yearsExp', { count: experienceYears })}
                     </Text>
                   </View>
@@ -209,7 +209,7 @@ export const DoctorListItem = memo<DoctorListItemProps>(
 
         <View style={[styles.bottomRow, { borderTopColor: theme.colors.outlineVariant }]}>
           {fee > 0 ? (
-            <Text style={[styles.fee, { color: theme.colors.primary }]}>
+            <Text style={[styles.fee, { color: theme.colors.onPrimaryContainer }]}>
               {taka(fee)}
               <Text style={[styles.feeUnit, { color: theme.colors.onSurfaceVariant }]}>
                 {` ${t('findDoctors.perVisit')}`}

@@ -110,7 +110,7 @@ export const NewMessageSheet = memo<NewMessageSheetProps>(function NewMessageShe
     <CustomBottomSheet visible={visible} onClose={onClose}>
       <View style={styles.header}>
         <View style={[styles.headerIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="message-plus-outline" size={20} color={theme.colors.primary} />
+          <Icon name="message-plus-outline" size={20} color={theme.colors.onPrimaryContainer} />
         </View>
         <View style={styles.flex}>
           <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('messages.chooseDoctor')}</Text>
@@ -177,7 +177,7 @@ export const NewMessageSheet = memo<NewMessageSheetProps>(function NewMessageShe
                   ) : null}
                 </View>
                 <View style={[styles.go, { backgroundColor: theme.colors.primaryContainer }]}>
-                  <Icon name="message-text-outline" size={17} color={theme.colors.primary} />
+                  <Icon name="message-text-outline" size={17} color={theme.colors.onPrimaryContainer} />
                 </View>
               </Pressable>
             );

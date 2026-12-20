@@ -256,7 +256,7 @@ export const LabOrderDetailScreen = () => {
               <Text
                 selectable
                 accessibilityLabel={`${t('homeCollection.otpTitle')}: ${(order?.otp ?? '').split('').join(' ')}`}
-                style={[styles.otpCode, { color: theme.colors.primary }]}
+                style={[styles.otpCode, { color: theme.colors.onPrimaryContainer }]}
               >
                 {order?.otp}
               </Text>
@@ -325,9 +325,9 @@ export const LabOrderDetailScreen = () => {
             />
             {rxUrl ? (
               <Pressable onPress={openRx} accessibilityRole="button" style={styles.bill}>
-                <Icon name="file-document-outline" size={15} color={theme.colors.primary} />
-                <Text style={[styles.billText, { color: theme.colors.primary }]}>{t('homeCollection.rxAttached')}</Text>
-                <Icon name="chevron-right" size={16} color={theme.colors.primary} />
+                <Icon name="file-document-outline" size={15} color={theme.colors.onPrimaryContainer} />
+                <Text style={[styles.billText, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.rxAttached')}</Text>
+                <Icon name="chevron-right" size={16} color={theme.colors.onPrimaryContainer} />
               </Pressable>
             ) : null}
           </DetailCard>
@@ -368,13 +368,13 @@ export const LabOrderDetailScreen = () => {
             </View>
             {order?.billId ? (
               <Pressable onPress={openBills} accessibilityRole="button" style={styles.bill}>
-                <Icon name="receipt" size={15} color={theme.colors.primary} />
-                <Text style={[styles.billText, { color: theme.colors.primary }]}>
+                <Icon name="receipt" size={15} color={theme.colors.onPrimaryContainer} />
+                <Text style={[styles.billText, { color: theme.colors.onPrimaryContainer }]}>
                   {order?.billCode
                     ? t('homeCollection.billLine', { code: order?.billCode })
                     : t('homeCollection.billLineNoCode')}
                 </Text>
-                <Icon name="chevron-right" size={16} color={theme.colors.primary} />
+                <Icon name="chevron-right" size={16} color={theme.colors.onPrimaryContainer} />
               </Pressable>
             ) : null}
           </DetailCard>

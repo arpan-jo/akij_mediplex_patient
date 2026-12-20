@@ -29,7 +29,7 @@ export const useBadgeColors = (): Record<BadgeTone, { color: string; tint: strin
   const theme = useTheme();
   return useMemo(
     () => ({
-      brand: { color: theme.colors.primary, tint: theme.colors.primaryContainer },
+      brand: { color: theme.colors.onPrimaryContainer, tint: theme.colors.primaryContainer },
       muted: { color: theme.colors.onSurfaceVariant, tint: theme.colors.surfaceVariant },
       warn: theme.dark ? { color: '#F5C26B', tint: '#3A2E14' } : { color: '#B27400', tint: '#FEF3E0' },
     }),

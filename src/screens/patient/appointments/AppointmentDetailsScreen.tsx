@@ -48,7 +48,7 @@ const Card = memo<{ title?: string; icon?: string; children: React.ReactNode }>(
     <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
       {title ? (
         <View style={styles.cardTitleRow}>
-          {icon ? <Icon name={icon} size={16} color={theme.colors.primary} /> : null}
+          {icon ? <Icon name={icon} size={16} color={theme.colors.onPrimaryContainer} /> : null}
           <Text style={[styles.cardTitle, { color: theme.colors.onSurface }]}>{title}</Text>
         </View>
       ) : null}
@@ -73,7 +73,7 @@ const Row = memo<{
     <Text
       style={[
         strong ? styles.rowValueStrong : styles.rowValue,
-        { color: onPress ? theme.colors.primary : theme.colors.onSurface },
+        { color: onPress ? theme.colors.onPrimaryContainer : theme.colors.onSurface },
       ]}
     >
       {value}
@@ -112,7 +112,7 @@ const ActionRow = memo<{
   onPress: () => void;
 }>(function ActionRow({ icon, title, hint, danger, busy, disabled, divided, onPress }) {
   const theme = useTheme();
-  const ink = danger ? theme.colors.error : theme.colors.primary;
+  const ink = danger ? theme.colors.error : theme.colors.onPrimaryContainer;
   const inactive = disabled || busy;
 
   return (
@@ -338,7 +338,7 @@ export const AppointmentDetailsScreen = observer(() => {
                 {doctorDisplayName(detail.doctorName) || t('appointments.doctor')}
               </Text>
               {detail.doctorSpecialty ? (
-                <Text numberOfLines={1} style={[styles.doctorSpecialty, { color: theme.colors.primary }]}>
+                <Text numberOfLines={1} style={[styles.doctorSpecialty, { color: theme.colors.onPrimaryContainer }]}>
                   {detail.doctorSpecialty}
                 </Text>
               ) : null}
@@ -348,15 +348,15 @@ export const AppointmentDetailsScreen = observer(() => {
                 </Text>
               ) : null}
               <View style={[styles.typeBadge, { backgroundColor: theme.colors.primaryContainer }]}>
-                <Icon name={type.icon} size={12} color={theme.colors.primary} />
-                <Text style={[styles.typeText, { color: theme.colors.primary }]}>{t(type.labelKey)}</Text>
+                <Icon name={type.icon} size={12} color={theme.colors.onPrimaryContainer} />
+                <Text style={[styles.typeText, { color: theme.colors.onPrimaryContainer }]}>{t(type.labelKey)}</Text>
               </View>
             </View>
           </View>
 
           {/* When: the date leads; the token sits apart, as on a ticket. Plain text — nothing here is tapped. */}
           <View style={[styles.when, { borderColor: theme.colors.outlineVariant }]}>
-            <Icon name="calendar-blank-outline" size={22} color={theme.colors.primary} />
+            <Icon name="calendar-blank-outline" size={22} color={theme.colors.onPrimaryContainer} />
             <View style={styles.whenBody}>
               <Text style={[styles.whenDate, { color: theme.colors.onSurface }]}>{date}</Text>
               <Text style={[styles.whenTime, { color: theme.colors.onSurfaceVariant }]}>
@@ -376,7 +376,7 @@ export const AppointmentDetailsScreen = observer(() => {
               <Icon
                 name={isRemote ? 'monitor-cellphone' : 'map-marker-outline'}
                 size={20}
-                color={theme.colors.primary}
+                color={theme.colors.onPrimaryContainer}
               />
               <View style={styles.placeBody}>
                 <Text style={[styles.placeName, { color: theme.colors.onSurface }]}>
@@ -532,8 +532,8 @@ const PatientCard = memo<{ detail: AppointmentDetail }>(function PatientCard({ d
           accessibilityLabel={`${t('appointmentDetails.phone')} ${detail.patientPhone}`}
           style={[styles.phoneRow, { borderTopColor: theme.colors.outlineVariant }]}
         >
-          <Icon name="phone-outline" size={18} color={theme.colors.primary} />
-          <Text style={[styles.phoneText, { color: theme.colors.primary }]}>{detail.patientPhone}</Text>
+          <Icon name="phone-outline" size={18} color={theme.colors.onPrimaryContainer} />
+          <Text style={[styles.phoneText, { color: theme.colors.onPrimaryContainer }]}>{detail.patientPhone}</Text>
         </Pressable>
       ) : null}
     </Card>

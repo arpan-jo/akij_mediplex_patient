@@ -208,7 +208,7 @@ export const PatientAppointmentIndex = observer(() => {
         ) : (
           <View style={styles.state}>
             <View style={[styles.stateIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon name={empty.icon} size={26} color={theme.colors.primary} />
+              <Icon name={empty.icon} size={26} color={theme.colors.onPrimaryContainer} />
             </View>
             <Text style={[styles.stateTitle, { color: theme.colors.onSurface }]}>
               {t(empty.titleKey)}

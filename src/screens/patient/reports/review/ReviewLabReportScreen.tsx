@@ -307,9 +307,9 @@ export const ReviewLabReportScreen = () => {
                     <Icon
                       name={option === 'Radiology' ? 'radiology-box-outline' : 'test-tube'}
                       size={16}
-                      color={active ? theme.colors.primary : muted}
+                      color={active ? theme.colors.onPrimaryContainer : muted}
                     />
-                    <Text style={[styles.typeText, { color: active ? theme.colors.primary : theme.colors.onSurface }]}>
+                    <Text style={[styles.typeText, { color: active ? theme.colors.onPrimaryContainer : theme.colors.onSurface }]}>
                       {t(option === 'Radiology' ? 'reports.read.typeRadiology' : 'reports.read.typePathology')}
                     </Text>
                   </Pressable>

@@ -252,6 +252,7 @@ export const BillDetailScreen = () => {
               </Button>
               <Button
                 mode="outlined"
+                textColor={theme.colors.onPrimaryContainer}
                 icon="file-eye-outline"
                 onPress={viewInvoice}
                 style={styles.invoiceButton}
@@ -300,6 +301,7 @@ export const BillDetailScreen = () => {
           {bill?.billCode ? (
             <Button
               mode="outlined"
+              textColor={theme.colors.onPrimaryContainer}
               icon="file-chart-outline"
               onPress={openReports}
               style={styles.reports}

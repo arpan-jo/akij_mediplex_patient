@@ -30,10 +30,10 @@ export const AppLightTheme = {
   roundness: 10, // design uses ~10px corners on inputs, chips and buttons
   colors: {
     ...MD3LightTheme.colors,
-    primary: '#2F45E5', // header, primary buttons, selected chips
-    onPrimary: '#FFFFFF',
-    primaryContainer: '#E9EDFD', // icon tiles, "SERIAL #n" badge
-    onPrimaryContainer: '#2F45E5',
+    primary: '#2CCED6', // header, primary buttons, selected chips
+    onPrimary: '#151E4F', // navy — white on this teal is under 2:1
+    primaryContainer: '#E0F7F8', // icon tiles, "SERIAL #n" badge
+    onPrimaryContainer: '#0B6B73',
     secondary: '#151E4F', // floating bottom tab bar
     onSecondary: '#FFFFFF',
     background: '#F3F5FB',
@@ -70,10 +70,10 @@ export const AppDarkTheme = {
   roundness: 10,
   colors: {
     ...MD3DarkTheme.colors,
-    primary: '#9FB0FF',
+    primary: '#2CCED6',
     onPrimary: '#0B1030',
-    primaryContainer: '#242D5E',
-    onPrimaryContainer: '#C7D0FF',
+    primaryContainer: '#0F454B',
+    onPrimaryContainer: '#B5F1F4',
     secondary: '#0F1533',
     onSecondary: '#FFFFFF',
     background: '#0E1120',
@@ -112,7 +112,7 @@ export const NavigationLightTheme = {
   ...NavLightTheme,
   colors: {
     ...NavLightTheme.colors,
-    primary: '#2F45E5',
+    primary: '#2CCED6',
     background: '#F3F5FB',
     card: '#FFFFFF',
     text: '#12172B',
@@ -125,7 +125,7 @@ export const NavigationDarkTheme = {
   ...NavDarkTheme,
   colors: {
     ...NavDarkTheme.colors,
-    primary: '#9FB0FF',
+    primary: '#2CCED6',
     background: '#0E1120',
     card: '#181C2E',
     text: '#E6E8F0',

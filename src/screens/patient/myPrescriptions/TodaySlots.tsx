@@ -141,7 +141,7 @@ export const TodaySlots = memo<TodaySlotsProps>(function TodaySlots({
               style={({ pressed }) => [styles.slotHead, { opacity: pressed ? 0.7 : 1 }]}
             >
               <View style={[styles.tile, { backgroundColor: tile }]}>
-                <Icon name={look?.icon ?? 'pill'} size={19} color={look?.color ?? theme.colors.primary} />
+                <Icon name={look?.icon ?? 'pill'} size={19} color={look?.color ?? theme.colors.onPrimaryContainer} />
               </View>
               <View style={styles.flex}>
                 <Text numberOfLines={1} style={[styles.slotName, { color: theme.colors.onSurface }]}>
@@ -209,7 +209,7 @@ export const TodaySlots = memo<TodaySlotsProps>(function TodaySlots({
                           </Text>
                         ) : null}
                         {course ? (
-                          <Text numberOfLines={2} style={[styles.doseCourse, { color: taken ? muted : theme.colors.primary }]}>
+                          <Text numberOfLines={2} style={[styles.doseCourse, { color: taken ? muted : theme.colors.onPrimaryContainer }]}>
                             {course}
                           </Text>
                         ) : null}
@@ -225,8 +225,8 @@ export const TodaySlots = memo<TodaySlotsProps>(function TodaySlots({
                         ) : null}
                         {showPatient && item?.patientName ? (
                           <View style={[styles.badge, { backgroundColor: theme.colors.primaryContainer }]}>
-                            <Icon name="account-outline" size={10} color={theme.colors.primary} />
-                            <Text style={[styles.badgeText, { color: theme.colors.primary }]}>
+                            <Icon name="account-outline" size={10} color={theme.colors.onPrimaryContainer} />
+                            <Text style={[styles.badgeText, { color: theme.colors.onPrimaryContainer }]}>
                               {item.patientName}
                             </Text>
                           </View>
@@ -255,7 +255,7 @@ export const TodaySlots = memo<TodaySlotsProps>(function TodaySlots({
                       { backgroundColor: theme.colors.background, opacity: pressed ? 0.7 : 1 },
                     ]}
                   >
-                    <Text style={[styles.moreText, { color: theme.colors.primary }]}>
+                    <Text style={[styles.moreText, { color: theme.colors.onPrimaryContainer }]}>
                       {t('todayMedicines.showMore', { count: medicines.length - FIRST_DOSES })}
                     </Text>
                   </Pressable>

@@ -184,7 +184,7 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
               { backgroundColor: theme.colors.primaryContainer },
             ]}
           >
-            <Icon name="pill" size={26} color={theme.colors.primary} />
+            <Icon name="pill" size={26} color={theme.colors.onPrimaryContainer} />
           </View>
           <Text style={[styles.emptyTitle, { color: theme.colors.onSurface }]}>
             {patientName
@@ -223,7 +223,7 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
       `monthNames.${todayDate.getMonth()}`,
     )}`;
     const statusLine = allTaken ? progress : nextLine || progress;
-    const statusColor = allTaken ? doneInk : nextLine ? theme.colors.primary : muted;
+    const statusColor = allTaken ? doneInk : nextLine ? theme.colors.onPrimaryContainer : muted;
 
     const progressRing = (
       <View accessible accessibilityLabel={t('todayMedicines.takenOf', { taken, count: total })} style={styles.ring}>
@@ -272,7 +272,7 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
         <Icon
           name={reminders?.state?.notifications === 'off' ? 'bell-off-outline' : 'bell-outline'}
           size={21}
-          color={theme.colors.primary}
+          color={theme.colors.onPrimaryContainer}
         />
       </Pressable>
     );
@@ -296,7 +296,7 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
                 {progress}
               </Text>
               {nextLine ? (
-                <Text style={[styles.statusLine, { color: theme.colors.primary }]}>{nextLine}</Text>
+                <Text style={[styles.statusLine, { color: theme.colors.onPrimaryContainer }]}>{nextLine}</Text>
               ) : null}
             </View>
           ) : (
@@ -308,8 +308,8 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
                 </Text>
                 {patientName ? (
                   <View style={[styles.badge, { backgroundColor: theme.colors.primaryContainer }]}>
-                    <Icon name="account-outline" size={11} color={theme.colors.primary} />
-                    <Text style={[styles.badgeText, { color: theme.colors.primary }]}>{patientName}</Text>
+                    <Icon name="account-outline" size={11} color={theme.colors.onPrimaryContainer} />
+                    <Text style={[styles.badgeText, { color: theme.colors.onPrimaryContainer }]}>{patientName}</Text>
                   </View>
                 ) : null}
               </View>

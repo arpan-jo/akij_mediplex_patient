@@ -44,7 +44,7 @@ export const InfoRow = memo<{
           { backgroundColor: warning ? amber.iconTile : theme.colors.primaryContainer },
         ]}
       >
-        <Icon name={icon} size={15} color={warning ? amber.border : theme.colors.primary} />
+        <Icon name={icon} size={15} color={warning ? amber.border : theme.colors.onPrimaryContainer} />
       </View>
       <View style={styles.infoText}>
         <Text
@@ -90,7 +90,7 @@ export const SectionCard = memo<{
           <Icon
             name={warning ? 'alert-outline' : (icon as string)}
             size={15}
-            color={warning ? amber.border : theme.colors.primary}
+            color={warning ? amber.border : theme.colors.onPrimaryContainer}
           />
         ) : null}
         <Text
@@ -142,7 +142,7 @@ export const EmptyState = memo<{
   return (
     <View style={[styles.empty, { borderColor: theme.colors.outlineVariant }]}>
       <View style={[styles.emptyIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-        <Icon name={icon} size={22} color={theme.colors.primary} />
+        <Icon name={icon} size={22} color={theme.colors.onPrimaryContainer} />
       </View>
       <Text style={[styles.emptyTitle, { color: theme.colors.onSurface }]}>{title}</Text>
       {description ? (
@@ -155,8 +155,8 @@ export const EmptyState = memo<{
           onPress={onAction}
           style={[styles.emptyAction, { borderColor: theme.colors.primary }]}
         >
-          <Icon name="plus" size={14} color={theme.colors.primary} />
-          <Text style={[styles.emptyActionText, { color: theme.colors.primary }]}>
+          <Icon name="plus" size={14} color={theme.colors.onPrimaryContainer} />
+          <Text style={[styles.emptyActionText, { color: theme.colors.onPrimaryContainer }]}>
             {actionLabel}
           </Text>
         </Pressable>

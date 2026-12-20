@@ -30,7 +30,7 @@ export const LinkMobileCard = memo<LinkMobileCardProps>(function LinkMobileCard(
     >
       <View style={styles.headRow}>
         <View style={[styles.iconCircle, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="cellphone-check" size={20} color={theme.colors.primary} />
+          <Icon name="cellphone-check" size={20} color={theme.colors.onPrimaryContainer} />
         </View>
         <View style={styles.headText}>
           <Text style={[styles.title, { color: theme.colors.onSurface }]}>
@@ -67,7 +67,7 @@ export const LinkMobileCard = memo<LinkMobileCardProps>(function LinkMobileCard(
               hitSlop={8}
               accessibilityRole="button"
             >
-              <Text style={[styles.linkText, { color: theme.colors.primary }]}>
+              <Text style={[styles.linkText, { color: theme.colors.onPrimaryContainer }]}>
                 {t('linkMobile.changeNumber')}
               </Text>
             </Pressable>

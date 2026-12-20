@@ -72,7 +72,7 @@ export const ResetPasswordScreen = observer(() => {
 
   const resendColor = viewModel.isResending
     ? theme.colors.onSurfaceVariant
-    : theme.colors.primary;
+    : theme.colors.onPrimaryContainer;
 
   const resendStyle = useMemo(
     () => [styles.link, { color: resendColor }],

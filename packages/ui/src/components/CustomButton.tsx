@@ -1,6 +1,6 @@
 import React, { ComponentProps, memo } from 'react';
 import { StyleSheet, StyleProp, ViewStyle, TextStyle } from 'react-native';
-import { Button } from 'react-native-paper';
+import { Button, useTheme } from 'react-native-paper';
 import { fontFamilies } from '../theme/typography';
 
 interface CustomButtonProps {
@@ -29,6 +29,10 @@ export const CustomButton = memo<CustomButtonProps>(function CustomButton({
   buttonColor,
   textColor,
 }) {
+  const theme = useTheme();
+  // Paper writes these two in `primary`, too light a teal to read on a white sheet.
+  const inkOnSurface = mode === 'text' || mode === 'outlined' ? theme.colors.onPrimaryContainer : undefined;
+
   return (
     <Button
       mode={mode}
@@ -39,7 +43,7 @@ export const CustomButton = memo<CustomButtonProps>(function CustomButton({
       style={[styles.button, style]}
       labelStyle={[styles.label, labelStyle]}
       buttonColor={buttonColor}
-      textColor={textColor}
+      textColor={textColor ?? inkOnSurface}
     >
       {children}
     </Button>

@@ -1,5 +1,5 @@
 <resources>
-    <!-- The date picker is light in dark mode too, so the same brand blue as by day.
+    <!-- The date picker is light in dark mode too, so the same deep teal as by day.
          Off (2026-11-16): #9FB0FF, the dark-theme primary for a dark dialog. -->
-    <color name="datePicker_colorAccent">#2F45E5</color>
+    <color name="datePicker_colorAccent">#0B6B73</color>
 </resources>

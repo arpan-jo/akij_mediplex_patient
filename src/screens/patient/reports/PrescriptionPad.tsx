@@ -21,7 +21,7 @@ import { PadVital, asText, formatDose, medicineTitle, withAlpha } from './prescr
 const PAPER = AppLightTheme.colors;
 const INK = PAPER.onSurface;
 const MUTED = PAPER.onSurfaceVariant;
-const BRAND = PAPER.primary;
+const BRAND = PAPER.onPrimaryContainer;
 /** Hairlines on white: the muted ink, faint. */
 const RULE = withAlpha(PAPER.onSurfaceVariant, 0.3);
 /** The findings column's tint. */

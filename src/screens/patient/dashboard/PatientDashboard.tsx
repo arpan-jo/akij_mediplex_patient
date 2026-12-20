@@ -65,7 +65,7 @@ const SectionTitle = ({ children, action, onAction }: { children: string; action
       <Text style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>{children}</Text>
       {action && onAction ? (
         <Pressable onPress={onAction} hitSlop={8} accessibilityRole="button">
-          <Text style={[styles.sectionAction, { color: theme.colors.primary }]}>{action}</Text>
+          <Text style={[styles.sectionAction, { color: theme.colors.onPrimaryContainer }]}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -118,8 +118,8 @@ export const PatientDashboard = observer(() => {
   const tracker = useTrackerPeople();
   const palette = aiPalette(theme);
   const ink = palette.onGradient;
-  // Light text over the wash, in light and dark alike.
-  useFocusedStatusBar('light-content');
+  // The wash is light by day and dark by night; the status bar contrasts with it.
+  useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
 
   /** Everything this page opens lives on the drawer, the tabs among it. */
   const drawer = useCallback(
@@ -455,7 +455,7 @@ export const PatientDashboard = observer(() => {
               { backgroundColor: theme.colors.surface, opacity: pressed ? 0.9 : 1 },
             ]}
           >
-            <Icon name="magnify" size={21} color={theme.colors.primary} />
+            <Icon name="magnify" size={21} color={theme.colors.onPrimaryContainer} />
             <Text numberOfLines={1} style={[styles.searchText, { color: theme.colors.onSurfaceVariant }]}>
               {t('findDoctors.searchPlaceholder')}
             </Text>

@@ -126,7 +126,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
         </Text>
         <View style={styles.patientRow}>
           <View style={[styles.patientIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name="account-outline" size={17} color={theme.colors.primary} />
+            <Icon name="account-outline" size={17} color={theme.colors.onPrimaryContainer} />
           </View>
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.patientName, { color: theme.colors.onSurface }]}>
@@ -152,9 +152,9 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
             style={styles.linkRow}
           >
             {isCustomDate ? null : (
-              <Icon name="calendar-month-outline" size={16} color={theme.colors.primary} />
+              <Icon name="calendar-month-outline" size={16} color={theme.colors.onPrimaryContainer} />
             )}
-            <Text style={[styles.link, { color: theme.colors.primary }]}>
+            <Text style={[styles.link, { color: theme.colors.onPrimaryContainer }]}>
               {t(isCustomDate ? 'doctorProfile.pickWeekday' : 'doctorProfile.otherDate')}
             </Text>
           </Pressable>
@@ -301,7 +301,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
               accessibilityState={{ expanded: isSubSlotsOpen }}
               style={[styles.subSlotHeader, { backgroundColor: theme.colors.surface }]}
             >
-              <Icon name="clock-outline" size={18} color={theme.colors.primary} />
+              <Icon name="clock-outline" size={18} color={theme.colors.onPrimaryContainer} />
               <Text style={[styles.subSlotTitle, { color: theme.colors.onSurface }]}>
                 {t('doctorProfile.pickTime', { minutes: selectedSlot?.perPatientMinutes ?? 0 })}
               </Text>
@@ -333,7 +333,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                     numberOfLines={1}
                     style={[
                       styles.timeText,
-                      { color: !subSlotTime ? theme.colors.onPrimary : theme.colors.primary },
+                      { color: !subSlotTime ? theme.colors.onPrimary : theme.colors.onPrimaryContainer },
                     ]}
                   >
                     {autoLabel}
@@ -425,7 +425,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                   <Icon
                     name={active ? 'radiobox-marked' : 'radiobox-blank'}
                     size={22}
-                    color={active ? theme.colors.primary : muted}
+                    color={active ? theme.colors.onPrimaryContainer : muted}
                   />
                   <View style={styles.flex}>
                     <Text style={[styles.optionTitle, { color: theme.colors.onSurface }]}>
@@ -444,7 +444,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
                         color:
                           option.fee > 0
                             ? active
-                              ? theme.colors.primary
+                              ? theme.colors.onPrimaryContainer
                               : theme.colors.onSurface
                             : AVAILABLE_COLOR,
                       },

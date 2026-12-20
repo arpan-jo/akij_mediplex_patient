@@ -140,10 +140,10 @@ export const SlotGrid = memo<SlotGridProps>(function SlotGrid({ slots, selectedI
                     {`${to12Hour(slot?.startTime ?? '')} – ${to12Hour(slot?.endTime ?? '')}`}
                   </Text>
                   <View style={styles.slotNoteRow}>
-                    {active ? <Icon name="check" size={13} color={theme.colors.primary} /> : null}
+                    {active ? <Icon name="check" size={13} color={theme.colors.onPrimaryContainer} /> : null}
                     <Text
                       numberOfLines={1}
-                      style={[styles.slotNote, { color: active ? theme.colors.primary : muted }]}
+                      style={[styles.slotNote, { color: active ? theme.colors.onPrimaryContainer : muted }]}
                     >
                       {active ? `${t('homeCollection.slotSelected')} · ${note}` : note}
                     </Text>
@@ -186,8 +186,8 @@ export const FixedWindows = memo<FixedWindowsProps>(function FixedWindows({ valu
               },
             ]}
           >
-            <Icon name={option?.icon} size={20} color={active ? theme.colors.primary : muted} />
-            <Text style={[styles.windowLabel, { color: active ? theme.colors.primary : theme.colors.onSurface }]}>
+            <Icon name={option?.icon} size={20} color={active ? theme.colors.onPrimaryContainer : muted} />
+            <Text style={[styles.windowLabel, { color: active ? theme.colors.onPrimaryContainer : theme.colors.onSurface }]}>
               {t(option?.labelKey ?? '')}
             </Text>
             <Text style={[styles.windowHint, { color: muted }]}>{t(option?.hintKey ?? '')}</Text>

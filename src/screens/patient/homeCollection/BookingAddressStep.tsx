@@ -62,10 +62,10 @@ export const BookingAddressStep = memo<{ viewModel: NewLabOrderViewModel }>(func
           {locating ? (
             <ActivityIndicator size={18} color={theme.colors.primary} />
           ) : (
-            <Icon name={pinned ? 'crosshairs-gps' : 'crosshairs'} size={20} color={theme.colors.primary} />
+            <Icon name={pinned ? 'crosshairs-gps' : 'crosshairs'} size={20} color={theme.colors.onPrimaryContainer} />
           )}
           <View style={styles.flex}>
-            <Text style={[styles.locateText, { color: theme.colors.primary }]}>
+            <Text style={[styles.locateText, { color: theme.colors.onPrimaryContainer }]}>
               {locating
                 ? t('homeCollection.location.finding')
                 : pinned
@@ -98,7 +98,7 @@ export const BookingAddressStep = memo<{ viewModel: NewLabOrderViewModel }>(func
             {viewModel?.setupError || t('homeCollection.areasFailed')}
           </Text>
           <Pressable onPress={viewModel?.retrySetup} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.retryText, { color: theme.colors.primary }]}>{t('reports.tryAgain')}</Text>
+            <Text style={[styles.retryText, { color: theme.colors.onPrimaryContainer }]}>{t('reports.tryAgain')}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -126,7 +126,7 @@ export const BookingAddressStep = memo<{ viewModel: NewLabOrderViewModel }>(func
                     !open && styles.zoneClosed,
                   ]}
                 >
-                  <Text style={[styles.zoneText, { color: active ? theme.colors.primary : theme.colors.onSurface }]}>
+                  <Text style={[styles.zoneText, { color: active ? theme.colors.onPrimaryContainer : theme.colors.onSurface }]}>
                     {open ? row?.zoneName : `${row?.zoneName ?? ''} · ${t('homeCollection.comingSoon')}`}
                   </Text>
                 </Pressable>

@@ -52,7 +52,7 @@ export const RecordState = ({
         <Icon
           name={isError ? 'alert-circle-outline' : icon}
           size={26}
-          color={isError ? theme.colors.error : theme.colors.primary}
+          color={isError ? theme.colors.error : theme.colors.onPrimaryContainer}
         />
       </View>
       {title ? (

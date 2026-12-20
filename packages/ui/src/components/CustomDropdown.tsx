@@ -163,12 +163,12 @@ export function CustomDropdown<T extends string = string>({
           }}
           titleStyle={[
             styles.menuItemTitle,
-            item?.value === value && { color: theme.colors.primary },
+            item?.value === value && { color: theme.colors.onPrimaryContainer },
           ]}
           trailingIcon={item?.value === value ? 'check' : undefined}
         />
       )),
-    [visibleItems, value, onValueChange, close, theme.colors.primary],
+    [visibleItems, value, onValueChange, close, theme.colors.onPrimaryContainer],
   );
 
   return (

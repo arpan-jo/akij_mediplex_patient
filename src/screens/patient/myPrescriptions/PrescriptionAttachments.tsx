@@ -60,7 +60,7 @@ const AttachmentRow = memo<AttachmentRowProps>(function AttachmentRow({
         <Icon
           name={ICON_BY_EXTENSION[extension] ?? 'file-outline'}
           size={16}
-          color={theme.colors.primary}
+          color={theme.colors.onPrimaryContainer}
         />
       </View>
 
@@ -155,7 +155,7 @@ export const PrescriptionAttachments = memo<PrescriptionAttachmentsProps>(
             accessibilityRole="button"
             accessibilityLabel={t('myPrescriptions.addDocument')}
           >
-            <Text style={[styles.add, { color: theme.colors.primary }]}>
+            <Text style={[styles.add, { color: theme.colors.onPrimaryContainer }]}>
               {t('myPrescriptions.addDocument')}
             </Text>
           </Pressable>
@@ -187,7 +187,7 @@ export const PrescriptionAttachments = memo<PrescriptionAttachmentsProps>(
               {t('myPrescriptions.noDocuments')}
             </Text>
             <Pressable onPress={onAdd} hitSlop={8} accessibilityRole="button">
-              <Text style={[styles.add, { color: theme.colors.primary }]}>
+              <Text style={[styles.add, { color: theme.colors.onPrimaryContainer }]}>
                 {t('myPrescriptions.uploadFirstDocument')}
               </Text>
             </Pressable>

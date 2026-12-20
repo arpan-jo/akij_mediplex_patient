@@ -407,8 +407,8 @@ const CustomDrawerContent = observer((props: DrawerContentComponentProps) => {
   const patientCode = patientProfile?.patientCode?.trim() ?? '';
   const bloodType = patientProfile?.bloodType?.trim() ?? '';
 
-  // The profile card takes the brand blue in light; in dark `primary` turns
-  // pale, so its container tone carries the card — the sign-in hero's rule.
+  // The profile card takes the brand teal in light; in dark its deeper
+  // container tone carries the card — the sign-in hero's rule.
   const cardColor = theme.dark
     ? theme.colors.primaryContainer
     : theme.colors.primary;

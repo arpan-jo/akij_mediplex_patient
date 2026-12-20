@@ -309,7 +309,7 @@ export const LiveMap = memo<LiveMapProps>(function LiveMapView({
               accessibilityState={{ selected: active }}
               style={[styles.baseButton, active && { backgroundColor: theme.colors.primaryContainer }]}
             >
-              <Text style={[styles.baseText, { color: active ? theme.colors.primary : theme.colors.onSurfaceVariant }]}>
+              <Text style={[styles.baseText, { color: active ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant }]}>
                 {t(kind === 'map' ? 'map.map' : 'map.satellite')}
               </Text>
             </Pressable>

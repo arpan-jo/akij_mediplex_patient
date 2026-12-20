@@ -136,7 +136,7 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
   }, [isFocused, progress]);
 
   const inactive = inactiveOf(theme.dark);
-  const tint = isFocused ? theme.colors.primary : inactive;
+  const tint = isFocused ? theme.colors.onPrimaryContainer : inactive;
 
   return (
     <Pressable

@@ -48,7 +48,7 @@ export const AiMatchEntryRow = memo<AiMatchEntryRowProps>(function AiMatchEntryR
           {t('findDoctors.ai.entrySubtitle')}
         </Text>
       </View>
-      <Icon name="chevron-right" size={22} color={theme.colors.primary} />
+      <Icon name="chevron-right" size={22} color={theme.colors.onPrimaryContainer} />
     </Pressable>
   );
 });

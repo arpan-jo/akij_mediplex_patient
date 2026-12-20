@@ -112,7 +112,7 @@ export const scheduleAlarm = async ({
         channelId,
         // res/drawable/ic_stat_alarm — the launcher icon reads as a blank circle in the status bar.
         smallIcon: 'ic_stat_alarm',
-        color: '#2F45E5',
+        color: '#2CCED6',
         category: lib.AndroidCategory.ALARM,
         importance: lib.AndroidImportance.HIGH,
         // Rings on until stopped, but never past ALARM_RING_MS.

@@ -23,7 +23,7 @@ export const CustomProgressBar = memo<CustomProgressBarProps>(function CustomPro
           <Text style={[styles.label, { color: theme.colors.onSurface }]}>
             {label}
           </Text>
-          <Text style={[styles.percent, { color: theme.colors.primary }]}>
+          <Text style={[styles.percent, { color: theme.colors.onPrimaryContainer }]}>
             {Math.round(progress * 100)}%
           </Text>
         </View>

@@ -82,7 +82,7 @@ export const AiTopMatchCard = memo<AiTopMatchCardProps>(function AiTopMatchCard(
           <Text numberOfLines={1} style={[styles.name, { color: theme.colors.onSurface }]}>
             {doctor?.fullName || t('common.na')}
           </Text>
-          <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.primary }]}>
+          <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
             {doctor?.specialty || t('findDoctors.specialtyNotListed')}
           </Text>
           {showDepartment ? (
@@ -106,7 +106,7 @@ export const AiTopMatchCard = memo<AiTopMatchCardProps>(function AiTopMatchCard(
 
       <View style={[styles.footer, { borderTopColor: theme.colors.outlineVariant }]}>
         {fee > 0 ? (
-          <Text style={[styles.fee, { color: theme.colors.primary }]}>
+          <Text style={[styles.fee, { color: theme.colors.onPrimaryContainer }]}>
             {taka(fee)}
             <Text style={[styles.feeLabel, { color: theme.colors.onSurfaceVariant }]}>
               {` ${t('findDoctors.perVisit')}`}

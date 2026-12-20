@@ -123,14 +123,14 @@ export const DocumentCard = memo<DocumentCardProps>(function DocumentCard({
           <Action
             icon="eye-outline"
             label={t('reports.preview')}
-            color={theme.colors.primary}
+            color={theme.colors.onPrimaryContainer}
             tint={theme.colors.primaryContainer}
             onPress={handlePreview}
           />
           <Action
             icon="download-outline"
             label={t('reports.download')}
-            color={theme.colors.primary}
+            color={theme.colors.onPrimaryContainer}
             tint={theme.colors.primaryContainer}
             busy={isDownloading}
             onPress={handleDownload}

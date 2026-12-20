@@ -60,11 +60,9 @@ export const AuthScreenLayout = ({
   const keyboardHeight = isFocused ? screenKeyboardHeight : 0;
   const scrollRef = useRef<ScrollView>(null);
   const heroHeight = useRef(0);
-  // The hero is a dark block in both themes, so the status bar is always light.
-  useFocusedStatusBar('light-content');
+  useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
 
-  // Brand blue in light; in dark `primary` turns pale, so its container tone
-  // carries the hero instead.
+  // Brand teal in light; in dark its deeper container tone carries the hero.
   const heroColor = theme.dark
     ? theme.colors.primaryContainer
     : theme.colors.primary;

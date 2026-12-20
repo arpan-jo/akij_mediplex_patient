@@ -229,7 +229,7 @@ export const PatientFindDoctorIndex = observer(() => {
 
   const renderBrowseHeader = () => (
     <View style={styles.sectionHeaderRow}>
-      <Icon name="doctor" size={20} color={theme.colors.primary} />
+      <Icon name="doctor" size={20} color={theme.colors.onPrimaryContainer} />
       <Text style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
         {t('findDoctors.allDoctors')}
       </Text>
@@ -305,7 +305,7 @@ export const PatientFindDoctorIndex = observer(() => {
             </CustomButton>
             {hasOtherFilters ? (
               <Pressable onPress={viewModel.resetFilters} hitSlop={8}>
-                <Text style={[styles.clearLink, { color: theme.colors.primary }]}>
+                <Text style={[styles.clearLink, { color: theme.colors.onPrimaryContainer }]}>
                   {t('findDoctors.clearFilters')}
                 </Text>
               </Pressable>
@@ -327,7 +327,7 @@ export const PatientFindDoctorIndex = observer(() => {
         </Text>
         {viewModel.hasActiveFilters ? (
           <Pressable onPress={viewModel.resetFilters} hitSlop={8}>
-            <Text style={[styles.clearLink, { color: theme.colors.primary }]}>
+            <Text style={[styles.clearLink, { color: theme.colors.onPrimaryContainer }]}>
               {t('findDoctors.clearFilters')}
             </Text>
           </Pressable>
@@ -393,7 +393,7 @@ export const PatientFindDoctorIndex = observer(() => {
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setIsSearchFocused(false)}
             placeholder={t('findDoctors.searchPlaceholder')}
-            iconColor={theme.colors.primary}
+            iconColor={theme.colors.onPrimaryContainer}
             style={styles.searchbar}
           />
           <View

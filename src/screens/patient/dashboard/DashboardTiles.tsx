@@ -25,7 +25,7 @@ const TONES: Record<Exclude<DashboardTone, 'brand'>, { light: [string, string]; 
 /** A tone this file does not know falls back to amber rather than to nothing. */
 const useTone = (tone: DashboardTone | undefined): { ink: string; tint: string } => {
   const theme = useAppTheme();
-  if (tone === 'brand') return { ink: theme.colors.primary, tint: theme.colors.primaryContainer };
+  if (tone === 'brand') return { ink: theme.colors.onPrimaryContainer, tint: theme.colors.primaryContainer };
   const pair = TONES[tone as keyof typeof TONES] ?? TONES.amber;
   const [ink, tint] = theme.dark ? pair.dark : pair.light;
   return { ink, tint };

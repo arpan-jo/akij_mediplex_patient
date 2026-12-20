@@ -28,7 +28,7 @@ const ReviewRow = ({ label, value, onChange }: ReviewRowProps) => {
       </View>
       {onChange ? (
         <Pressable onPress={onChange} accessibilityRole="button" hitSlop={12}>
-          <Text style={[styles.change, { color: theme.colors.primary }]}>{t('homeCollection.change')}</Text>
+          <Text style={[styles.change, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.change')}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -162,7 +162,7 @@ export const BookingReviewStep = memo<{ viewModel: NewLabOrderViewModel; onEdit:
 
           {/* ── How to pay ── */}
           <View style={[styles.cash, { borderColor: theme.colors.primary, backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name="cash" size={20} color={theme.colors.primary} />
+            <Icon name="cash" size={20} color={theme.colors.onPrimaryContainer} />
             <View style={styles.flex}>
               <Text style={[styles.cashTitle, { color: theme.colors.onSurface }]}>{t('homeCollection.cashToCollector')}</Text>
               <Text style={[styles.cashHint, { color: muted }]}>{t('homeCollection.cashHint')}</Text>

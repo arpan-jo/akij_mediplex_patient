@@ -198,7 +198,7 @@ const Option = memo<{
           },
         ]}
       >
-        <Icon name={icon} size={18} color={destructive ? theme.colors.error : theme.colors.primary} />
+        <Icon name={icon} size={18} color={destructive ? theme.colors.error : theme.colors.onPrimaryContainer} />
       </View>
       <Text style={[styles.optionText, { color }]}>{label}</Text>
     </Pressable>

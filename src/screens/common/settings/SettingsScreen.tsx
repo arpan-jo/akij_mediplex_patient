@@ -43,7 +43,7 @@ const ChoiceRow = memo<ChoiceRowProps>(function ChoiceRow({
   onPress,
 }) {
   const theme = useTheme();
-  const tileInk = selected ? theme.colors.onPrimary : theme.colors.primary;
+  const tileInk = selected ? theme.colors.onPrimary : theme.colors.onPrimaryContainer;
 
   return (
     <Pressable
@@ -81,7 +81,7 @@ const ChoiceRow = memo<ChoiceRowProps>(function ChoiceRow({
       <Icon
         name={selected ? 'check-circle' : 'circle-outline'}
         size={22}
-        color={selected ? theme.colors.primary : theme.colors.onSurfaceVariant}
+        color={selected ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant}
       />
     </Pressable>
   );

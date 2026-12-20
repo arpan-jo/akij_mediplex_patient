@@ -174,7 +174,7 @@ export const MessageThreadScreen = () => {
         ) : items.length === 0 ? (
           <View style={[styles.flex, styles.emptyWrap]}>
             <View style={[styles.emptyIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon name="message-text-outline" size={28} color={theme.colors.primary} />
+              <Icon name="message-text-outline" size={28} color={theme.colors.onPrimaryContainer} />
             </View>
             <Text style={[styles.emptyTitle, { color: theme.colors.onSurface }]}>{t('messages.threadEmpty')}</Text>
             <Text style={[styles.emptyHint, { color: muted }]}>{t('messages.threadEmptyHint')}</Text>

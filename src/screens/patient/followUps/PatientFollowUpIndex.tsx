@@ -186,7 +186,7 @@ export const PatientFollowUpIndex = observer(() => {
         ) : (
           <View style={styles.state}>
             <View style={[styles.stateIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Icon name="calendar-refresh-outline" size={26} color={theme.colors.primary} />
+              <Icon name="calendar-refresh-outline" size={26} color={theme.colors.onPrimaryContainer} />
             </View>
             <Text style={[styles.stateTitle, { color: theme.colors.onSurface }]}>
               {t(empty.title)}

@@ -284,7 +284,7 @@ export const PatientReportIndex = observer(() => {
               <Icon
                 name={item.icon}
                 size={16}
-                color={selected ? theme.colors.onPrimary : theme.colors.primary}
+                color={selected ? theme.colors.onPrimary : theme.colors.onPrimaryContainer}
               />
               <Text
                 numberOfLines={1}

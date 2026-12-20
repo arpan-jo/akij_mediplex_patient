@@ -191,8 +191,8 @@ export const DetailHeading = ({ icon, children }: { icon?: string; children: Rea
   const theme = useTheme();
   return (
     <View style={styles.headingRow}>
-      {icon ? <Icon name={icon} size={15} color={theme.colors.primary} /> : null}
-      <Text style={[styles.heading, { color: theme.colors.primary }]}>{children}</Text>
+      {icon ? <Icon name={icon} size={15} color={theme.colors.onPrimaryContainer} /> : null}
+      <Text style={[styles.heading, { color: theme.colors.onPrimaryContainer }]}>{children}</Text>
     </View>
   );
 };

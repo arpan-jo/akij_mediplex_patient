@@ -102,7 +102,7 @@ export const FilterBottomSheet = memo<FilterBottomSheetProps>(
             {t('findDoctors.filterTitle')}
           </Text>
           <Pressable onPress={handleReset} hitSlop={8}>
-            <Text style={[styles.reset, { color: theme.colors.primary }]}>
+            <Text style={[styles.reset, { color: theme.colors.onPrimaryContainer }]}>
               {t('findDoctors.clearFilters')}
             </Text>
           </Pressable>
@@ -159,7 +159,7 @@ export const FilterBottomSheet = memo<FilterBottomSheetProps>(
             mode="outlined"
             onPress={onClose}
             style={[styles.actionButton, { borderColor: theme.colors.primary }]}
-            textColor={theme.colors.primary}
+            textColor={theme.colors.onPrimaryContainer}
           >
             {t('common.cancel')}
           </CustomButton>

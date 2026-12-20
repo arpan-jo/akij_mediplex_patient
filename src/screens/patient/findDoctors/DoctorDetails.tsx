@@ -227,7 +227,7 @@ export const DoctorDetails = observer(() => {
                 {displayName || t('common.na')}
               </Text>
               {specialty || officeName ? (
-                <Text numberOfLines={2} style={[styles.specialty, { color: theme.colors.primary }]}>
+                <Text numberOfLines={2} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
                   {[specialty, officeName].filter(Boolean).join('  ·  ')}
                 </Text>
               ) : null}
@@ -277,7 +277,7 @@ export const DoctorDetails = observer(() => {
                   style={[
                     styles.tabText,
                     {
-                      color: active ? theme.colors.primary : muted,
+                      color: active ? theme.colors.onPrimaryContainer : muted,
                       fontFamily: active ? fontFamilies.semibold : fontFamilies.regular,
                     },
                   ]}
@@ -322,7 +322,7 @@ export const DoctorDetails = observer(() => {
                 {chosenLine}
               </Text>
               <Pressable onPress={viewModel.clearSelection} hitSlop={10} accessibilityRole="button">
-                <Text style={[styles.clear, { color: theme.colors.primary }]}>
+                <Text style={[styles.clear, { color: theme.colors.onPrimaryContainer }]}>
                   {t('doctorProfile.clear')}
                 </Text>
               </Pressable>
@@ -367,7 +367,7 @@ export const DoctorDetails = observer(() => {
             <Text style={[styles.priceLabel, { color: theme.colors.onSurface }]}>
               {t('doctorProfile.price')}
             </Text>
-            <Text style={[styles.priceValue, { color: theme.colors.primary }]}>
+            <Text style={[styles.priceValue, { color: theme.colors.onPrimaryContainer }]}>
               {feeLabel}
             </Text>
           </View>

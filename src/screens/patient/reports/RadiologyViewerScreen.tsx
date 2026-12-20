@@ -158,7 +158,7 @@ export const RadiologyViewerScreen = () => {
       return (
         <View style={styles.center}>
           <View style={[styles.fallbackIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name={hasFailed ? 'image-broken-variant' : 'image-off-outline'} size={24} color={theme.colors.primary} />
+            <Icon name={hasFailed ? 'image-broken-variant' : 'image-off-outline'} size={24} color={theme.colors.onPrimaryContainer} />
           </View>
           <Text style={[styles.fallbackTitle, { color: theme.colors.onSurface }]}>
             {viewer.message || t(hasFailed ? 'reports.imagesFailed' : 'reports.noImages')}
@@ -347,7 +347,7 @@ const HeaderButton = ({ icon, label, onPress }: { icon: string; label: string; o
       accessibilityLabel={label}
       style={[styles.headerButton, { backgroundColor: theme.colors.primaryContainer }]}
     >
-      <Icon name={icon} size={20} color={theme.colors.primary} />
+      <Icon name={icon} size={20} color={theme.colors.onPrimaryContainer} />
     </Pressable>
   );
 };

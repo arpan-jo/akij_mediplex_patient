@@ -58,7 +58,7 @@ export const RescheduleSheet = memo<RescheduleSheetProps>(function RescheduleShe
     <CustomBottomSheet visible={visible} onClose={close}>
       <View style={styles.header}>
         <View style={[styles.headerIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="calendar-clock" size={20} color={theme.colors.primary} />
+          <Icon name="calendar-clock" size={20} color={theme.colors.onPrimaryContainer} />
         </View>
         <View style={styles.headerText}>
           <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('reschedule.title')}</Text>
@@ -218,7 +218,7 @@ export const RescheduleSheet = memo<RescheduleSheetProps>(function RescheduleShe
                     <Text
                       style={[
                         styles.timeText,
-                        { color: active ? theme.colors.primary : theme.colors.onSurface },
+                        { color: active ? theme.colors.onPrimaryContainer : theme.colors.onSurface },
                         taken && styles.struck,
                       ]}
                     >

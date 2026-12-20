@@ -130,7 +130,7 @@ export function FilterSelect<T extends string>({
                       styles.optionText,
                       {
                         color: isSelected
-                          ? theme.colors.primary
+                          ? theme.colors.onPrimaryContainer
                           : theme.colors.onSurface,
                         fontFamily: isSelected
                           ? fontFamilies.semibold
@@ -141,7 +141,7 @@ export function FilterSelect<T extends string>({
                     {item.label}
                   </Text>
                   {isSelected ? (
-                    <Icon name="check" size={16} color={theme.colors.primary} />
+                    <Icon name="check" size={16} color={theme.colors.onPrimaryContainer} />
                   ) : null}
                 </Pressable>
               );

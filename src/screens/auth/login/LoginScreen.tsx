@@ -60,8 +60,8 @@ export const LoginScreen = observer(() => {
   );
 
   const linkStyle = useMemo(
-    () => [styles.link, { color: theme.colors.primary }],
-    [theme.colors.primary],
+    () => [styles.link, { color: theme.colors.onPrimaryContainer }],
+    [theme.colors.onPrimaryContainer],
   );
 
   const mutedStyle = useMemo(

@@ -74,7 +74,7 @@ export const VerifyEmailScreen = observer(() => {
   );
 
   const resendColor = viewModel.isExpired
-    ? theme.colors.primary
+    ? theme.colors.onPrimaryContainer
     : theme.colors.onSurfaceVariant;
 
   const resendStyle = useMemo(
@@ -87,8 +87,8 @@ export const VerifyEmailScreen = observer(() => {
     : t('verifyEmail.backToEmail');
 
   const linkStyle = useMemo(
-    () => [styles.link, styles.backLink, { color: theme.colors.primary }],
-    [theme.colors.primary],
+    () => [styles.link, styles.backLink, { color: theme.colors.onPrimaryContainer }],
+    [theme.colors.onPrimaryContainer],
   );
 
   return (

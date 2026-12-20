@@ -81,7 +81,7 @@ const MedicineCard = memo<{
       ]}
     >
       <View style={styles.medicineHead}>
-        <Text style={[styles.medicineNumber, { color: theme.colors.primary }]}>{`#${index + 1}`}</Text>
+        <Text style={[styles.medicineNumber, { color: theme.colors.onPrimaryContainer }]}>{`#${index + 1}`}</Text>
         {isUnsure ? (
           <View style={[styles.checkBadge, { borderColor: unsure.border }]}>
             <Icon name="alert-outline" size={12} color={unsure.ink} />
@@ -161,7 +161,7 @@ const MedicineCard = memo<{
         <Icon
           name={item?.isContinue ? 'checkbox-marked' : 'checkbox-blank-outline'}
           size={20}
-          color={item?.isContinue ? theme.colors.primary : theme.colors.outline}
+          color={item?.isContinue ? theme.colors.onPrimaryContainer : theme.colors.outline}
         />
         <Text style={[styles.continueText, { color: theme.colors.onSurfaceVariant }]}>
           {t('reports.review.continue')}

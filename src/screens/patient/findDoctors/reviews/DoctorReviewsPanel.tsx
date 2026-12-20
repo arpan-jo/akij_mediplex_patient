@@ -194,12 +194,12 @@ export const DoctorReviewsPanel = memo<DoctorReviewsPanelProps>(function DoctorR
               { backgroundColor: theme.colors.primaryContainer, opacity: pressed ? 0.85 : 1 },
             ]}
           >
-            <Icon name="account-check-outline" size={16} color={theme.colors.primary} />
-            <Text style={[styles.mineText, { color: theme.colors.primary }]}>
+            <Icon name="account-check-outline" size={16} color={theme.colors.onPrimaryContainer} />
+            <Text style={[styles.mineText, { color: theme.colors.onPrimaryContainer }]}>
               {t('reviews.yourReview', { rating: mine?.rating ?? 0 })}
             </Text>
-            <Icon name="pencil-outline" size={15} color={theme.colors.primary} />
-            <Text style={[styles.mineEdit, { color: theme.colors.primary }]}>{t('reviews.edit')}</Text>
+            <Icon name="pencil-outline" size={15} color={theme.colors.onPrimaryContainer} />
+            <Text style={[styles.mineEdit, { color: theme.colors.onPrimaryContainer }]}>{t('reviews.edit')}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -271,10 +271,10 @@ export const DoctorReviewsPanel = memo<DoctorReviewsPanelProps>(function DoctorR
             hitSlop={6}
             style={({ pressed }) => [styles.moreButton, { opacity: pressed ? 0.7 : 1 }]}
           >
-            <Text style={[styles.moreText, { color: theme.colors.primary }]}>
+            <Text style={[styles.moreText, { color: theme.colors.onPrimaryContainer }]}>
               {t('reviews.showAll', { count: reviews.length })}
             </Text>
-            <Icon name="chevron-down" size={16} color={theme.colors.primary} />
+            <Icon name="chevron-down" size={16} color={theme.colors.onPrimaryContainer} />
           </Pressable>
         ) : null}
       </View>

@@ -176,6 +176,7 @@ export const UploadedLabReportScreen = () => {
             {report?.fileUrl ? (
               <Button
                 mode="outlined"
+                textColor={theme.colors.onPrimaryContainer}
                 icon="file-document-outline"
                 onPress={openOriginal}
                 style={styles.original}
@@ -202,7 +203,7 @@ export const UploadedLabReportScreen = () => {
                 return (
                   <React.Fragment key={`${row?.serial}-${index}`}>
                     {group ? (
-                      <Text style={[styles.group, { color: theme.colors.primary }]}>{group}</Text>
+                      <Text style={[styles.group, { color: theme.colors.onPrimaryContainer }]}>{group}</Text>
                     ) : null}
                     <ResultRow row={row} first={index === 0 || !!group} />
                   </React.Fragment>

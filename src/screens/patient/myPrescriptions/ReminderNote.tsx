@@ -35,7 +35,7 @@ export const ReminderNote = memo<ReminderNoteProps>(function ReminderNoteView({
           : { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
       ]}
     >
-      <Icon name={icon} size={18} color={isWarning ? theme.colors.error : theme.colors.primary} />
+      <Icon name={icon} size={18} color={isWarning ? theme.colors.error : theme.colors.onPrimaryContainer} />
       <Text style={[styles.message, { color: ink }]}>{message}</Text>
       <Pressable
         onPress={onAction}
@@ -44,7 +44,7 @@ export const ReminderNote = memo<ReminderNoteProps>(function ReminderNoteView({
         accessibilityLabel={actionLabel}
         style={styles.action}
       >
-        <Text style={[styles.actionText, { color: isWarning ? theme.colors.error : theme.colors.primary }]}>
+        <Text style={[styles.actionText, { color: isWarning ? theme.colors.error : theme.colors.onPrimaryContainer }]}>
           {actionLabel}
         </Text>
       </Pressable>

@@ -98,7 +98,7 @@ export const AppointmentCard = memo<AppointmentCardProps>(function AppointmentCa
           <Text numberOfLines={1} style={[styles.name, { color: theme.colors.onSurface }]}>
             {name}
           </Text>
-          <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.primary }]}>
+          <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
             {appointment?.doctorSpecialty || appointment?.doctorDesignation}
           </Text>
         </View>
@@ -112,8 +112,8 @@ export const AppointmentCard = memo<AppointmentCardProps>(function AppointmentCa
 
       <View style={styles.badgeRow}>
         <View style={[styles.typeBadge, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name={type.icon} size={12} color={theme.colors.primary} />
-          <Text style={[styles.typeText, { color: theme.colors.primary }]}>{t(type.labelKey)}</Text>
+          <Icon name={type.icon} size={12} color={theme.colors.onPrimaryContainer} />
+          <Text style={[styles.typeText, { color: theme.colors.onPrimaryContainer }]}>{t(type.labelKey)}</Text>
         </View>
         {/* Where, as on the portal's card: remote, or the clinic it is at. */}
         {isRemoteType(appointment?.type) ? (
@@ -162,10 +162,10 @@ export const AppointmentCard = memo<AppointmentCardProps>(function AppointmentCa
             : t('appointments.feeNotRecorded')}
         </Text>
         <View style={styles.viewDetails}>
-          <Text style={[styles.viewDetailsText, { color: theme.colors.primary }]}>
+          <Text style={[styles.viewDetailsText, { color: theme.colors.onPrimaryContainer }]}>
             {t('appointments.viewDetails')}
           </Text>
-          <Icon name="chevron-right" size={16} color={theme.colors.primary} />
+          <Icon name="chevron-right" size={16} color={theme.colors.onPrimaryContainer} />
         </View>
       </View>
     </Pressable>

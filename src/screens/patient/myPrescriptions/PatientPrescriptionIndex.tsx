@@ -338,7 +338,7 @@ export const PatientPrescriptionIndex = observer(() => {
           { backgroundColor: theme.colors.primaryContainer },
         ]}
       >
-        <Icon name="pill" size={26} color={theme.colors.primary} />
+        <Icon name="pill" size={26} color={theme.colors.onPrimaryContainer} />
       </View>
       <Text style={[styles.stateTitle, { color: theme.colors.onSurface }]}>
         {t(
@@ -472,7 +472,7 @@ export const PatientPrescriptionIndex = observer(() => {
         <Icon
           name="pill"
           size={16}
-          color={showToday ? theme.colors.onPrimary : theme.colors.primary}
+          color={showToday ? theme.colors.onPrimary : theme.colors.onPrimaryContainer}
         />
         <Text
           style={[
@@ -495,7 +495,7 @@ export const PatientPrescriptionIndex = observer(() => {
 
       {isFiltered ? (
         <View style={styles.activeRow}>
-          <Icon name="filter-variant" size={14} color={theme.colors.primary} />
+          <Icon name="filter-variant" size={14} color={theme.colors.onPrimaryContainer} />
           <Text style={[styles.activeText, { color: muted }]}>
             {t('myPrescriptions.filtersOn')}
           </Text>
@@ -504,7 +504,7 @@ export const PatientPrescriptionIndex = observer(() => {
             hitSlop={8}
             accessibilityRole="button"
           >
-            <Text style={[styles.clear, { color: theme.colors.primary }]}>
+            <Text style={[styles.clear, { color: theme.colors.onPrimaryContainer }]}>
               {t('myPrescriptions.clear')}
             </Text>
           </Pressable>

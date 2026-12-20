@@ -28,7 +28,7 @@ export const TodayQueueCard = memo<TodayQueueCardProps>(function TodayQueueCard(
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
       <View style={styles.header}>
-        <Icon name="timer-outline" size={17} color={theme.colors.primary} />
+        <Icon name="timer-outline" size={17} color={theme.colors.onPrimaryContainer} />
         <Text style={[styles.title, { color: theme.colors.onSurface }]}>{t('appointments.queueTitle')}</Text>
         <View style={[styles.livePill, { backgroundColor: live.tint }]}>
           <View style={[styles.liveDot, { backgroundColor: live.color }]} />
@@ -73,7 +73,7 @@ export const TodayQueueCard = memo<TodayQueueCardProps>(function TodayQueueCard(
             <View style={styles.numbers}>
               <View>
                 <Text style={[styles.label, { color: muted }]}>{t('appointments.queueYourToken')}</Text>
-                <Text style={[styles.token, { color: theme.colors.primary }]}>
+                <Text style={[styles.token, { color: theme.colors.onPrimaryContainer }]}>
                   {entry?.tokenNumber ? `#${entry.tokenNumber}` : '—'}
                 </Text>
               </View>

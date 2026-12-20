@@ -57,7 +57,7 @@ export const TrackerHomeScreen = () => {
           style={({ pressed }) => [styles.card, { backgroundColor: theme.colors.surface, opacity: pressed ? 0.75 : 1 }]}
         >
           <View style={[styles.avatar, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Text style={[styles.avatarText, { color: theme.colors.primary }]}>{initialsOf(item?.patientName)}</Text>
+            <Text style={[styles.avatarText, { color: theme.colors.onPrimaryContainer }]}>{initialsOf(item?.patientName)}</Text>
           </View>
           <View style={styles.flex}>
             <Text style={[styles.name, { color: theme.colors.onSurface }]} numberOfLines={1}>

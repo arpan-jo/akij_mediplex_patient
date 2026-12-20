@@ -31,7 +31,7 @@ export const TopRatedDoctors = memo<TopRatedDoctorsProps>(function TopRatedDocto
   return (
     <View>
       <View style={styles.titleRow}>
-        <Icon name="star-circle" size={20} color={theme.colors.primary} />
+        <Icon name="star-circle" size={20} color={theme.colors.onPrimaryContainer} />
         <Text style={[styles.title, { color: theme.colors.onSurface }]}>
           {t('findDoctors.topRated')}
         </Text>
@@ -90,7 +90,7 @@ export const TopRatedDoctors = memo<TopRatedDoctorsProps>(function TopRatedDocto
                 numberOfLines={1}
                 style={[
                   styles.specialty,
-                  { color: doctor?.specialty ? theme.colors.primary : theme.colors.onSurfaceVariant },
+                  { color: doctor?.specialty ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant },
                 ]}
               >
                 {doctor?.specialty || t('findDoctors.specialtyNotListed')}

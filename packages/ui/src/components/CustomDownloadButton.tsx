@@ -86,14 +86,14 @@ export const CustomDownloadButton = memo<CustomDownloadButtonProps>(function Cus
       >
         <View style={styles.row}>
           <View style={styles.rowLeft}>
-            <Icon name="download" size={18} color={theme.colors.primary} />
+            <Icon name="download" size={18} color={theme.colors.onPrimaryContainer} />
             <Text style={[styles.label, { color: theme.colors.onSurfaceVariant }]}>
               Downloading...
             </Text>
           </View>
           <View style={styles.rowRight}>
             {!indeterminate && (
-              <Text style={[styles.percent, { color: theme.colors.primary }]}>
+              <Text style={[styles.percent, { color: theme.colors.onPrimaryContainer }]}>
                 {Math.round(progress * 100)}%
               </Text>
             )}
@@ -148,6 +148,7 @@ export const CustomDownloadButton = memo<CustomDownloadButtonProps>(function Cus
           </Button>
           <Button
             mode="text"
+            textColor={theme.colors.onPrimaryContainer}
             icon="refresh"
             onPress={reset}
             style={styles.halfBtn}
@@ -192,7 +193,13 @@ export const CustomDownloadButton = memo<CustomDownloadButtonProps>(function Cus
 
   // ── Idle ─────────────────────────────────────────────────────────────────
   return (
-    <Button mode="outlined" icon="download" onPress={handleDownload} style={style}>
+    <Button
+      mode="outlined"
+      textColor={theme.colors.onPrimaryContainer}
+      icon="download"
+      onPress={handleDownload}
+      style={style}
+    >
       {label}
     </Button>
   );

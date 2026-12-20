@@ -22,7 +22,7 @@ const Fact = ({ icon, label, value, divided }: { icon: string; label: string; va
   return (
     <View style={[styles.fact, divided && styles.factDivided, divided && { borderLeftColor: theme.colors.outlineVariant }]}>
       <View style={styles.factLabelRow}>
-        <Icon name={icon} size={13} color={theme.colors.primary} />
+        <Icon name={icon} size={13} color={theme.colors.onPrimaryContainer} />
         <Text numberOfLines={1} style={[styles.factLabel, { color: theme.colors.onSurfaceVariant }]}>
           {label}
         </Text>
@@ -57,8 +57,8 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
       <Text style={[styles.headTitle, { color: muted }]}>{t('dashboard.nextAppointment')}</Text>
       {/* Always, as on the portal — with nothing upcoming it still leads to past appointments. */}
       <Pressable onPress={onSeeAll} hitSlop={8} accessibilityRole="button" style={styles.seeAll}>
-        <Text style={[styles.seeAllText, { color: theme.colors.primary }]}>{t('dashboard.seeAll')}</Text>
-        <Icon name="chevron-right" size={16} color={theme.colors.primary} />
+        <Text style={[styles.seeAllText, { color: theme.colors.onPrimaryContainer }]}>{t('dashboard.seeAll')}</Text>
+        <Icon name="chevron-right" size={16} color={theme.colors.onPrimaryContainer} />
       </Pressable>
     </View>
   );
@@ -80,7 +80,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
         {head}
         <View style={styles.emptyRow}>
           <View style={[styles.emptyIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name="calendar-blank-outline" size={24} color={theme.colors.primary} />
+            <Icon name="calendar-blank-outline" size={24} color={theme.colors.onPrimaryContainer} />
           </View>
           <View style={styles.flex}>
             <Text style={[styles.emptyTitle, { color: theme.colors.onSurface }]}>{t('dashboard.noUpcoming')}</Text>
@@ -124,7 +124,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
             {name}
           </Text>
           {role ? (
-            <Text numberOfLines={1} style={[styles.role, { color: theme.colors.primary }]}>
+            <Text numberOfLines={1} style={[styles.role, { color: theme.colors.onPrimaryContainer }]}>
               {role}
             </Text>
           ) : null}

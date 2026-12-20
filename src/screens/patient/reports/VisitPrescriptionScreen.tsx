@@ -309,7 +309,7 @@ export const VisitPrescriptionScreen = () => {
             accessibilityLabel={t('reports.pad.zoom')}
             style={[styles.zoomButton, { backgroundColor: theme.colors.primaryContainer }]}
           >
-            <Icon name="magnify-plus-outline" size={20} color={theme.colors.primary} />
+            <Icon name="magnify-plus-outline" size={20} color={theme.colors.onPrimaryContainer} />
           </Pressable>
         ) : null
       }

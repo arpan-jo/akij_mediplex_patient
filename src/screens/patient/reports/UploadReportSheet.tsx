@@ -115,7 +115,7 @@ export const UploadReportSheet = ({ visible, onClose, onUpload }: UploadReportSh
             onSelect={key => setRegistrationId(Number(key) || 0)}
           />
           <View style={[styles.note, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name="creation" size={15} color={theme.colors.primary} />
+            <Icon name="creation" size={15} color={theme.colors.onPrimaryContainer} />
             <Text style={[styles.noteText, { color: theme.colors.onPrimaryContainer }]}>
               {t(isLab ? 'reports.read.willReadLab' : 'reports.read.willReadRx')}
             </Text>
@@ -143,7 +143,7 @@ export const UploadReportSheet = ({ visible, onClose, onUpload }: UploadReportSh
                     >
                       <Text
                         numberOfLines={1}
-                        style={[styles.typeText, { color: active ? theme.colors.primary : theme.colors.onSurface }]}
+                        style={[styles.typeText, { color: active ? theme.colors.onPrimaryContainer : theme.colors.onSurface }]}
                       >
                         {t(option.labelKey)}
                       </Text>

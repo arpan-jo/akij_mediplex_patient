@@ -1,4 +1,5 @@
 <resources>
-    <!-- The app's brand blue (theme.colors.primary, light), for native dialogs. -->
-    <color name="datePicker_colorAccent">#2F45E5</color>
+    <!-- The app's deep teal (theme.colors.onPrimaryContainer, light), for native dialogs: they
+         draw white on it, and button text in it, which the lighter brand teal cannot carry. -->
+    <color name="datePicker_colorAccent">#0B6B73</color>
 </resources>

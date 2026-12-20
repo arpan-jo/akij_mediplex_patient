@@ -245,7 +245,7 @@ export const CollectorJobScreen = () => {
                 </Text>
               </View>
               <View style={[styles.pill, { backgroundColor: phase === 4 && !waiting ? doneTint : waiting ? warnTint : theme.colors.primaryContainer }]}>
-                <Text style={[styles.pillText, { color: phase === 4 && !waiting ? doneInk : waiting ? warnInk : theme.colors.primary }]}>
+                <Text style={[styles.pillText, { color: phase === 4 && !waiting ? doneInk : waiting ? warnInk : theme.colors.onPrimaryContainer }]}>
                   {collectorStatusLabel(job, t)}
                 </Text>
               </View>
@@ -311,7 +311,7 @@ export const CollectorJobScreen = () => {
                     />
                     <Text
                       numberOfLines={1}
-                      style={[styles.stepText, { color: isNow ? theme.colors.primary : isDone ? theme.colors.onSurface : muted }]}
+                      style={[styles.stepText, { color: isNow ? theme.colors.onPrimaryContainer : isDone ? theme.colors.onSurface : muted }]}
                     >
                       {t(key)}
                     </Text>
@@ -326,7 +326,7 @@ export const CollectorJobScreen = () => {
             <DetailCard>
               <DetailHeading icon="bag-personal-outline">{t('collector.beforeYouGo')}</DetailHeading>
               {countdown(job, now, t) ? (
-                <Text style={[styles.strongText, { color: theme.colors.primary }]}>{countdown(job, now, t)}</Text>
+                <Text style={[styles.strongText, { color: theme.colors.onPrimaryContainer }]}>{countdown(job, now, t)}</Text>
               ) : null}
               <Text style={[styles.meta, { color: muted }]}>
                 {`${t('collector.carryTubes')}: ${tubes || t('collector.asTestsNeed')}`}
@@ -377,7 +377,7 @@ export const CollectorJobScreen = () => {
                   <Icon
                     name={ticked[index] ? 'checkbox-marked' : 'checkbox-blank-outline'}
                     size={22}
-                    color={ticked[index] ? theme.colors.primary : muted}
+                    color={ticked[index] ? theme.colors.onPrimaryContainer : muted}
                   />
                   <Text style={[styles.checkText, { color: theme.colors.onSurface }]}>{line}</Text>
                 </Pressable>

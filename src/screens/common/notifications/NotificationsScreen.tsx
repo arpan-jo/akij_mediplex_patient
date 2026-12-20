@@ -185,8 +185,8 @@ export const NotificationsScreen = observer(() => {
               accessibilityRole="button"
               style={styles.markAll}
             >
-              <Icon name="check-all" size={16} color={theme.colors.primary} />
-              <Text numberOfLines={1} style={[styles.markAllText, { color: theme.colors.primary }]}>
+              <Icon name="check-all" size={16} color={theme.colors.onPrimaryContainer} />
+              <Text numberOfLines={1} style={[styles.markAllText, { color: theme.colors.onPrimaryContainer }]}>
                 {t('notifications.markAllRead')}
               </Text>
             </Pressable>
@@ -352,7 +352,7 @@ const StateView = ({
           { backgroundColor: isError ? theme.colors.errorContainer : theme.colors.primaryContainer },
         ]}
       >
-        <Icon name={icon} size={30} color={isError ? theme.colors.error : theme.colors.primary} />
+        <Icon name={icon} size={30} color={isError ? theme.colors.error : theme.colors.onPrimaryContainer} />
       </View>
       <Text style={[styles.stateTitle, { color: theme.colors.onSurface }]}>{title}</Text>
       <Text style={[styles.stateHint, { color: theme.colors.onSurfaceVariant }]}>{hint}</Text>

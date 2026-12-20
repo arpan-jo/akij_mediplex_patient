@@ -67,7 +67,7 @@ export const FilterPills = ({ items, selected, onSelect }: FilterPillsProps) => 
                 <Text
                   style={[
                     styles.badgeText,
-                    { color: isSelected ? theme.colors.onPrimary : theme.colors.primary },
+                    { color: isSelected ? theme.colors.onPrimary : theme.colors.onPrimaryContainer },
                   ]}
                 >
                   {item.count}

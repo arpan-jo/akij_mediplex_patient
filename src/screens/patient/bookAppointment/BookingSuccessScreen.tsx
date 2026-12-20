@@ -111,7 +111,7 @@ export const BookingSuccessScreen = observer(() => {
           <Text style={[styles.tokenLabel, { color: theme.colors.onPrimaryContainer }]}>
             {t('bookingSuccess.token')}
           </Text>
-          <Text style={[styles.tokenValue, { color: theme.colors.primary }]}>{`#${token}`}</Text>
+          <Text style={[styles.tokenValue, { color: theme.colors.onPrimaryContainer }]}>{`#${token}`}</Text>
         </View>
 
         <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
@@ -155,7 +155,7 @@ export const BookingSuccessScreen = observer(() => {
           {t('bookingSuccess.viewAppointments')}
         </CustomButton>
         <Pressable onPress={handleBackToDoctors} hitSlop={8} accessibilityRole="button">
-          <Text style={[styles.secondaryLink, { color: theme.colors.primary }]}>
+          <Text style={[styles.secondaryLink, { color: theme.colors.onPrimaryContainer }]}>
             {t('doctorProfile.backToDoctors')}
           </Text>
         </Pressable>

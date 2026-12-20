@@ -57,7 +57,7 @@ export const CustomDialog = memo<CustomDialogProps>(function CustomDialog({
 }) {
   const theme = useTheme();
   const isRed = tone === 'danger' || tone === 'error';
-  const accent = isRed ? theme.colors.error : theme.colors.primary;
+  const accent = isRed ? theme.colors.error : theme.colors.onPrimaryContainer;
   const badgeTint = isRed ? `${theme.colors.error}1F` : theme.colors.primaryContainer;
   const confirmColor = tone === 'danger' ? theme.colors.error : theme.colors.primary;
   const onConfirmColor = tone === 'danger' ? theme.colors.onError : theme.colors.onPrimary;

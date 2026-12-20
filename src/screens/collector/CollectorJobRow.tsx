@@ -81,7 +81,7 @@ export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobR
             },
           ]}
         >
-          <Text style={[styles.badgeDay, { color: onTheWay ? theme.colors.onPrimary : missed ? warnInk : theme.colors.primary }]}>
+          <Text style={[styles.badgeDay, { color: onTheWay ? theme.colors.onPrimary : missed ? warnInk : theme.colors.onPrimaryContainer }]}>
             {date ? date.getDate() : '—'}
           </Text>
           <Text style={[styles.badgeMonth, { color: onTheWay ? theme.colors.onPrimary : missed ? warnInk : muted }]}>
@@ -97,7 +97,7 @@ export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobR
         </View>
         <View style={styles.metaRow}>
           <View style={[styles.pill, { backgroundColor: done ? doneTint : waiting ? warnTint : theme.colors.primaryContainer }]}>
-            <Text style={[styles.pillText, { color: done ? doneInk : waiting ? warnInk : theme.colors.primary }]}>
+            <Text style={[styles.pillText, { color: done ? doneInk : waiting ? warnInk : theme.colors.onPrimaryContainer }]}>
               {collectorStatusLabel(job, t)}
             </Text>
           </View>
@@ -139,7 +139,7 @@ export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobR
           accessibilityLabel={t('collector.navigate')}
           style={[styles.iconButton, { backgroundColor: theme.colors.primaryContainer }]}
         >
-          <Icon name="navigation-variant-outline" size={18} color={theme.colors.primary} />
+          <Icon name="navigation-variant-outline" size={18} color={theme.colors.onPrimaryContainer} />
         </Pressable>
       ) : null}
     </Pressable>
