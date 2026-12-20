@@ -62,7 +62,8 @@ export const PersonalInfoTab = memo<PersonalInfoTabProps>(function PersonalInfoT
         <InfoRow icon="map-outline" label={t('patientProfile.division')} value={profile?.division} />
         <InfoRow icon="city-variant-outline" label={t('patientProfile.district')} value={profile?.district} />
         <InfoRow icon="home-city-outline" label={t('patientProfile.upazila')} value={profile?.upazila} />
-        <InfoRow icon="map-marker-outline" label={t('patientProfile.address')} value={profile?.address} last />
+        <InfoRow icon="map-marker-outline" label={t('patientProfile.address')} value={profile?.address} />
+        <InfoRow icon="map-search-outline" label={t('patientProfile.location')} value={profile?.location} last />
       </SectionCard>
 
       <SectionCard title={t('patientProfile.careOf')} icon="account-supervisor-outline">

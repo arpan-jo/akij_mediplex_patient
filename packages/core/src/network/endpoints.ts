@@ -8,6 +8,7 @@ export const ENDPOINTS = {
   patientProfileMedicalHistory: '/hms/patient/profile/medical-history',
   /** The registration a patient's profile is — where the profile is created and saved. */
   patientRegistration: '/hms/registration/patients',
+  patientLocationSearch: '/hms/registration/patients/location-search',
   sendOtp: '/hms/auth/otp/send',
   verifyOtp: '/hms/auth/otp/verify',
   registerWithOtp: '/hms/auth/otp/register',
@@ -95,6 +96,8 @@ export const ENDPOINTS = {
   portalBills: '/hms/portal/medical-records/GetMyBills',
   /** `/{publicId}/invoice/pdf` — a bill's cash memo, keyed by its public id: no login, outside the API's encryption. */
   publicBills: '/hms/public/bills',
+  /** `/{feedbackId}` — a bill's feedback: its questions, and where the answers go. */
+  publicFeedback: '/hms/public/feedback',
   /** Every vitals reading for the account's patients, oldest first. */
   portalVitals: '/hms/portal/medical-records/GetMyVitals',
   /** Visit Tracker: each of the account's registrations and where it is now (patient token: its own only). */

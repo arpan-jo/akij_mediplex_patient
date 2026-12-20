@@ -36,6 +36,9 @@ export const PatientProfileModel = types.model('PatientProfileModel', {
   religion: types.optional(types.string, ''),
   nationality: types.optional(types.string, ''),
   identityMark: types.optional(types.string, ''),
+  location: types.optional(types.string, ''),
+  locationLat: types.maybeNull(types.number),
+  locationLon: types.maybeNull(types.number),
 });
 
 /** What this store reads of its sibling `authStore` — typed here to keep the stores' imports one-way. */

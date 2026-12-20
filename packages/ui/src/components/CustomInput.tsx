@@ -21,6 +21,8 @@ interface CustomInputProps {
   onSubmitEditing?: () => void;
   /** What that return key reads as. */
   returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send';
+  /** Opens the keyboard as the field appears — for one the user just asked for. */
+  autoFocus?: boolean;
   multiline?: boolean;
   numberOfLines?: number;
   /**
@@ -57,6 +59,7 @@ export const CustomInput = memo<CustomInputProps>(function CustomInput({
   onRightIconPress,
   onSubmitEditing,
   returnKeyType,
+  autoFocus = false,
   multiline = false,
   numberOfLines,
   submitBehavior,
@@ -115,6 +118,7 @@ export const CustomInput = memo<CustomInputProps>(function CustomInput({
         }
         keyboardType={keyboardType}
         disabled={disabled}
+        autoFocus={autoFocus}
         multiline={multiline}
         numberOfLines={numberOfLines}
         submitBehavior={submitBehavior}

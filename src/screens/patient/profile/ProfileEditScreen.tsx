@@ -14,6 +14,8 @@ import {
   GENDER_OPTIONS,
   GENERAL_ID,
   IDENTIFICATION_TYPES,
+  PatientArea,
+  PatientLocation,
   PatientProfileForm,
   RELATIONSHIP_OPTIONS,
   RELIGION_OPTIONS,
@@ -41,11 +43,12 @@ import { useProfileFormRules } from './useProfileFormRules';
 import ProfileHeaderCard from './ProfileHeaderCard';
 import { SectionCard } from './ProfileComponents';
 import FormChoiceChips from './FormChoiceChips';
+import LocationField from './LocationField';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The form as the screen holds it: the date picker works in `Date`, the API in 'YYYY-MM-DD'. */
-type ProfileFormValues = Omit<PatientProfileForm, 'dateOfBirth'> & { dateOfBirth?: Date };
+type ProfileFormValues = Omit<PatientProfileForm, 'dateOfBirth' | 'location'> & { dateOfBirth?: Date };
 
 const toFormValues = (form: PatientProfileForm): ProfileFormValues => ({
   ...form,
@@ -81,7 +84,7 @@ export const ProfileEditScreen = observer(() => {
    */
   const [pendingPhoto, setPendingPhoto] = useState<UploadFile | null>(null);
 
-  const { control, handleSubmit, reset, watch, setValue } = useForm<ProfileFormValues>({
+  const { control, handleSubmit, reset, watch, setValue, getValues } = useForm<ProfileFormValues>({
     defaultValues: toFormValues(toPatientProfileForm(null)),
     // First checked on leaving a field, then on every change — a fixed value clears its error at once.
     mode: 'onTouched',
@@ -104,6 +107,32 @@ export const ProfileEditScreen = observer(() => {
     reset(toFormValues(toPatientProfileForm(profile)));
     setIsSeeded(true);
   }, [profile, isSeeded, isProfileLoading, reset]);
+
+  /**
+   * Unset until the patient changes it, and only then sent: a kept profile may
+   * know no Location, and saving that would clear the one the server has.
+   */
+  const [changedLocation, setChangedLocation] = useState<PatientLocation>();
+  const location = useMemo<PatientLocation>(
+    () =>
+      changedLocation ?? {
+        location: profile?.location ?? '',
+        lat: profile?.locationLat ?? null,
+        lon: profile?.locationLon ?? null,
+      },
+    [changedLocation, profile?.location, profile?.locationLat, profile?.locationLon],
+  );
+
+  const handleLocationChange = useCallback(
+    (next: PatientLocation, area?: PatientArea) => {
+      setChangedLocation(next);
+      // A picked place fills the address fields still empty, never one already filled.
+      (['division', 'district', 'upazila'] as const).forEach(field => {
+        if (area?.[field] && !getValues(field)?.trim()) setValue(field, area[field]);
+      });
+    },
+    [getValues, setValue],
+  );
 
   const goBack = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -130,6 +159,7 @@ export const ProfileEditScreen = observer(() => {
         {
           ...values,
           dateOfBirth: values?.dateOfBirth ? toISODate(values.dateOfBirth) : '',
+          location: changedLocation,
         },
         pendingPhoto,
       );
@@ -147,7 +177,7 @@ export const ProfileEditScreen = observer(() => {
           });
       }
     })();
-  }, [handleSubmit, saveProfile, pendingPhoto, goBack, returnToDoctorId, navigation]);
+  }, [handleSubmit, saveProfile, changedLocation, pendingPhoto, goBack, returnToDoctorId, navigation]);
 
   // The header card previews what is being typed, so it follows the form.
   const fullName = watch('fullName');
@@ -321,6 +351,7 @@ export const ProfileEditScreen = observer(() => {
               label={t('patientProfile.address')}
               leftIcon="map-marker-outline"
             />
+            <LocationField value={location} onChange={handleLocationChange} />
           </SectionCard>
 
           <SectionCard title={t('patientProfile.careOf')} icon="account-supervisor-outline">
