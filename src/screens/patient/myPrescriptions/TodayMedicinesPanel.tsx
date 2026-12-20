@@ -11,7 +11,7 @@ import {
   medicineCourse,
   to12Hour,
 } from '@app/core';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import { useReminderPermission } from '../../../hooks/useReminderPermission';
 import { doseKey, useTodayMedicines } from './useTodayMedicines';
 import ReminderNote from './ReminderNote';
@@ -25,11 +25,11 @@ const SLOT_LOOK: Record<
   morning: { icon: 'weather-sunny', color: '#D97706', tint: '#FEF3C7' },
   afternoon: {
     icon: 'weather-partly-cloudy',
-    color: '#0284C7',
-    tint: '#E0F2FE',
+    color: '#0B7F86',
+    tint: '#E3F8F9',
   },
   evening: { icon: 'weather-sunset', color: '#EA580C', tint: '#FFEDD5' },
-  night: { icon: 'weather-night', color: '#6366F1', tint: '#E0E7FF' },
+  night: { icon: 'weather-night', color: '#7C3AED', tint: '#F2EBFF' },
 };
 
 const DONE = '#16A34A';
@@ -283,7 +283,7 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
           styles.card,
           {
             backgroundColor: theme.colors.surface,
-            borderColor: allTaken ? DONE : 'transparent',
+            borderColor: allTaken ? DONE : theme.colors.outlineVariant,
           },
         ]}
       >
@@ -378,15 +378,9 @@ export const TodayMedicinesPanel = memo<TodayMedicinesPanelProps>(
 const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
     padding: 14,
     marginBottom: 14,
-    elevation: 2,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   center: {
     alignItems: 'center',

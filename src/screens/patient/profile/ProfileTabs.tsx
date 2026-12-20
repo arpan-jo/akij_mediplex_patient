@@ -32,13 +32,13 @@ export const ProfileTabs = memo<{
       accessibilityRole="tablist"
       style={[
         styles.row,
-        { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+        { backgroundColor: theme.colors.surfaceVariant },
       ]}
       contentContainerStyle={styles.rowContent}
     >
       {TABS.map(tab => {
         const selected = tab.key === value;
-        const color = selected ? theme.colors.onPrimary : theme.colors.onSurfaceVariant;
+        const color = selected ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant;
 
         return (
           <Pressable
@@ -46,7 +46,7 @@ export const ProfileTabs = memo<{
             onPress={() => onChange(tab.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            style={[styles.tab, selected ? { backgroundColor: theme.colors.primary } : null]}
+            style={[styles.tab, selected ? [styles.tabSelected, { backgroundColor: theme.colors.surface }] : null]}
           >
             <Icon name={tab.icon} size={15} color={color} />
             <Text numberOfLines={1} style={[styles.tabText, { color }]}>
@@ -66,7 +66,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     marginTop: 16,
     borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   rowContent: {
     flexGrow: 1,
@@ -80,7 +79,10 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 9,
     paddingHorizontal: 10,
-    borderRadius: 10,
+    borderRadius: 11,
+  },
+  tabSelected: {
+    boxShadow: '0px 1px 3px rgba(16, 24, 40, 0.12)',
   },
   tabText: {
     fontFamily: fontFamilies.semibold,

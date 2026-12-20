@@ -132,11 +132,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     marginBottom: 10,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
   },
   iconTile: {
     width: 44,

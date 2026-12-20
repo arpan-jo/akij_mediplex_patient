@@ -90,7 +90,7 @@ export const TopRatedDoctors = memo<TopRatedDoctorsProps>(function TopRatedDocto
                 numberOfLines={1}
                 style={[
                   styles.specialty,
-                  { color: doctor?.specialty ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant },
+                  { color: doctor?.specialty ? theme.colors.onTertiaryContainer : theme.colors.onSurfaceVariant },
                 ]}
               >
                 {doctor?.specialty || t('findDoctors.specialtyNotListed')}
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     height: 56,
   },
   avatarRing: {
-    borderRadius: 32,
+    borderRadius: 19,
     padding: 3,
   },
   name: {

@@ -4,23 +4,19 @@ import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { to12Hour } from '@app/core';
-import { fontFamilies, useAppTheme } from '@app/ui';
+import { cardOutline, fontFamilies, useAppTheme } from '@app/ui';
 import type { TodayMedicinesSummary } from '../myPrescriptions/TodayMedicinesPanel';
 import { aiPalette, withAlpha } from '../../../components/ai/aiPalette';
 
 /** A colour a tile or a shortcut wears — each keeps its own, in light and dark alike. */
-export type DashboardTone = 'amber' | 'green' | 'rose' | 'brand' | 'violet' | 'pink' | 'orange' | 'teal';
+export type DashboardTone = 'amber' | 'green' | 'rose' | 'brand' | 'pink';
 
 /** [ink, tint] per tone. */
 const TONES: Record<Exclude<DashboardTone, 'brand'>, { light: [string, string]; dark: [string, string] }> = {
   amber: { light: ['#B27400', '#FFF4DB'], dark: ['#F5C26B', '#3A2E14'] },
   green: { light: ['#1B8A4B', '#E3F6EA'], dark: ['#6FD3A0', '#173126'] },
   rose: { light: ['#C2255C', '#FDEBF2'], dark: ['#F59BBE', '#3A1C28'] },
-  violet: { light: ['#7048E8', '#F0EBFF'], dark: ['#B197FC', '#261E3D'] },
-  pink: { light: ['#D6336C', '#FDEBF2'], dark: ['#F59BBE', '#3A1C28'] },
-  orange: { light: ['#E8590C', '#FFF0E6'], dark: ['#FFA36B', '#3A2416'] },
-  teal: { light: ['#0F7B6C', '#E3F5F2'], dark: ['#5FD3C2', '#16302C'] },
-};
+  pink: { light: ['#CC3366', '#FBEAF0'], dark: ['#F59BBE', '#3A1C28'] },};
 
 /** A tone this file does not know falls back to amber rather than to nothing. */
 const useTone = (tone: DashboardTone | undefined): { ink: string; tint: string } => {
@@ -182,13 +178,14 @@ export const MedicinesSummaryCard = memo<{
 export interface QuickActionItem {
   key: string;
   label: string;
+  /** What is behind it, in a few words. */
+  hint: string;
   icon: string;
   tone?: DashboardTone;
   onPress: () => void;
 }
 
 export interface PromoItem extends QuickActionItem {
-  hint: string;
   /** The brand wash, or the home-collection teal. */
   wash: 'brand' | 'teal';
 }
@@ -233,7 +230,7 @@ const PromoCard = ({ item }: { item: PromoItem }) => {
   );
 };
 
-/** A shortcut: a soft square in its own colour, its name under it. */
+/** A shortcut: a card with a soft square in its own colour, its name and what is behind it. */
 const Shortcut = ({ item }: { item: QuickActionItem }) => {
   const theme = useAppTheme();
   const { ink, tint } = useTone(item?.tone ?? 'brand');
@@ -242,20 +239,26 @@ const Shortcut = ({ item }: { item: QuickActionItem }) => {
       onPress={() => item?.onPress?.()}
       accessibilityRole="button"
       accessibilityLabel={item?.label}
-      style={({ pressed }) => [styles.shortcut, { opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [
+        styles.shortcut,
+        { backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
+      ]}
     >
       <View style={[styles.shortcutIcon, { backgroundColor: tint }]}>
-        <Icon name={item?.icon || 'circle-outline'} size={24} color={ink} />
+        <Icon name={item?.icon || 'circle-outline'} size={23} color={ink} />
       </View>
-      <Text numberOfLines={2} style={[styles.shortcutLabel, { color: theme.colors.onSurface }]}>
+      <Text numberOfLines={1} style={[styles.shortcutLabel, { color: theme.colors.onSurface }]}>
         {item?.label ?? ''}
+      </Text>
+      <Text numberOfLines={2} style={[styles.shortcutHint, { color: theme.colors.onSurfaceVariant }]}>
+        {item?.hint ?? ''}
       </Text>
     </Pressable>
   );
 };
 
 /**
- * The quick ways in, as a row of shortcuts. Cards on a wash above it are for
+ * The quick ways in, as cards two to a row. Cards on a wash above it are for
  * ordering a home collection, while that is on (booking has its own ways in:
  * the next-appointment card, the header's search and the Find Doctors tab).
  */
@@ -263,7 +266,6 @@ export const QuickActions = memo<{ primaries: PromoItem[]; items: QuickActionIte
   primaries,
   items,
 }) {
-  const theme = useAppTheme();
   return (
     <View style={styles.actions}>
       {primaries?.length ? (
@@ -273,7 +275,7 @@ export const QuickActions = memo<{ primaries: PromoItem[]; items: QuickActionIte
           ))}
         </View>
       ) : null}
-      <View style={[styles.shortcuts, { backgroundColor: theme.colors.surface }]}>
+      <View style={styles.shortcuts}>
         {(items ?? []).map(item => (
           <Shortcut key={item?.key} item={item} />
         ))}
@@ -290,14 +292,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 22,
+    ...cardOutline,
+    borderRadius: 18,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
   allClearIcon: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -311,14 +314,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 22,
+    ...cardOutline,
+    borderRadius: 18,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
   medsIcon: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -337,7 +341,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   list: {
-    borderRadius: 22,
+    ...cardOutline,
+    borderRadius: 18,
     paddingHorizontal: 14,
   },
   row: {
@@ -350,7 +355,7 @@ const styles = StyleSheet.create({
   rowIcon: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -422,27 +427,33 @@ const styles = StyleSheet.create({
   },
   shortcuts: {
     flexDirection: 'row',
-    borderRadius: 22,
-    paddingVertical: 14,
-    paddingHorizontal: 6,
+    flexWrap: 'wrap',
+    gap: 12,
   },
+  // Two to a row: wider than a third, and growing to fill.
   shortcut: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 2,
+    flexBasis: '40%',
+    flexGrow: 1,
+    ...cardOutline,
+    borderRadius: 18,
+    padding: 14,
   },
   shortcutIcon: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },
   shortcutLabel: {
-    fontFamily: fontFamilies.medium,
-    fontSize: 11.5,
-    lineHeight: 15,
-    textAlign: 'center',
-    marginTop: 7,
+    fontFamily: fontFamilies.semibold,
+    fontSize: 15,
+    marginTop: 12,
+  },
+  shortcutHint: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12.5,
+    lineHeight: 17,
+    marginTop: 2,
   },
 });

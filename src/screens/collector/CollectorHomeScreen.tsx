@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { BackHandler } from 'react-native';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Switch, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
@@ -9,7 +9,7 @@ import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { CollectorJob, formatLongDate, formatTaka, toISODate } from '@app/core';
-import { CustomButton, CustomDialog, fontFamilies } from '@app/ui';
+import { cardOutline, CustomButton, CustomDialog, fontFamilies } from '@app/ui';
 import LiveMap, { LiveMapPoint } from '../../components/LiveMap';
 import ScreenHeader from '../../components/ScreenHeader';
 import { useFocusedStatusBar } from '../../hooks/useFocusedStatusBar';
@@ -648,15 +648,6 @@ export const CollectorHomeScreen = () => {
   );
 };
 
-/** The lift of the app's cards (the record screens' DetailCard). */
-const cardShadow: ViewStyle = {
-  elevation: 1,
-  shadowColor: '#0B1030',
-  shadowOpacity: 0.06,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 2 },
-};
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -673,7 +664,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
     gap: 10,
-    ...cardShadow,
+    ...cardOutline,
   },
   heroTop: {
     flexDirection: 'row',
@@ -796,9 +787,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
-    ...cardShadow,
+    ...cardOutline,
   },
   emptyIcon: {
     width: 38,
@@ -824,9 +815,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 12,
-    ...cardShadow,
+    ...cardOutline,
   },
   /** The 38 dp round button of the jobs list's rows. */
   iconButton: {
@@ -854,10 +845,10 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
   },
   cashCard: {
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
     gap: 6,
-    ...cardShadow,
+    ...cardOutline,
   },
   cashAmount: {
     fontFamily: fontFamilies.bold,

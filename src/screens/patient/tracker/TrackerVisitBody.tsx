@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { toISODate } from '@app/core';
-import { fontFamilies, useAppTheme } from '@app/ui';
+import { cardOutline, fontFamilies, useAppTheme } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import RecordState from '../reports/RecordState';
 import TrackerDayStrip from './TrackerDayStrip';
@@ -308,11 +308,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     padding: 16,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   /** The stage's colour on top, white below with the stops and the facts. */
   hero: {
@@ -320,11 +316,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   heroShadow: {
-    elevation: 3,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 6 },
+    ...cardOutline,
   },
   heroShadowDark: {
     elevation: 3,

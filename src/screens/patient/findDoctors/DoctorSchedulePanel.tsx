@@ -69,9 +69,9 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
     const muted = theme.colors.onSurfaceVariant;
     const subSlots = selectedSlot?.subSlots ?? [];
 
-    // Four times to a row, edge to edge with the window above; "Auto" takes two.
+    // Three times to a row, edge to edge with the window above; "Auto" takes two.
     const [timeGridWidth, setTimeGridWidth] = useState(0);
-    const timeCell = timeGridWidth > 0 ? (timeGridWidth - TIME_GAP * 3) / 4 : 0;
+    const timeCell = timeGridWidth > 0 ? (timeGridWidth - TIME_GAP * 2) / 3 : 0;
     const timeCellStyle = timeCell > 0 ? { width: timeCell } : styles.timeFallback;
     const autoCellStyle = timeCell > 0 ? { width: timeCell * 2 + TIME_GAP } : styles.timeAutoFallback;
     const autoLabel = autoTime
@@ -299,7 +299,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
               onPress={viewModel.toggleSubSlots}
               accessibilityRole="button"
               accessibilityState={{ expanded: isSubSlotsOpen }}
-              style={[styles.subSlotHeader, { backgroundColor: theme.colors.surface }]}
+              style={[styles.subSlotHeader, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}
             >
               <Icon name="clock-outline" size={18} color={theme.colors.onPrimaryContainer} />
               <Text style={[styles.subSlotTitle, { color: theme.colors.onSurface }]}>
@@ -474,7 +474,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
   },
 );
 
-const TIME_GAP = 8;
+const TIME_GAP = 10;
 
 const styles = StyleSheet.create({
   flex: {
@@ -541,9 +541,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   patientIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -640,6 +640,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     minHeight: 48,
+    borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 12,
   },
@@ -668,10 +669,10 @@ const styles = StyleSheet.create({
   },
   // Until the grid is measured (one frame), close to the measured sizes.
   timeFallback: {
-    flexBasis: '22.5%',
+    flexBasis: '31%',
   },
   timeAutoFallback: {
-    flexBasis: '47%',
+    flexBasis: '64%',
   },
   timeText: {
     fontFamily: fontFamilies.semibold,

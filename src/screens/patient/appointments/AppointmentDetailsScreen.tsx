@@ -16,7 +16,7 @@ import {
   stripHonorific,
   to12Hour,
 } from '@app/core';
-import { CustomAvatar, CustomButton, CustomDialog, fontFamilies } from '@app/ui';
+import { cardOutline, CustomAvatar, CustomButton, CustomDialog, fontFamilies } from '@app/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
 import { AppointmentsStackParamList } from '../../../navigation/AppointmentsStackNavigator';
 import { TAB_BAR_CLEARANCE } from '../../../navigation/tabBarLayout';
@@ -338,7 +338,7 @@ export const AppointmentDetailsScreen = observer(() => {
                 {doctorDisplayName(detail.doctorName) || t('appointments.doctor')}
               </Text>
               {detail.doctorSpecialty ? (
-                <Text numberOfLines={1} style={[styles.doctorSpecialty, { color: theme.colors.onPrimaryContainer }]}>
+                <Text numberOfLines={1} style={[styles.doctorSpecialty, { color: theme.colors.onTertiaryContainer }]}>
                   {detail.doctorSpecialty}
                 </Text>
               ) : null}
@@ -580,11 +580,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
     marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   cardTitleRow: {
     flexDirection: 'row',

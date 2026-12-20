@@ -62,7 +62,7 @@ export const fileIcon = (extension?: string | null): string => {
 
 /** The portal's category colours — blue, purple, green, amber, red, grey. */
 const CATEGORY_LIGHT: Record<string, Tone> = {
-  'Lab Report': { color: '#2F55D4', tint: '#EAF0FF' },
+  'Lab Report': { color: '#0B6B73', tint: '#E0F7F8' },
   'X-Ray / Scan': { color: '#7C3AED', tint: '#F2EBFF' },
   Prescription: { color: '#1B8A4B', tint: '#E6F6EC' },
   'Medical Certificate': { color: '#B27400', tint: '#FEF3E0' },
@@ -71,7 +71,7 @@ const CATEGORY_LIGHT: Record<string, Tone> = {
 };
 
 const CATEGORY_DARK: Record<string, Tone> = {
-  'Lab Report': { color: '#9FB4FF', tint: '#1F2A4F' },
+  'Lab Report': { color: '#7FE3E8', tint: '#0F454B' },
   'X-Ray / Scan': { color: '#C9B2FF', tint: '#2C2148' },
   Prescription: { color: '#6FD3A0', tint: '#173126' },
   'Medical Certificate': { color: '#F5C26B', tint: '#3A2E14' },
@@ -97,8 +97,8 @@ export const CATEGORY_LABEL_KEY: Record<string, string> = {
 export const RECORD_TONE = {
   pathology: {
     icon: 'flask-outline',
-    light: { color: '#2F55D4', tint: '#EAF0FF' },
-    dark: { color: '#9FB4FF', tint: '#1F2A4F' },
+    light: { color: '#0B6B73', tint: '#E0F7F8' },
+    dark: { color: '#7FE3E8', tint: '#0F454B' },
   },
   radiology: {
     icon: 'radiology-box-outline',

@@ -11,14 +11,14 @@ import {
   stripHonorific,
   to12Hour,
 } from '@app/core';
-import { CustomAvatar, fontFamilies } from '@app/ui';
+import { cardOutline, CustomAvatar, fontFamilies } from '@app/ui';
 import { doctorDisplayName } from '../appointments/appointmentUi';
 
 type Tone = { color: string; tint: string };
 
 /** The portal's tab colours: blue, amber, green, red. */
 const TONE_LIGHT: Record<FollowUpBucket, Tone> = {
-  upcoming: { color: '#2F55D4', tint: '#EAF0FF' },
+  upcoming: { color: '#0B6B73', tint: '#E0F7F8' },
   overdue: { color: '#B27400', tint: '#FEF3E0' },
   completed: { color: '#1B8A4B', tint: '#E6F6EC' },
   cancelled: { color: '#C62828', tint: '#FDECEC' },
@@ -26,7 +26,7 @@ const TONE_LIGHT: Record<FollowUpBucket, Tone> = {
 
 /** The same on a dark surface — light tints would glare there. */
 const TONE_DARK: Record<FollowUpBucket, Tone> = {
-  upcoming: { color: '#9FB4FF', tint: '#1F2A4F' },
+  upcoming: { color: '#7FE3E8', tint: '#0F454B' },
   overdue: { color: '#F5C26B', tint: '#3A2E14' },
   completed: { color: '#6FD3A0', tint: '#173126' },
   cancelled: { color: '#F2B8B5', tint: '#3A1F1E' },
@@ -90,7 +90,7 @@ export const FollowUpCard = memo<FollowUpCardProps>(function FollowUpCard({
             {name}
           </Text>
           {followUp?.doctorSpecialty ? (
-            <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
+            <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onTertiaryContainer }]}>
               {followUp.doctorSpecialty}
             </Text>
           ) : null}
@@ -181,14 +181,10 @@ export const FollowUpCard = memo<FollowUpCardProps>(function FollowUpCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
     marginBottom: 12,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   topRow: {
     flexDirection: 'row',
@@ -285,7 +281,8 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
   },
   section: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
+    borderStyle: 'dashed',
     marginTop: 12,
     paddingTop: 12,
   },

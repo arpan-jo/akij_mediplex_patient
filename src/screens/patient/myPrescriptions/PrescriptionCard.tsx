@@ -9,7 +9,7 @@ import {
   formatLongDate,
   stripHonorific,
 } from '@app/core';
-import { CustomAvatar, fontFamilies } from '@app/ui';
+import { cardOutline, CustomAvatar, fontFamilies } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import PrescriptionAttachments from './PrescriptionAttachments';
 import { doctorTitle, prescribedOn, prescriptionDay, prescriptionKindKey } from './prescriptionUi';
@@ -95,7 +95,7 @@ export const PrescriptionCard = memo<PrescriptionCardProps>(function Prescriptio
           type="text"
           value={stripHonorific(prescription?.doctorName) || 'D'}
           fallback={stripHonorific(prescription?.doctorName) || 'D'}
-          size={42}
+          size={48}
         />
         <View style={styles.doctorInfo}>
           <Text numberOfLines={1} style={[styles.doctorName, { color: theme.colors.onSurface }]}>
@@ -201,11 +201,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
     marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   header: {
     flexDirection: 'row',
@@ -274,7 +270,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
+    borderStyle: 'dashed',
     marginTop: 12,
     paddingTop: 10,
     gap: 10,

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { fontFamilies } from '@app/ui';
-import { cardShadow } from './profileConstants';
+import { cardOutline } from './profileConstants';
 
 interface RecordCardProps {
   /** Status/severity colour — drives the left strip and the badge. */
@@ -40,7 +40,7 @@ export const RecordCard = memo<RecordCardProps>(function RecordCard({
     <View
       style={[
         styles.card,
-        cardShadow,
+        cardOutline,
         { backgroundColor: theme.colors.surface, borderLeftColor: accent },
       ]}
     >

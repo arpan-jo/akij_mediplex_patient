@@ -14,7 +14,7 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { formatLongDate, to12Hour } from '@app/core';
-import { CustomButton, fontFamilies } from '@app/ui';
+import { cardOutline, CustomButton, fontFamilies } from '@app/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
 import { FindDoctorsStackParamList } from '../../../navigation/FindDoctorsStackNavigator';
 import { TabParamList } from '../../../navigation/TabNavigator';
@@ -222,14 +222,10 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '100%',
-    borderRadius: 14,
+    borderRadius: 18,
     paddingHorizontal: 14,
     marginBottom: 16,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   summaryRow: {
     flexDirection: 'row',

@@ -4,7 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TodayQueueEntry, to12Hour } from '@app/core';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import { statusTone } from './appointmentUi';
 
 interface TodayQueueCardProps {
@@ -102,7 +102,8 @@ export const TodayQueueCard = memo<TodayQueueCardProps>(function TodayQueueCard(
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 18,
+    ...cardOutline,
     padding: 14,
     marginBottom: 12,
     gap: 10,

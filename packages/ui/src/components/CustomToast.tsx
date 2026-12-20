@@ -22,7 +22,7 @@ export const CustomToast = memo(
           return '#FF9800';
         case 'info':
         default:
-          return theme.dark ? '#323232' : '#2196F3';
+          return theme.dark ? '#323232' : '#0B6B73';
       }
     };
 

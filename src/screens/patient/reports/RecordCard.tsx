@@ -2,7 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import { RECORD_TONE, RecordKind, recordTone } from './reportsUi';
 
 export type BadgeTone = 'brand' | 'muted' | 'warn';
@@ -130,14 +130,10 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
     marginBottom: 12,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   iconTile: {
     width: 46,
@@ -151,9 +147,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   action: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,

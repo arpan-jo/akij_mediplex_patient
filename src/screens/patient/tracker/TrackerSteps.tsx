@@ -119,7 +119,7 @@ export const TrackerSteps = memo<TrackerStepsProps>(function TrackerSteps({
   const large = size === 'large';
   const dot = large ? 24 : 22;
   const now = large ? 32 : 30;
-  const idle = theme.dark ? 'rgba(255,255,255,0.24)' : '#C9CFE0';
+  const idle = theme.dark ? 'rgba(255,255,255,0.24)' : '#C6D2D3';
   // Light on the stage colours of the light theme; the dark theme's are pale, so dark there.
   const onTone = theme.dark ? theme.colors.background : '#FFFFFF';
   const muted = theme.colors.onSurfaceVariant;

@@ -4,7 +4,7 @@ import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TrackerPerson, toISODate } from '@app/core';
-import { fontFamilies, useAppTheme } from '@app/ui';
+import { cardOutline, fontFamilies, useAppTheme } from '@app/ui';
 import { aiPalette, withAlpha } from '../../../components/ai/aiPalette';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import TrackerSteps, { Halo, LiveDot, ReportMeter } from '../tracker/TrackerSteps';
@@ -62,7 +62,6 @@ export const VisitTrackerCard = memo<VisitTrackerCardProps>(function VisitTracke
         accessibilityLabel={[t('tracker.title'), headline, rest.note].filter(Boolean).join(', ')}
         style={({ pressed }) => [
           styles.card,
-          styles.flat,
           styles.rest,
           { backgroundColor: theme.colors.surface, opacity: pressed ? 0.9 : 1 },
         ]}
@@ -129,7 +128,7 @@ export const VisitTrackerCard = memo<VisitTrackerCardProps>(function VisitTracke
   const total = person?.testTotal ?? 0;
   const readyCount = Math.min(total, person?.testReported ?? 0);
   const showBar = current.step >= 0 && total > 0;
-  const track = theme.dark ? 'rgba(255,255,255,0.14)' : '#E3E6EF';
+  const track = theme.dark ? 'rgba(255,255,255,0.14)' : '#E2E8E8';
   const updated = updatedAtText(person?.lastAt, today, months);
   const meta = [
     total > 0 ? t('tracker.reportsReady', { ready: readyCount, total }) : '',
@@ -145,7 +144,6 @@ export const VisitTrackerCard = memo<VisitTrackerCardProps>(function VisitTracke
       accessibilityLabel={[t('tracker.title'), t(captionKeyOf(day)), headline, sub, ...meta].filter(Boolean).join(', ')}
       style={({ pressed }) => [
         styles.card,
-        theme.dark ? styles.liftedDark : styles.lifted,
         { backgroundColor: theme.colors.surface, opacity: pressed ? 0.92 : 1 },
       ]}
     >
@@ -218,30 +216,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    borderRadius: 24,
+    ...cardOutline,
+    borderRadius: 20,
     overflow: 'hidden',
-  },
-  /** Floats over the header, as the next-appointment card does at rest. */
-  lifted: {
-    elevation: 6,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  liftedDark: {
-    elevation: 6,
-    shadowColor: '#000000',
-    shadowOpacity: 0.4,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-  },
-  flat: {
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
   },
   band: {
     paddingHorizontal: 16,

@@ -22,7 +22,7 @@ export type TrackerTone = 'waiting' | 'progress' | 'ready' | 'done' | 'late' | '
 const TONES: Record<'light' | 'dark', Record<TrackerTone, { color: string; tint: string }>> = {
   light: {
     waiting: { color: '#9A6200', tint: '#FEF3E0' },
-    progress: { color: '#2F55D4', tint: '#EAF0FF' },
+    progress: { color: '#0B6B73', tint: '#E0F7F8' },
     ready: { color: '#1B7A43', tint: '#E6F6EC' },
     done: { color: '#1B7A43', tint: '#E6F6EC' },
     late: { color: '#B3261E', tint: '#FDECEC' },
@@ -30,7 +30,7 @@ const TONES: Record<'light' | 'dark', Record<TrackerTone, { color: string; tint:
   },
   dark: {
     waiting: { color: '#F5C26B', tint: '#3A2E14' },
-    progress: { color: '#9FB4FF', tint: '#1F2A4F' },
+    progress: { color: '#7FE3E8', tint: '#0F454B' },
     ready: { color: '#6FD3A0', tint: '#173126' },
     done: { color: '#6FD3A0', tint: '#173126' },
     late: { color: '#F2B8B5', tint: '#3A1F1E' },
@@ -526,7 +526,7 @@ const VIOLET = {
   dark: { color: '#B197FC', tint: '#261E3D' },
 };
 
-/** A test's colours by kind: a scan or X-ray violet, a lab test the tracker's blue. */
+/** A test's colours by kind: a scan or X-ray violet, a lab test the tracker's teal. */
 export const testToneOf = (test: TrackerTest | null | undefined, isDark?: boolean) =>
   /radiology|imaging/i.test(test?.type ?? '') ? VIOLET[isDark ? 'dark' : 'light'] : trackerTone('progress', isDark);
 

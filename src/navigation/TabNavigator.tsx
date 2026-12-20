@@ -108,7 +108,7 @@ interface TabItemProps {
 }
 
 /** Unselected tabs: a step darker than the theme's muted grey, so 11px labels read easily. */
-const inactiveOf = (dark: boolean) => (dark ? '#A3A9BE' : '#5F667D');
+const inactiveOf = (dark: boolean) => (dark ? '#A3A9BE' : '#55595C');
 
 const ICON_SIZE = 24;
 
@@ -119,10 +119,7 @@ const TabIcon = ({ icon, filled, color }: { icon: TabConfig['icon']; filled: boo
     <Ionicons name={filled ? icon.filled : icon.outline} size={ICON_SIZE} color={color} />
   );
 
-/**
- * One tab: the icon sits on a pill that grows in when the tab opens — the
- * Material 3 navigation bar's active indicator.
- */
+/** One tab: a short teal bar grows in over the icon when the tab opens. */
 const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
   const theme = useTheme();
   const progress = useRef(new Animated.Value(isFocused ? 1 : 0)).current;
@@ -153,7 +150,7 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
           style={[
             styles.indicator,
             {
-              backgroundColor: theme.colors.primaryContainer,
+              backgroundColor: theme.colors.tertiary,
               opacity: progress,
               transform: [
                 { scaleX: progress.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) },
@@ -172,7 +169,7 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
         style={[
           styles.label,
           {
-            color: isFocused ? theme.colors.onSurface : inactive,
+            color: tint,
             fontFamily: isFocused ? fontFamilies.semibold : fontFamilies.medium,
           },
         ]}
@@ -195,7 +192,6 @@ const CustomTabBar = ({
     <View
       style={[
         styles.bar,
-        theme.dark ? styles.barShadowDark : styles.barShadowLight,
         {
           backgroundColor: theme.colors.surface,
           paddingBottom: insets.bottom + 8,
@@ -271,19 +267,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 8,
     paddingTop: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    elevation: 12,
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: -3 },
-  },
-  barShadowLight: {
-    shadowColor: '#0B1030',
-  },
-  barShadowDark: {
-    shadowColor: '#000000',
+    borderTopWidth: 1,
   },
   item: {
     flex: 1,
@@ -298,8 +282,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   indicator: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: 16,
+    position: 'absolute',
+    top: -3,
+    width: 18,
+    height: 3,
+    borderRadius: 2,
   },
   label: {
     fontSize: 11,

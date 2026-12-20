@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -25,8 +24,9 @@ import {
   toISODate,
   useStores,
 } from '@app/core';
-import { CustomAvatar, CustomButton, fontFamilies, useAppTheme } from '@app/ui';
-import { aiPalette, withAlpha } from '../../../components/ai/aiPalette';
+import { CustomAvatar, CustomButton, cardOutline, fontFamilies, useAppTheme } from '@app/ui';
+import { images } from '../../../assets/images';
+import LanguagePill from '../../../components/LanguagePill';
 import NotificationBell from '../../../components/NotificationBell';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useSignOut } from '../../../hooks/useSignOut';
@@ -51,12 +51,6 @@ import NextAppointmentCard from './NextAppointmentCard';
 import { useDashboard } from './useDashboard';
 import VisitTrackerCard from './VisitTrackerCard';
 
-/** How far the next-appointment card reaches up over the header. */
-const OVERLAP = 56;
-
-/** Scrolled this far, the greeting is gone from under the status bar. */
-const BAR_AFTER = 120;
-
 /** A heading over one part of the page, with an optional link at its end. */
 const SectionTitle = ({ children, action, onAction }: { children: string; action?: string; onAction?: () => void }) => {
   const theme = useAppTheme();
@@ -73,12 +67,12 @@ const SectionTitle = ({ children, action, onAction }: { children: string; action
 };
 
 /**
- * Home — the portal's patient dashboard, laid out for a phone: a greeting and
- * the way to a doctor on the brand wash, the next visit floating over it (or,
- * while a hospital visit is going on, the Visit Tracker, with the next visit
- * below), today's queue, the Visit Tracker and today's medicines in a line,
- * what waits on the patient (reports, money owed, messages — only what is not
- * nought), the quick ways in, and today's medicines in short. Every figure is
+ * Home — the portal's patient dashboard, laid out for a phone: the logo and
+ * a greeting, the way to a doctor, the quick ways in (under the Visit Tracker
+ * while a hospital visit is going on), the next visit, today's queue, the
+ * Visit Tracker and today's medicines in a line, what waits on the patient
+ * (reports, money owed, messages — only what is not nought), and today's
+ * medicines in short. Every figure is
  * the one the portal works out, from the same lists.
  */
 export const PatientDashboard = observer(() => {
@@ -116,9 +110,6 @@ export const PatientDashboard = observer(() => {
           };
   const queue = useTodayQueue();
   const tracker = useTrackerPeople();
-  const palette = aiPalette(theme);
-  const ink = palette.onGradient;
-  // The wash is light by day and dark by night; the status bar contrasts with it.
   useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
 
   /** Everything this page opens lives on the drawer, the tabs among it. */
@@ -140,6 +131,7 @@ export const PatientDashboard = observer(() => {
     profileStore?.patientProfileData?.fullName?.trim() || authStore?.user?.fullName?.trim() || t('common.na');
   const photoUrl = getFileUrl(profileStore?.patientProfileData?.photoUrl ?? '');
   const greeting = t(`findDoctors.greeting.${dayPeriod()}`);
+  const patientCode = profileStore?.patientProfileData?.patientCode?.trim() ?? '';
   const firstName = greetingName(profileStore?.patientProfileData?.fullName || authStore?.user?.fullName);
 
   const openMenu = useCallback(() => navigation.dispatch(DrawerActions.openDrawer()), [navigation]);
@@ -320,16 +312,17 @@ export const PatientDashboard = observer(() => {
 
   const shortcuts: QuickActionItem[] = useMemo(
     () => [
-      { key: 'messages', label: t('dashboard.messageDoctor'), icon: 'message-text-outline', tone: 'brand', onPress: openMessages },
+      { key: 'messages', label: t('dashboard.messageDoctor'), hint: t('dashboard.messageDoctorHint'), icon: 'message-text-outline', tone: 'brand', onPress: openMessages },
       {
         key: 'prescriptions',
         label: t('dashboard.prescriptions'),
+        hint: t('dashboard.prescriptionsHint'),
         icon: 'clipboard-text-outline',
-        tone: 'violet',
+        tone: 'green',
         onPress: openPrescriptions,
       },
-      { key: 'vitals', label: t('dashboard.vitals'), icon: 'heart-pulse', tone: 'pink', onPress: openVitals },
-      { key: 'reports', label: t('dashboard.reports'), icon: 'file-chart-outline', tone: 'orange', onPress: openReports },
+      { key: 'vitals', label: t('dashboard.vitals'), hint: t('dashboard.vitalsHint'), icon: 'heart-pulse', tone: 'pink', onPress: openVitals },
+      { key: 'reports', label: t('dashboard.reports'), hint: t('dashboard.reportsHint'), icon: 'file-chart-outline', tone: 'amber', onPress: openReports },
     ],
     [t, openMessages, openPrescriptions, openVitals, openReports],
   );
@@ -353,8 +346,7 @@ export const PatientDashboard = observer(() => {
   );
 
   // A visit going on puts the tracker's coloured card first; at rest it is a
-  // calm card after the next appointment. Each is a card of its own, and so
-  // is today's medicines line.
+  // calm card after the next appointment.
   const trackerLive = Boolean(trackerCardOf(tracker?.people ?? [], toISODate(new Date()))?.person);
   const trackerCard = (
     <VisitTrackerCard
@@ -379,69 +371,64 @@ export const PatientDashboard = observer(() => {
     tracker.reload();
   }, [viewModel, queue, tracker]);
 
-  // Once the wash has scrolled away, the light status bar would sit on the page:
-  // a strip of the brand colour takes its place behind it.
-  const [showBar, setShowBar] = useState(false);
-  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const past = (event?.nativeEvent?.contentOffset?.y ?? 0) > BAR_AFTER;
-    setShowBar(current => (current === past ? current : past));
-  }, []);
-
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
-        onScroll={onScroll}
-        scrollEventThrottle={32}
         contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_CLEARANCE }}
         refreshControl={
           <RefreshControl
             refreshing={viewModel.isRefreshing}
             onRefresh={refresh}
             colors={[theme.colors.primary]}
-            tintColor={ink}
+            tintColor={theme.colors.primary}
             progressViewOffset={insets.top}
           />
         }
       >
-        {/* ── The greeting and the way to a doctor, on the brand wash up to the top edge ── */}
-        <View
-          style={[
-            styles.hero,
-            {
-              paddingTop: insets.top + 8,
-              paddingBottom: OVERLAP + 20,
-              backgroundColor: palette.base,
-              experimental_backgroundImage: palette.gradient,
-            },
-          ]}
-        >
+        <View style={[styles.hero, { paddingTop: insets.top + 8 }]}>
           <View style={styles.heroBar}>
             <Pressable
               onPress={openMenu}
-              hitSlop={8}
+              hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t('common.menu')}
-              style={[styles.glassButton, { backgroundColor: withAlpha(ink, 0.16) }]}
+              style={[
+                styles.menuButton,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+              ]}
             >
-              <Icon name="menu" size={22} color={ink} />
+              <Icon name="menu" size={22} color={theme.colors.onSurface} />
             </Pressable>
             <View style={styles.flex}>
-              <Text numberOfLines={1} style={[styles.greeting, { color: withAlpha(ink, 0.85) }]}>
+              {/* Drawn for a white ground, so it keeps one in dark mode. */}
+              <View style={[styles.logoPlate, theme.dark && styles.logoPlateDark]}>
+                <Image source={images.logo} style={styles.logo} resizeMode="contain" accessibilityLabel="Akij Mediplex" />
+              </View>
+            </View>
+            <LanguagePill />
+            <NotificationBell onPress={openNotifications} />
+          </View>
+
+          <View style={styles.greetingRow}>
+            <View style={styles.flex}>
+              <Text numberOfLines={1} style={[styles.greeting, { color: theme.colors.onSurfaceVariant }]}>
                 {firstName ? `${greeting},` : greeting}
               </Text>
               {firstName ? (
-                <Text numberOfLines={1} style={[styles.name, { color: ink }]}>
+                <Text numberOfLines={1} style={[styles.name, { color: theme.colors.onSurface }]}>
                   {firstName}
                 </Text>
               ) : null}
+              {patientCode ? (
+                <Text numberOfLines={1} style={[styles.patientCode, { color: theme.colors.onSurfaceVariant }]}>
+                  {t('patientProfile.idLabel', { id: patientCode })}
+                </Text>
+              ) : null}
             </View>
-            <NotificationBell onPress={openNotifications} />
             <Pressable onPress={openProfile} accessibilityRole="button" accessibilityLabel={t('profile.title')}>
-              <View style={[styles.avatarRing, { borderColor: withAlpha(ink, 0.6) }]}>
-                <CustomAvatar type="image" value={photoUrl} fallback={userName} size={36} />
-              </View>
+              <CustomAvatar type="image" value={photoUrl} fallback={userName} size={50} />
             </Pressable>
           </View>
 
@@ -452,10 +439,14 @@ export const PatientDashboard = observer(() => {
             accessibilityLabel={t('findDoctors.searchPlaceholder')}
             style={({ pressed }) => [
               styles.search,
-              { backgroundColor: theme.colors.surface, opacity: pressed ? 0.9 : 1 },
+              {
+                backgroundColor: theme.colors.surface,
+                borderColor: theme.colors.outlineVariant,
+                opacity: pressed ? 0.9 : 1,
+              },
             ]}
           >
-            <Icon name="magnify" size={21} color={theme.colors.onPrimaryContainer} />
+            <Icon name="magnify" size={21} color={theme.colors.onSurfaceVariant} />
             <Text numberOfLines={1} style={[styles.searchText, { color: theme.colors.onSurfaceVariant }]}>
               {t('findDoctors.searchPlaceholder')}
             </Text>
@@ -463,13 +454,14 @@ export const PatientDashboard = observer(() => {
         </View>
 
         <View
-          style={[styles.body, { marginTop: -OVERLAP }]}
+          style={styles.body}
           onLayout={event => {
             bodyY.current = event?.nativeEvent?.layout?.y ?? 0;
           }}
         >
-          {/* While a visit is going on, where it stands comes first; the next appointment waits below. */}
-          {trackerLive ? trackerCard : nextCard}
+          {/* While a visit is going on, where it stands comes first. */}
+          {trackerLive ? trackerCard : null}
+          <QuickActions primaries={primaries} items={shortcuts} />
 
           {viewModel?.allFailed && !viewModel?.isLoading ? (
             <View style={[styles.failed, { backgroundColor: theme.colors.errorContainer }]}>
@@ -483,20 +475,13 @@ export const PatientDashboard = observer(() => {
             </View>
           ) : null}
 
+          {nextCard}
+
           {/* Today's tokens, when there is a visit today — as the portal puts them up top. */}
           <TodayQueueCard entries={queue.entries} />
 
-          {trackerLive ? (
-            <>
-              <MedicinesSummaryCard summary={medsSummary} onPress={goToMedicines} />
-              {nextCard}
-            </>
-          ) : (
-            <>
-              {trackerCard}
-              <MedicinesSummaryCard summary={medsSummary} onPress={goToMedicines} />
-            </>
-          )}
+          {trackerLive ? null : trackerCard}
+          <MedicinesSummaryCard summary={medsSummary} onPress={goToMedicines} />
 
           {/* Only what is not nought; one line when nothing is; nothing said before the lists are read. */}
           {attention?.length || allClear || viewModel?.isLoading ? (
@@ -512,9 +497,6 @@ export const PatientDashboard = observer(() => {
             </View>
           ) : null}
 
-          <SectionTitle>{t('dashboard.quickActions')}</SectionTitle>
-          <QuickActions primaries={primaries} items={shortcuts} />
-
           <View
             style={styles.medsSection}
             onLayout={event => {
@@ -528,12 +510,11 @@ export const PatientDashboard = observer(() => {
           </View>
         </View>
       </ScrollView>
-      {showBar ? (
-        <View
-          pointerEvents="none"
-          style={[styles.statusBar, { height: insets.top, backgroundColor: palette.base }]}
-        />
-      ) : null}
+      {/* The page scrolls behind the status bar; a strip of its own colour keeps the clock readable. */}
+      <View
+        pointerEvents="none"
+        style={[styles.statusBar, { height: insets.top, backgroundColor: theme.colors.background }]}
+      />
     </View>
   );
 });
@@ -553,52 +534,72 @@ const styles = StyleSheet.create({
   },
   hero: {
     paddingHorizontal: 20,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: 'hidden',
+    paddingBottom: 16,
   },
   heroBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  glassButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  menuButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarRing: {
-    borderWidth: 2,
-    borderRadius: 22,
-    padding: 1,
+  logoPlate: {
+    alignSelf: 'flex-start',
+  },
+  logoPlateDark: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  // Keeps the logo's 640×254 shape.
+  logo: {
+    width: 91,
+    height: 36,
+  },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 18,
   },
   greeting: {
-    fontFamily: fontFamilies.medium,
-    fontSize: 13.5,
+    fontFamily: fontFamilies.regular,
+    fontSize: 14,
   },
   name: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 20,
+    fontFamily: fontFamilies.semibold,
+    fontSize: 22,
+    lineHeight: 30,
+  },
+  patientCode: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12.5,
     marginTop: 1,
   },
   search: {
     height: 50,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     borderRadius: 16,
+    borderWidth: 1,
     paddingHorizontal: 16,
     marginTop: 18,
   },
   searchText: {
     flex: 1,
-    fontFamily: fontFamilies.medium,
-    fontSize: 15,
+    fontFamily: fontFamilies.regular,
+    fontSize: 14.5,
   },
   body: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     gap: 14,
   },
   sectionRow: {
@@ -608,7 +609,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   sectionTitle: {
-    fontFamily: fontFamilies.bold,
+    fontFamily: fontFamilies.semibold,
     fontSize: 17,
   },
   sectionAction: {
@@ -620,7 +621,8 @@ const styles = StyleSheet.create({
   },
   attentionLoading: {
     height: 64,
-    borderRadius: 22,
+    borderRadius: 18,
+    ...cardOutline,
     alignItems: 'center',
     justifyContent: 'center',
   },

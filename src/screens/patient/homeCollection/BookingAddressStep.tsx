@@ -4,7 +4,7 @@ import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { formatTaka } from '@app/core';
-import { CustomInput, fontFamilies } from '@app/ui';
+import { cardOutline, CustomInput, fontFamilies } from '@app/ui';
 import LiveMap from '../../../components/LiveMap';
 import { DONE } from './LabOrderCard';
 import { ADDRESS_LABELS, zoneCharge } from './labOrderUi';
@@ -293,7 +293,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   locationCard: {
-    borderRadius: 16,
+    borderRadius: 18,
+    ...cardOutline,
     padding: 12,
   },
   locate: {

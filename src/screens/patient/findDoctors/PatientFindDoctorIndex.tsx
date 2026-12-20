@@ -354,9 +354,7 @@ export const PatientFindDoctorIndex = observer(() => {
                 accessibilityRole="button"
                 accessibilityLabel={t('profile.title')}
               >
-                <View style={[styles.headerAvatar, { borderColor: theme.colors.primaryContainer }]}>
-                  <CustomAvatar type="image" value={photoUrl} fallback={userName} size={36} />
-                </View>
+                <CustomAvatar type="image" value={photoUrl} fallback={userName} size={44} />
               </Pressable>
             </View>
           }
@@ -393,7 +391,7 @@ export const PatientFindDoctorIndex = observer(() => {
             onFocus={() => setIsSearchFocused(true)}
             onBlur={() => setIsSearchFocused(false)}
             placeholder={t('findDoctors.searchPlaceholder')}
-            iconColor={theme.colors.onPrimaryContainer}
+            iconColor={theme.colors.onSurfaceVariant}
             style={styles.searchbar}
           />
           <View
@@ -568,27 +566,21 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    height: 54,
-    borderRadius: 18,
+    height: 52,
+    borderRadius: 16,
     borderWidth: 1,
     paddingRight: 7,
-    boxShadow: '0px 4px 14px rgba(21, 30, 79, 0.07)',
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  headerAvatar: {
-    borderWidth: 2,
-    borderRadius: 22,
-    padding: 2,
-  },
   searchbar: {
     flex: 1,
     marginVertical: 0,
     backgroundColor: 'transparent',
-    borderRadius: 18,
+    borderWidth: 0,
   },
   searchDivider: {
     width: 1,
@@ -598,7 +590,7 @@ const styles = StyleSheet.create({
   filterButton: {
     width: 40,
     height: 40,
-    borderRadius: 13,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

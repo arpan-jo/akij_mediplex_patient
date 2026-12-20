@@ -30,7 +30,7 @@ export const CustomButton = memo<CustomButtonProps>(function CustomButton({
   textColor,
 }) {
   const theme = useTheme();
-  // Paper writes these two in `primary`, too light a teal to read on a white sheet.
+  // Paper writes these two in `primary`; the text tone reads on either theme's surface.
   const inkOnSurface = mode === 'text' || mode === 'outlined' ? theme.colors.onPrimaryContainer : undefined;
 
   return (
@@ -52,12 +52,12 @@ export const CustomButton = memo<CustomButtonProps>(function CustomButton({
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 8,
+    borderRadius: 12,
     marginVertical: 8,
     paddingVertical: 4,
   },
   label: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 16,
+    fontSize: 15,
   },
 });

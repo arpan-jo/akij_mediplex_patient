@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { fontFamilies } from '@app/ui';
-import { cardShadow, useWarningColors } from './profileConstants';
+import { cardOutline, useWarningColors } from './profileConstants';
 
 /** Small inline spinner shown while a tab's list is loading. */
 export const SectionLoader = memo(function SectionLoader() {
@@ -77,12 +77,11 @@ export const SectionCard = memo<{
     <View
       style={[
         styles.sectionCard,
-        cardShadow,
+        cardOutline,
         {
           backgroundColor: warning ? amber.background : theme.colors.surface,
-          borderColor: warning ? amber.border : 'transparent',
-          borderWidth: warning ? 1 : 0,
         },
+        warning && { borderColor: amber.border },
       ]}
     >
       <View style={styles.sectionTitleRow}>
@@ -171,7 +170,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
   },
   sectionCard: {
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
     marginTop: 14,
   },

@@ -4,7 +4,7 @@ import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { fontFamilies, useAppTheme } from '@app/ui';
-import { aiPalette, withAlpha } from '../../../../components/ai/aiPalette';
+import { aiPalette } from '../../../../components/ai/aiPalette';
 
 interface AiMatchEntryRowProps {
   onPress: () => void;
@@ -29,16 +29,14 @@ export const AiMatchEntryRow = memo<AiMatchEntryRowProps>(function AiMatchEntryR
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: theme.colors.surface,
-          borderColor: withAlpha(theme.colors.primary, 0.2),
-          boxShadow: `0px 4px 14px ${withAlpha(theme.colors.primary, 0.08)}`,
+          backgroundColor: theme.colors.tertiaryContainer,
           opacity: pressed ? 0.94 : 1,
         },
       ]}
     >
       <View style={[styles.mark, { backgroundColor: palette.base, experimental_backgroundImage: palette.gradient }]}>
         <Icon name="robot-outline" size={22} color={palette.onGradient} />
-        <View style={[styles.spark, { backgroundColor: palette.glow, borderColor: theme.colors.surface }]} />
+        <View style={[styles.spark, { backgroundColor: palette.glow, borderColor: theme.colors.tertiaryContainer }]} />
       </View>
       <View style={styles.text}>
         <Text numberOfLines={2} style={[styles.title, { color: theme.colors.onSurface }]}>
@@ -59,7 +57,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderRadius: 18,
-    borderWidth: 1,
     paddingVertical: 12,
     paddingLeft: 12,
     paddingRight: 8,

@@ -220,14 +220,14 @@ export const DoctorDetails = observer(() => {
               type={photoUri ? 'image' : 'text'}
               value={photoUri || stripHonorific(displayName) || '?'}
               fallback={stripHonorific(displayName)}
-              size={54}
+              size={56}
             />
             <View style={styles.flex}>
               <Text style={[styles.name, { color: theme.colors.onSurface }]}>
                 {displayName || t('common.na')}
               </Text>
               {specialty || officeName ? (
-                <Text numberOfLines={2} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
+                <Text numberOfLines={2} style={[styles.specialty, { color: theme.colors.onTertiaryContainer }]}>
                   {[specialty, officeName].filter(Boolean).join('  ·  ')}
                 </Text>
               ) : null}
@@ -271,7 +271,7 @@ export const DoctorDetails = observer(() => {
                 onPress={() => viewModel.setActiveTab(tab.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
-                style={[styles.tab, active && { backgroundColor: theme.colors.surface }]}
+                style={[styles.tab, active && [styles.tabActive, { backgroundColor: theme.colors.surface }]]}
               >
                 <Text
                   style={[
@@ -465,8 +465,11 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     alignItems: 'center',
-    borderRadius: 10,
-    paddingVertical: 9,
+    borderRadius: 11,
+    paddingVertical: 10,
+  },
+  tabActive: {
+    boxShadow: '0px 1px 3px rgba(16, 24, 40, 0.12)',
   },
   tabText: {
     fontSize: 13,

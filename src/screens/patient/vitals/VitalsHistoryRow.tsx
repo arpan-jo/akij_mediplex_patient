@@ -4,7 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { VitalsRecord } from '@app/core';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import { formatRecordDateTime, recordTone } from '../reports/reportsUi';
 import { HISTORY_METRICS, METRIC_LABEL_KEY, METRIC_UNIT, metricTone, metricValue } from './vitalsUi';
 
@@ -100,14 +100,10 @@ export const VitalsHistoryRow = memo<VitalsHistoryRowProps>(function VitalsHisto
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 14,
     marginBottom: 10,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   top: {
     flexDirection: 'row',

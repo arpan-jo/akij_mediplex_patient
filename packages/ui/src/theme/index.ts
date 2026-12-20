@@ -22,45 +22,57 @@ const customFonts = configureFonts({
   },
 });
 
-// Brand palette sampled from the Health mobile design. Tune these five and the
-// whole app follows — screens read from `theme.colors`, never a hardcoded hex.
+/**
+ * The edge of every card: a hairline in place of a shadow. A see-through grey,
+ * so the one static style sits right on both themes' surfaces.
+ */
+export const cardOutline = { borderWidth: 1, borderColor: 'rgba(85, 110, 112, 0.18)' };
+
+// Akij Mediplex: the brand teal carries the actions, under a dark teal ink.
+// Tune these and the whole app follows — screens read from `theme.colors`,
+// never a hardcoded hex.
 export const AppLightTheme = {
   ...MD3LightTheme,
   fonts: customFonts,
   roundness: 10, // design uses ~10px corners on inputs, chips and buttons
   colors: {
     ...MD3LightTheme.colors,
-    primary: '#2CCED6', // header, primary buttons, selected chips
-    onPrimary: '#151E4F', // navy — white on this teal is under 2:1
-    primaryContainer: '#E0F7F8', // icon tiles, "SERIAL #n" badge
-    onPrimaryContainer: '#0B6B73',
-    secondary: '#151E4F', // floating bottom tab bar
+    primary: '#2CCED6', // primary buttons, selected chips, the sign-in hero
+    onPrimary: '#0A2A2D', // white on this teal is under 2:1
+    primaryContainer: '#E0F7F8', // icon tiles, soft badges
+    onPrimaryContainer: '#0B6B73', // teal text and icons
+    secondary: '#0B444A',
     onSecondary: '#FFFFFF',
-    background: '#F3F5FB',
+    tertiary: '#2CCED6',
+    onTertiary: '#0A2A2D',
+    tertiaryContainer: '#E3F8F9',
+    onTertiaryContainer: '#0B7F86', // specialties and other secondary teal text
+    background: '#F6FAFA',
     surface: '#FFFFFF',
-    surfaceVariant: '#EFF1F6',
-    onSurface: '#12172B',
-    onSurfaceVariant: '#8A90A6',
-    outlineVariant: '#EDEFF5',
+    surfaceVariant: '#EDF2F2',
+    onSurface: '#14201F',
+    onSurfaceVariant: '#55595C',
+    outline: '#9AA6A7', // the edge of a field
+    outlineVariant: '#E2E8E8',
     error: '#B3261E',
     // A note that asks the patient to do something, short of an error (amber).
     caution: '#B45309',
     // Paper's raised surfaces — dialogs (level3), menus (level2), search bars
-    // (level3). Its defaults are a lilac; these follow the app's blue-grey.
+    // (level3). Its defaults are a lilac; these follow the app's grey.
     elevation: {
       level0: 'transparent',
-      level1: '#F6F7FC',
-      level2: '#F0F2FA',
-      level3: '#E8EBF6',
-      level4: '#E5E8F5',
-      level5: '#E1E5F3',
+      level1: '#F4F9F9',
+      level2: '#EEF6F6',
+      level3: '#E7F1F1',
+      level4: '#E3EFEF',
+      level5: '#DFECEC',
     },
     // AI Assist — its dark console, and the cyan glow that marks what is AI's.
     aiGlow: '#22D3EE',
-    aiConsole: '#0B1235',
-    aiConsoleRaised: '#18235C',
-    onAiConsole: '#E8ECFF',
-    onAiConsoleMuted: '#8F9AD0',
+    aiConsole: '#06262A',
+    aiConsoleRaised: '#0C444A',
+    onAiConsole: '#E3F8F9',
+    onAiConsoleMuted: '#8FC4C8',
   },
 };
 
@@ -71,34 +83,38 @@ export const AppDarkTheme = {
   colors: {
     ...MD3DarkTheme.colors,
     primary: '#2CCED6',
-    onPrimary: '#0B1030',
+    onPrimary: '#0A2A2D',
     primaryContainer: '#0F454B',
     onPrimaryContainer: '#B5F1F4',
-    secondary: '#0F1533',
+    secondary: '#0B3338',
     onSecondary: '#FFFFFF',
-    background: '#0E1120',
-    surface: '#181C2E',
-    surfaceVariant: '#242938',
-    onSurface: '#E6E8F0',
-    onSurfaceVariant: '#9AA0B5',
-    outlineVariant: '#2A3042',
+    tertiary: '#2CCED6',
+    onTertiary: '#0A2A2D',
+    tertiaryContainer: '#0F454B',
+    onTertiaryContainer: '#7FE3E8',
+    background: '#0E1314',
+    surface: '#171D1E',
+    surfaceVariant: '#232B2C',
+    onSurface: '#E6EAEA',
+    onSurfaceVariant: '#9BA6A7',
+    outlineVariant: '#2B3435',
     error: '#F2B8B5',
     caution: '#FBBF24',
     // Paper's raised surfaces — dialogs (level3), menus (level2), search bars
-    // (level3). Its defaults are a purple grey; these follow the app's navy.
+    // (level3). Its defaults are a purple grey; these follow the app's.
     elevation: {
       level0: 'transparent',
-      level1: '#171B2D',
-      level2: '#1C2134',
-      level3: '#222840',
-      level4: '#252B44',
-      level5: '#282F49',
+      level1: '#161C1D',
+      level2: '#1B2223',
+      level3: '#202829',
+      level4: '#232C2D',
+      level5: '#263031',
     },
     aiGlow: '#67E8F9',
-    aiConsole: '#070B1F',
-    aiConsoleRaised: '#141C45',
-    onAiConsole: '#E8ECFF',
-    onAiConsoleMuted: '#8390C6',
+    aiConsole: '#041A1D',
+    aiConsoleRaised: '#0B3338',
+    onAiConsole: '#E3F8F9',
+    onAiConsoleMuted: '#7FB0B5',
   },
 };
 
@@ -113,10 +129,10 @@ export const NavigationLightTheme = {
   colors: {
     ...NavLightTheme.colors,
     primary: '#2CCED6',
-    background: '#F3F5FB',
+    background: '#F6FAFA',
     card: '#FFFFFF',
-    text: '#12172B',
-    border: '#EDEFF5',
+    text: '#14201F',
+    border: '#E2E8E8',
     notification: '#B3261E',
   },
 };
@@ -126,10 +142,10 @@ export const NavigationDarkTheme = {
   colors: {
     ...NavDarkTheme.colors,
     primary: '#2CCED6',
-    background: '#0E1120',
-    card: '#181C2E',
-    text: '#E6E8F0',
-    border: '#2A3042',
+    background: '#0E1314',
+    card: '#171D1E',
+    text: '#E6EAEA',
+    border: '#2B3435',
     notification: '#F2B8B5',
   },
 };

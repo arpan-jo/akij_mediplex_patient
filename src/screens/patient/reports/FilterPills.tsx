@@ -96,12 +96,12 @@ const styles = StyleSheet.create({
     gap: 6,
     borderWidth: 1,
     borderRadius: 999,
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 14,
   },
   label: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 12,
+    fontSize: 13,
   },
   badge: {
     minWidth: 18,

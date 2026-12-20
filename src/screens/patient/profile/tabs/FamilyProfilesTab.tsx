@@ -20,12 +20,12 @@ import AddAllergySheet from '../../../common/profileSheets/AddAllergySheet';
 import { EmptyState, ListHeader, SectionLoader } from '../ProfileComponents';
 import RecordCard from '../RecordCard';
 import FamilyMemberSheet from '../FamilyMemberSheet';
-import { BLOOD_COLOR, SEVERITY_COLOR, STATUS_COLOR, cardShadow } from '../profileConstants';
+import { BLOOD_COLOR, SEVERITY_COLOR, STATUS_COLOR, cardOutline } from '../profileConstants';
 import { FamilyProfilesViewModel, MemberRecords } from '../useFamilyProfilesViewModel';
 
 /** Each relationship's badge colours, as the portal tints them. */
 const RELATION_COLOR: Record<string, { bg: string; fg: string }> = {
-  self: { bg: '#EAF0FF', fg: '#2F55D4' },
+  self: { bg: '#E0F7F8', fg: '#0B6B73' },
   spouse: { bg: '#FDECF3', fg: '#D23F7A' },
   child: { bg: '#FFF6DB', fg: '#B07D00' },
   parent: { bg: '#F2EAFE', fg: '#7C4DDB' },
@@ -216,11 +216,11 @@ const MemberCard = memo<{
     <View
       style={[
         styles.card,
-        cardShadow,
+        cardOutline,
         {
           backgroundColor: theme.colors.surface,
-          borderColor: isExpanded ? theme.colors.primary : 'transparent',
         },
+        isExpanded && { borderColor: theme.colors.primary },
       ]}
     >
       <View style={styles.topRow}>
@@ -526,8 +526,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   card: {
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 18,
     padding: 14,
     marginTop: 12,
   },
@@ -537,7 +536,7 @@ const styles = StyleSheet.create({
   },
   uploading: {
     ...StyleSheet.absoluteFill,
-    borderRadius: 28,
+    borderRadius: 16,
     backgroundColor: 'rgba(0,0,0,0.35)',
     alignItems: 'center',
     justifyContent: 'center',

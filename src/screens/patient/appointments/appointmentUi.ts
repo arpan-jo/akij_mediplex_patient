@@ -13,7 +13,7 @@ type Tone = { color: string; tint: string };
 
 const STATUS_LIGHT: Record<AppointmentStatus, Tone> = {
   pending: { color: '#B27400', tint: '#FEF3E0' },
-  confirmed: { color: '#2F55D4', tint: '#EAF0FF' },
+  confirmed: { color: '#0B6B73', tint: '#E0F7F8' },
   completed: { color: '#1B8A4B', tint: '#E6F6EC' },
   cancelled: { color: '#C62828', tint: '#FDECEC' },
   no_show: { color: '#5F6478', tint: '#EEEFF4' },
@@ -22,7 +22,7 @@ const STATUS_LIGHT: Record<AppointmentStatus, Tone> = {
 /** The same states on a dark surface — light tints would glare there. */
 const STATUS_DARK: Record<AppointmentStatus, Tone> = {
   pending: { color: '#F5C26B', tint: '#3A2E14' },
-  confirmed: { color: '#9FB4FF', tint: '#1F2A4F' },
+  confirmed: { color: '#7FE3E8', tint: '#0F454B' },
   completed: { color: '#6FD3A0', tint: '#173126' },
   cancelled: { color: '#F2B8B5', tint: '#3A1F1E' },
   no_show: { color: '#B9BFD4', tint: '#272B3A' },
@@ -74,8 +74,8 @@ const PAYMENT: Record<AppointmentPaymentStatus, { labelKey: string; tone: Tone; 
   },
   refund: {
     labelKey: 'appointments.payment.refunded',
-    tone: { color: '#2F55D4', tint: '#EAF0FF' },
-    toneDark: { color: '#9FB4FF', tint: '#1F2A4F' },
+    tone: { color: '#0B6B73', tint: '#E0F7F8' },
+    toneDark: { color: '#7FE3E8', tint: '#0F454B' },
   },
 };
 

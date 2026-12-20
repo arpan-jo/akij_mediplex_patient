@@ -4,7 +4,7 @@ import { ActivityIndicator, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AppointmentSummary, formatLongDate, getFileUrl, stripHonorific, to12Hour } from '@app/core';
-import { CustomAvatar, fontFamilies, useAppTheme } from '@app/ui';
+import { CustomAvatar, cardOutline, fontFamilies, useAppTheme } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import { STATUS_LABEL_KEY, doctorDisplayName, statusTone } from '../appointments/appointmentUi';
 
@@ -35,8 +35,7 @@ const Fact = ({ icon, label, value, divided }: { icon: string; label: string; va
 };
 
 /**
- * The portal's "Next appointment", as a card that floats over the page's
- * header: the doctor and where the visit stands, then the day, the time and
+ * The portal's "Next appointment", a card under its own heading: the doctor and where the visit stands, then the day, the time and
  * the token in a strip — or, with nothing ahead, the way to book one.
  */
 export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextAppointmentCard({
@@ -50,24 +49,23 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
   const { t } = useTranslation();
   const months = useMonthNames();
   const muted = theme.colors.onSurfaceVariant;
-  const cardStyle = [styles.card, theme.dark ? styles.shadowDark : styles.shadowLight, { backgroundColor: theme.colors.surface }];
+  const cardStyle = [styles.card, { backgroundColor: theme.colors.surface }];
 
   const head = (
     <View style={styles.head}>
-      <Text style={[styles.headTitle, { color: muted }]}>{t('dashboard.nextAppointment')}</Text>
+      <Text style={[styles.headTitle, { color: theme.colors.onSurface }]}>{t('dashboard.nextAppointment')}</Text>
       {/* Always, as on the portal — with nothing upcoming it still leads to past appointments. */}
-      <Pressable onPress={onSeeAll} hitSlop={8} accessibilityRole="button" style={styles.seeAll}>
+      <Pressable onPress={onSeeAll} hitSlop={8} accessibilityRole="button">
         <Text style={[styles.seeAllText, { color: theme.colors.onPrimaryContainer }]}>{t('dashboard.seeAll')}</Text>
-        <Icon name="chevron-right" size={16} color={theme.colors.onPrimaryContainer} />
       </Pressable>
     </View>
   );
 
   if (isLoading && !next) {
     return (
-      <View style={cardStyle}>
+      <View>
         {head}
-        <View style={styles.loading}>
+        <View style={[cardStyle, styles.loading]}>
           <ActivityIndicator color={theme.colors.primary} />
         </View>
       </View>
@@ -76,8 +74,9 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
 
   if (!next) {
     return (
-      <View style={cardStyle}>
+      <View>
         {head}
+        <View style={cardStyle}>
         <View style={styles.emptyRow}>
           <View style={[styles.emptyIcon, { backgroundColor: theme.colors.primaryContainer }]}>
             <Icon name="calendar-blank-outline" size={24} color={theme.colors.onPrimaryContainer} />
@@ -95,6 +94,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
           <Icon name="plus" size={18} color={theme.colors.onPrimary} />
           <Text style={[styles.bookText, { color: theme.colors.onPrimary }]}>{t('dashboard.bookAppointment')}</Text>
         </Pressable>
+        </View>
       </View>
     );
   }
@@ -105,13 +105,14 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
   const role = next?.doctorSpecialty || next?.doctorDesignation || '';
 
   return (
+    <View>
+    {head}
     <Pressable
       onPress={() => onOpen(next)}
       accessibilityRole="button"
       accessibilityLabel={`${t('dashboard.nextAppointment')}: ${name}`}
       style={({ pressed }) => [...cardStyle, { opacity: pressed ? 0.95 : 1 }]}
     >
-      {head}
       <View style={styles.doctor}>
         <CustomAvatar
           type={photo ? 'image' : 'text'}
@@ -124,7 +125,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
             {name}
           </Text>
           {role ? (
-            <Text numberOfLines={1} style={[styles.role, { color: theme.colors.onPrimaryContainer }]}>
+            <Text numberOfLines={1} style={[styles.role, { color: theme.colors.onTertiaryContainer }]}>
               {role}
             </Text>
           ) : null}
@@ -141,6 +142,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
         <Fact icon="pound" label={t('dashboard.tokenLabel')} value={next?.token ? `#${next.token}` : ''} divided />
       </View>
     </Pressable>
+    </View>
   );
 });
 
@@ -149,42 +151,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    borderRadius: 24,
+    ...cardOutline,
+    borderRadius: 20,
     padding: 16,
-  },
-  shadowLight: {
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.1,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
-  },
-  shadowDark: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.4,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
   },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 8,
     marginBottom: 12,
   },
   headTitle: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 12,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-  },
-  seeAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    fontSize: 17,
   },
   seeAllText: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
+    fontSize: 13,
   },
   loading: {
     alignItems: 'center',
@@ -217,7 +201,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderRadius: 14,
+    borderRadius: 12,
     minHeight: 46,
     marginTop: 14,
   },

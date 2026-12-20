@@ -4,7 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { PatientProfile, PatientRepository } from '@app/core';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import FilterPills, { FilterPill } from '../FilterPills';
 import { forWhomLabel } from '../forWhomLabel';
 
@@ -160,6 +160,7 @@ export const AiReadNote = () => {
 const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
+    ...cardOutline,
     padding: 14,
     gap: 10,
   },

@@ -118,7 +118,7 @@ export const PatientAppointmentIndex = observer(() => {
         accessibilityRole="tablist"
         style={[
           styles.tabs,
-          { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+          { backgroundColor: theme.colors.surfaceVariant },
         ]}
         contentContainerStyle={styles.tabsContent}
       >
@@ -131,11 +131,11 @@ export const PatientAppointmentIndex = observer(() => {
               onPress={() => viewModel.setActiveTab(tab)}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              style={[styles.tab, selected ? { backgroundColor: theme.colors.primary } : null]}
+              style={[styles.tab, selected ? [styles.tabSelected, { backgroundColor: theme.colors.surface }] : null]}
             >
               <Text
                 numberOfLines={1}
-                style={[styles.tabText, { color: selected ? theme.colors.onPrimary : muted }]}
+                style={[styles.tabText, { color: selected ? theme.colors.onPrimaryContainer : muted }]}
               >
                 {t(TAB_LABEL_KEY[tab])}
               </Text>
@@ -144,15 +144,15 @@ export const PatientAppointmentIndex = observer(() => {
                   styles.countBadge,
                   {
                     backgroundColor: selected
-                      ? 'rgba(255,255,255,0.25)'
-                      : theme.colors.surfaceVariant,
+                      ? theme.colors.primaryContainer
+                      : theme.colors.surface,
                   },
                 ]}
               >
                 <Text
                   style={[
                     styles.countText,
-                    { color: selected ? theme.colors.onPrimary : theme.colors.onSurface },
+                    { color: selected ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant },
                   ]}
                 >
                   {count}
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderRadius: 999,
+    borderRadius: 12,
     paddingLeft: 10,
     paddingRight: 14,
     paddingVertical: 8,
@@ -253,7 +253,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 14,
     borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   // Grows to fill the strip when the tabs fit, so they share it out.
   tabsContent: {
@@ -268,7 +267,10 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 8,
     paddingHorizontal: 8,
-    borderRadius: 10,
+    borderRadius: 11,
+  },
+  tabSelected: {
+    boxShadow: '0px 1px 3px rgba(16, 24, 40, 0.12)',
   },
   tabText: {
     fontFamily: fontFamilies.semibold,

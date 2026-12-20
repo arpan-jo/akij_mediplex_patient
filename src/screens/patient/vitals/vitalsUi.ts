@@ -7,7 +7,7 @@ export type VitalsMetric = 'bp' | 'pulse' | 'spo2' | 'temp' | 'weight' | 'bmi';
 const METRIC_TONE: Record<VitalsMetric, { icon: string; light: [string, string]; dark: [string, string] }> = {
   bp: { icon: 'heart-pulse', light: ['#D6336C', '#FDEBF2'], dark: ['#F59BBE', '#3A1C28'] },
   pulse: { icon: 'pulse', light: ['#E8590C', '#FFF0E6'], dark: ['#FFA36B', '#3A2416'] },
-  spo2: { icon: 'water-percent', light: ['#1C7ED6', '#E7F3FF'], dark: ['#74C0FC', '#142A3D'] },
+  spo2: { icon: 'water-percent', light: ['#0B7F86', '#DDF6F7'], dark: ['#7FE3E8', '#0F454B'] },
   temp: { icon: 'thermometer', light: ['#D97706', '#FFF4DB'], dark: ['#FFC34D', '#3A2E14'] },
   weight: { icon: 'scale-bathroom', light: ['#0F7B6C', '#E3F5F2'], dark: ['#5FD3C2', '#16302C'] },
   bmi: { icon: 'human-male-height', light: ['#7048E8', '#F0EBFF'], dark: ['#B197FC', '#261E3D'] },

@@ -43,7 +43,11 @@ export const CustomSearchbar = memo(
         placeholder={placeholder}
         onChangeText={onChangeText}
         value={value}
-        style={[styles.search, style]}
+        style={[
+          styles.search,
+          { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant },
+          style,
+        ]}
         inputStyle={inputStyle}
         theme={searchbarTheme}
         iconColor={iconColor}
@@ -56,9 +60,10 @@ export const CustomSearchbar = memo(
 
 const styles = StyleSheet.create({
   search: {
-    borderRadius: 8,
+    borderRadius: 16,
+    borderWidth: 1,
     marginVertical: 8,
-    height: 48,
+    height: 50,
     justifyContent: 'center',
   },
   input: {

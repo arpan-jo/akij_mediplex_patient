@@ -1,10 +1,12 @@
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { fontFamilies } from '@app/ui';
+import LanguagePill from './LanguagePill';
 
 interface ScreenHeaderProps {
   title: string;
@@ -21,7 +23,7 @@ interface ScreenHeaderProps {
   onLeadingPress?: () => void;
   /** Small caption under the title — record counts, progress, etc. */
   subtitle?: string;
-  /** Rendered at the far right — avatar, action button, etc. */
+  /** Rendered at the far right — avatar, action button, etc. Left out, the language pill is there. */
   right?: React.ReactNode;
 }
 
@@ -35,6 +37,7 @@ export const ScreenHeader = memo<ScreenHeaderProps>(function ScreenHeader({
   const theme = useTheme();
   const { t } = useTranslation();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   const handlePress = useCallback(() => {
     if (onLeadingPress) {
@@ -48,6 +51,18 @@ export const ScreenHeader = memo<ScreenHeaderProps>(function ScreenHeader({
 
   return (
     <View style={styles.header}>
+      {/* The bar's white runs up behind the status bar; the screen's own top inset stays as it is. */}
+      <View
+        pointerEvents="none"
+        style={[
+          styles.bar,
+          {
+            top: -insets.top,
+            backgroundColor: theme.colors.surface,
+            borderBottomColor: theme.colors.outlineVariant,
+          },
+        ]}
+      />
       <Pressable
         onPress={handlePress}
         style={styles.leadingButton}
@@ -56,8 +71,8 @@ export const ScreenHeader = memo<ScreenHeaderProps>(function ScreenHeader({
         accessibilityLabel={leading === 'menu' ? t('common.menu') : t('common.cancel')}
       >
         <Icon
-          name={leading === 'menu' ? 'menu' : 'arrow-left'}
-          size={22}
+          name={leading === 'menu' ? 'menu' : 'chevron-left'}
+          size={leading === 'menu' ? 23 : 28}
           color={theme.colors.onSurface}
         />
       </Pressable>
@@ -85,7 +100,7 @@ export const ScreenHeader = memo<ScreenHeaderProps>(function ScreenHeader({
         ) : null}
       </View>
 
-      {right ?? null}
+      {right === undefined ? <LanguagePill /> : right}
     </View>
   );
 });
@@ -95,8 +110,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingVertical: 10,
+    minHeight: 56,
+    marginBottom: 14,
+  },
+  bar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderBottomWidth: 1,
   },
   leadingButton: {
     width: 32,
@@ -111,12 +134,12 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   title: {
-    fontFamily: fontFamilies.bold,
+    fontFamily: fontFamilies.semibold,
     fontSize: 18,
   },
   subtitle: {
     fontFamily: fontFamilies.regular,
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 1,
   },
 });

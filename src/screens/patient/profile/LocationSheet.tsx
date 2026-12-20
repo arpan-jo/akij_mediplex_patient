@@ -79,7 +79,7 @@ export const LocationSheet = memo<LocationSheetProps>(function LocationSheet({
         ]}
       >
         <View style={[styles.placeIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-          <Icon name="map-marker-outline" size={18} color={theme.colors.primary} />
+          <Icon name="map-marker-outline" size={18} color={theme.colors.onPrimaryContainer} />
         </View>
         <View style={styles.flex}>
           <Text style={[styles.placeName, { color: theme.colors.onSurface }]}>
@@ -123,8 +123,8 @@ export const LocationSheet = memo<LocationSheetProps>(function LocationSheet({
           accessibilityRole="button"
           style={({ pressed }) => [styles.typed, { opacity: pressed ? 0.6 : 1 }]}
         >
-          <Icon name="pencil-outline" size={17} color={theme.colors.primary} />
-          <Text numberOfLines={2} style={[styles.typedText, { color: theme.colors.primary }]}>
+          <Icon name="pencil-outline" size={17} color={theme.colors.onPrimaryContainer} />
+          <Text numberOfLines={2} style={[styles.typedText, { color: theme.colors.onPrimaryContainer }]}>
             {t('patientProfile.locationUseTyped', { text: typed })}
           </Text>
         </Pressable>
@@ -157,7 +157,7 @@ export const LocationSheet = memo<LocationSheetProps>(function LocationSheet({
         {places.map(renderPlace)}
 
         {isSearching && !places.length ? (
-          <ActivityIndicator size="small" color={theme.colors.primary} style={styles.state} />
+          <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} style={styles.state} />
         ) : null}
         {!canSearch ? (
           <Text style={[styles.stateText, { color: muted }]}>{t('patientProfile.locationHint')}</Text>

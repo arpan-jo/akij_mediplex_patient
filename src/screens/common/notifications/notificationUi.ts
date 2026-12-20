@@ -16,22 +16,22 @@ export const TYPE_ICON: Record<NotificationType, string> = {
 
 // The appointment screens' status tones, so a confirmed visit is the same green everywhere.
 const TONE_LIGHT: Record<NotificationType, Tone> = {
-  appointment_new: { color: '#2F55D4', tint: '#EAF0FF' },
+  appointment_new: { color: '#0B6B73', tint: '#E0F7F8' },
   appointment_confirmed: { color: '#1B8A4B', tint: '#E6F6EC' },
   appointment_cancelled: { color: '#C62828', tint: '#FDECEC' },
   follow_up_scheduled: { color: '#B27400', tint: '#FEF3E0' },
   prescription_ready: { color: '#7B3FD1', tint: '#F2EBFD' },
-  consultation_note: { color: '#0B7FB3', tint: '#E4F4FB' },
+  consultation_note: { color: '#C2255C', tint: '#FDEBF2' },
   general: { color: '#5F6478', tint: '#EEEFF4' },
 };
 
 const TONE_DARK: Record<NotificationType, Tone> = {
-  appointment_new: { color: '#9FB4FF', tint: '#1F2A4F' },
+  appointment_new: { color: '#7FE3E8', tint: '#0F454B' },
   appointment_confirmed: { color: '#6FD3A0', tint: '#173126' },
   appointment_cancelled: { color: '#F2B8B5', tint: '#3A1F1E' },
   follow_up_scheduled: { color: '#F5C26B', tint: '#3A2E14' },
   prescription_ready: { color: '#C9A8FF', tint: '#2C2145' },
-  consultation_note: { color: '#7FD0F5', tint: '#14303D' },
+  consultation_note: { color: '#F59BBE', tint: '#3A1C28' },
   general: { color: '#B9BFD4', tint: '#272B3A' },
 };
 
@@ -39,7 +39,7 @@ export const toneOf = (type: NotificationType, dark: boolean): Tone =>
   (dark ? TONE_DARK : TONE_LIGHT)[type] ?? (dark ? TONE_DARK : TONE_LIGHT).general;
 
 /** An unread row sits on a faint brand tint, as unread mail does. */
-export const unreadBackground = (dark: boolean): string => (dark ? '#1C2240' : '#F4F6FF');
+export const unreadBackground = (dark: boolean): string => (dark ? '#12282B' : '#F0FBFC');
 
 /** What tapping the row opens, said on the row itself. */
 export const targetLabelKey = (target: NotificationTarget | null): string =>

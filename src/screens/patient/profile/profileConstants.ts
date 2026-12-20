@@ -1,4 +1,3 @@
-import { ViewStyle } from 'react-native';
 import { AllergySeverity, ConditionStatus } from '@app/core';
 
 /** Semantic accents the profile screens share. Everything else comes from the theme. */
@@ -60,11 +59,5 @@ export const WARNING_BORDER = LIGHT_WARNING.border;
 export const BLOOD_COLOR = '#E85D75';
 export const BLOOD_BG = '#FDECEF';
 
-/** The one card lift used across the profile tabs, so nothing floats higher than the rest. */
-export const cardShadow: ViewStyle = {
-  elevation: 1,
-  shadowColor: '#0B1030',
-  shadowOpacity: 0.05,
-  shadowRadius: 6,
-  shadowOffset: { width: 0, height: 2 },
-};
+/** The one card edge used across the profile tabs. */
+export { cardOutline } from '@app/ui';

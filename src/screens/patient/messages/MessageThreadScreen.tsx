@@ -128,7 +128,7 @@ export const MessageThreadScreen = () => {
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View ref={rootRef} onLayout={remeasure} style={[styles.container, { paddingBottom: overlap }]}>
         {/* ── Who the conversation is with ── */}
-        <View style={[styles.header, { borderBottomColor: theme.colors.outlineVariant }]}>
+        <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.outlineVariant }]}>
           <Pressable
             onPress={goBack}
             hitSlop={8}

@@ -47,7 +47,7 @@ const QuestionCard = ({
           {chosen ? (
             <Icon name="check-bold" size={14} color={theme.colors.onPrimary} />
           ) : (
-            <Text style={[styles.numberText, { color: theme.colors.primary }]}>{number}</Text>
+            <Text style={[styles.numberText, { color: theme.colors.onPrimaryContainer }]}>{number}</Text>
           )}
         </View>
         <Text style={[styles.question, { color: theme.colors.onSurface }]}>{text ?? ''}</Text>
@@ -81,8 +81,8 @@ const QuestionCard = ({
                 hitSlop={8}
                 style={({ pressed }) => [styles.addComment, pressed ? styles.pressed : null]}
               >
-                <Icon name="pencil-outline" size={16} color={theme.colors.primary} />
-                <Text style={[styles.addCommentText, { color: theme.colors.primary }]}>{t('feedback.addComment')}</Text>
+                <Icon name="pencil-outline" size={16} color={theme.colors.onPrimaryContainer} />
+                <Text style={[styles.addCommentText, { color: theme.colors.onPrimaryContainer }]}>{t('feedback.addComment')}</Text>
               </Pressable>
             )}
           </>
@@ -256,12 +256,12 @@ export const BillFeedbackScreen = () => {
           <View style={[styles.hero, { backgroundColor: theme.colors.primaryContainer }]}>
             <View style={styles.heroText}>
               {feedback?.hospitalName ? (
-                <Text style={[styles.hospital, { color: theme.colors.primary }]}>{feedback?.hospitalName}</Text>
+                <Text style={[styles.hospital, { color: theme.colors.onPrimaryContainer }]}>{feedback?.hospitalName}</Text>
               ) : null}
               <Text style={[styles.heading, { color: theme.colors.onSurface }]}>{t('feedback.heading')}</Text>
               <Text style={[styles.intro, { color: theme.colors.onSurfaceVariant }]}>{t('feedback.intro')}</Text>
             </View>
-            <Icon name="message-star" size={44} color={theme.colors.primary} />
+            <Icon name="message-star" size={44} color={theme.colors.onPrimaryContainer} />
           </View>
           {questions?.map((question, index) => (
             <QuestionCard
@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     letterSpacing: 2,
     textAlign: 'center',
-    color: '#0B1030',
+    color: '#0A2A2D',
     marginTop: 8,
   },
 });

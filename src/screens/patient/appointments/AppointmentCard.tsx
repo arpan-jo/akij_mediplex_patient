@@ -11,7 +11,7 @@ import {
   stripHonorific,
   to12Hour,
 } from '@app/core';
-import { CustomAvatar, fontFamilies } from '@app/ui';
+import { cardOutline, CustomAvatar, fontFamilies } from '@app/ui';
 import {
   STATUS_LABEL_KEY,
   appointmentType,
@@ -40,7 +40,7 @@ const Tile = memo<{ icon: string; label: string; value: string; weight?: number 
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.tile, { flex: weight, backgroundColor: theme.colors.surfaceVariant }]}>
+    <View style={[styles.tile, { flex: weight, backgroundColor: theme.colors.background }]}>
       <View style={styles.tileLabelRow}>
         <Icon name={icon} size={12} color={theme.colors.onSurfaceVariant} />
         <Text style={[styles.tileLabel, { color: theme.colors.onSurfaceVariant }]}>{label}</Text>
@@ -92,13 +92,13 @@ export const AppointmentCard = memo<AppointmentCardProps>(function AppointmentCa
           type={photoUri ? 'image' : 'text'}
           value={photoUri || stripHonorific(appointment?.doctorName) || '?'}
           fallback={stripHonorific(appointment?.doctorName)}
-          size={48}
+          size={52}
         />
         <View style={styles.identity}>
           <Text numberOfLines={1} style={[styles.name, { color: theme.colors.onSurface }]}>
             {name}
           </Text>
-          <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onPrimaryContainer }]}>
+          <Text numberOfLines={1} style={[styles.specialty, { color: theme.colors.onTertiaryContainer }]}>
             {appointment?.doctorSpecialty || appointment?.doctorDesignation}
           </Text>
         </View>
@@ -177,11 +177,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
     marginBottom: 12,
-    elevation: 2,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   topRow: {
     flexDirection: 'row',
@@ -280,7 +276,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
+    borderStyle: 'dashed',
     marginTop: 12,
     paddingTop: 10,
   },

@@ -29,6 +29,7 @@ import {
   useStores,
 } from '@app/core';
 import {
+  cardOutline,
   CustomAvatar,
   CustomButton,
   CustomChip,
@@ -595,7 +596,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 14,
+    ...cardOutline,
+    borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginHorizontal: 16,

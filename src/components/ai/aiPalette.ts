@@ -7,8 +7,8 @@ import { AppTheme } from '@app/ui';
  * Two things mark something as AI's: a dark console for the one thing it is
  * busy with — listening, or drafting — and a cyan glow on whatever it is doing
  * or offering. The primary actions keep the brand wash — teal into the cyan
- * glow, light end to end so its navy ink reads on all of it. In dark mode the
- * wash runs from the darker container tone into navy, under light ink.
+ * glow, light end to end so its dark ink reads on all of it. In dark mode the
+ * wash runs from the darker container tone into deep teal, under light ink.
  */
 
 /** '#22D3EE' at 0.35 → '#22D3EE59'. Anything but a six-digit hex is returned as it is. */

@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
   },
   avatarRing: {
     borderWidth: 2,
-    borderRadius: 30,
+    borderRadius: 19,
     padding: 2,
   },
   cardAction: {

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { PatientProfile, calculateAge, getFileUrl } from '@app/core';
 import { CustomAvatar, fontFamilies } from '@app/ui';
-import { BLOOD_BG, BLOOD_COLOR, cardShadow } from './profileConstants';
+import { withAlpha } from '../../../components/ai/aiPalette';
+import { BLOOD_BG, BLOOD_COLOR } from './profileConstants';
 
 interface ProfileHeaderCardProps {
   profile: PatientProfile;
@@ -35,8 +36,13 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
   // No date of birth, no age — not "0 yrs".
   const age = profile?.dateOfBirth ? calculateAge(profile.dateOfBirth) : null;
 
+  // Brand teal in light; in dark its container tone — the drawer card's rule.
+  const color = theme.dark ? theme.colors.primaryContainer : theme.colors.primary;
+  const ink = theme.dark ? theme.colors.onPrimaryContainer : theme.colors.onPrimary;
+  const glass = { backgroundColor: withAlpha(ink, 0.16) };
+
   return (
-    <View style={[styles.card, cardShadow, { backgroundColor: theme.colors.surface }]}>
+    <View style={[styles.card, { backgroundColor: color }]}>
       <View style={styles.topRow}>
         <Pressable
           onPress={onPhotoPress}
@@ -60,27 +66,27 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
             <View
               style={[
                 styles.cameraBadge,
-                { backgroundColor: theme.colors.primary, borderColor: theme.colors.surface },
+                { backgroundColor: theme.colors.surface, borderColor: color },
               ]}
             >
-              <Icon name="camera-outline" size={11} color={theme.colors.onPrimary} />
+              <Icon name="camera-outline" size={11} color={theme.colors.onPrimaryContainer} />
             </View>
           ) : null}
         </Pressable>
 
         <View style={styles.identity}>
-          <Text numberOfLines={2} style={[styles.name, { color: theme.colors.onSurface }]}>
+          <Text numberOfLines={2} style={[styles.name, { color: ink }]}>
             {profile?.fullName || t('patientProfile.title')}
           </Text>
           {/* A profile not saved yet has neither. */}
           {profile?.patientProfileId ? (
-            <Text numberOfLines={1} style={[styles.meta, { color: theme.colors.onSurfaceVariant }]}>
+            <Text numberOfLines={1} style={[styles.meta, { color: withAlpha(ink, 0.8) }]}>
               {t('patientProfile.idLabel', { id: `PT-${profile.patientProfileId}` })}
             </Text>
           ) : null}
           {profile?.patientCode ? (
-            <View style={[styles.codePill, { backgroundColor: theme.colors.surfaceVariant }]}>
-              <Text numberOfLines={1} style={[styles.codeText, { color: theme.colors.onSurface }]}>
+            <View style={[styles.codePill, glass]}>
+              <Text numberOfLines={1} style={[styles.codeText, { color: ink }]}>
                 {profile.patientCode}
               </Text>
             </View>
@@ -93,24 +99,24 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel={t('patientProfile.editProfile')}
-            style={[styles.editButton, { backgroundColor: theme.colors.primaryContainer }]}
+            style={[styles.editButton, glass]}
           >
-            <Icon name="pencil-outline" size={16} color={theme.colors.onPrimaryContainer} />
+            <Icon name="pencil-outline" size={16} color={ink} />
           </Pressable>
         ) : null}
       </View>
 
       <View style={styles.chipRow}>
         {age !== null ? (
-          <View style={[styles.chip, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Text style={[styles.chipText, { color: theme.colors.onPrimaryContainer }]}>
+          <View style={[styles.chip, glass]}>
+            <Text style={[styles.chipText, { color: ink }]}>
               {t('patientProfile.years', { count: age })}
             </Text>
           </View>
         ) : null}
         {profile?.gender ? (
-          <View style={[styles.chip, { backgroundColor: theme.colors.surfaceVariant }]}>
-            <Text style={[styles.chipText, { color: theme.colors.onSurface }]}>
+          <View style={[styles.chip, glass]}>
+            <Text style={[styles.chipText, { color: ink }]}>
               {profile.gender}
             </Text>
           </View>
@@ -128,7 +134,7 @@ export const ProfileHeaderCard = memo<ProfileHeaderCardProps>(function ProfileHe
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 16,
   },
   topRow: {
@@ -137,7 +143,7 @@ const styles = StyleSheet.create({
   },
   uploading: {
     ...StyleSheet.absoluteFill,
-    borderRadius: 34,
+    borderRadius: 20,
     backgroundColor: 'rgba(0,0,0,0.35)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -180,9 +186,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   editButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,

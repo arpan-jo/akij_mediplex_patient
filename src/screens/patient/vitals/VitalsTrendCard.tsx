@@ -4,7 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { Canvas, Circle, Line, Path, SkPath, Skia, vec } from '@shopify/react-native-skia';
 import { VitalsRecord } from '@app/core';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import FilterPills, { FilterPill } from '../reports/FilterPills';
 import { METRIC_LABEL_KEY, TREND_METRICS, VitalsMetric, hasTrend, metricTone, trendSeries } from './vitalsUi';
 
@@ -210,11 +210,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     marginBottom: 14,
-    elevation: 1,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   title: {
     fontFamily: fontFamilies.bold,

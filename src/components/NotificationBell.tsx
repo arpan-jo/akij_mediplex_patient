@@ -40,10 +40,10 @@ export const NotificationBell = observer(({ onPress }: { onPress: () => void }) 
         <View
           style={[
             styles.badge,
-            { backgroundColor: theme.colors.error, borderColor: theme.colors.background },
+            { backgroundColor: '#CC3366', borderColor: theme.colors.background },
           ]}
         >
-          <Text style={[styles.badgeText, { color: theme.colors.onError }]}>
+          <Text style={[styles.badgeText, { color: '#FFFFFF' }]}>
             {count > 99 ? '99+' : count}
           </Text>
         </View>
@@ -54,9 +54,9 @@ export const NotificationBell = observer(({ onPress }: { onPress: () => void }) 
 
 const styles = StyleSheet.create({
   button: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

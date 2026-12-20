@@ -4,7 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LAB_ORDER_STEPS, LabOrder, formatTaka, hasCollectorArrived, labOrderStepIndex } from '@app/core';
-import { fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies } from '@app/ui';
 import { formatRecordDate, formatRecordDateTime } from '../reports/reportsUi';
 import { orderNumber, orderTitle, slotLabel, statusLabel } from './labOrderUi';
 
@@ -160,11 +160,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 18,
     padding: 14,
-    elevation: 2,
-    shadowColor: '#0B1030',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
+    ...cardOutline,
   },
   live: {
     flexDirection: 'row',

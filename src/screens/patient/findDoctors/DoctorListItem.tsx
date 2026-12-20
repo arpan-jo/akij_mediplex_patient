@@ -147,7 +147,7 @@ export const DoctorListItem = memo<DoctorListItemProps>(
               type={photoUri ? 'image' : 'text'}
               value={photoUri || initialsFrom}
               fallback={initialsFrom}
-              size={50}
+              size={56}
             />
             <View
               accessible
@@ -163,36 +163,33 @@ export const DoctorListItem = memo<DoctorListItemProps>(
           </View>
 
           <View style={styles.info}>
-            {/* Titles make names long ("Assoc. Prof. Dr. Md. …"): two lines before it is cut. */}
-            <Text numberOfLines={2} style={[styles.name, { color: theme.colors.onSurface }]}>
-              {doctor?.fullName || t('common.na')}
-            </Text>
-            <Text numberOfLines={1} style={styles.field}>
-              <Text style={{ color: field ? theme.colors.onPrimaryContainer : theme.colors.onSurfaceVariant }}>
-                {field || t('findDoctors.specialtyNotListed')}
+            <View style={styles.nameRow}>
+              {/* Titles make names long ("Assoc. Prof. Dr. Md. …"): two lines before it is cut. */}
+              <Text numberOfLines={2} style={[styles.name, { color: theme.colors.onSurface }]}>
+                {doctor?.fullName || t('common.na')}
               </Text>
-              {extraDepartment ? (
-                <Text style={[styles.department, { color: theme.colors.onSurfaceVariant }]}>
-                  {` · ${extraDepartment}`}
-                </Text>
-              ) : null}
-            </Text>
-            {experienceYears > 0 || doctor?.reviewCount ? (
-              <View style={styles.pillRow}>
-                {experienceYears > 0 ? (
-                  <View style={[styles.expPill, { backgroundColor: withAlpha(theme.colors.primary, 0.08) }]}>
-                    <Icon name="briefcase-outline" size={11} color={theme.colors.onPrimaryContainer} />
-                    <Text style={[styles.expText, { color: theme.colors.onPrimaryContainer }]}>
-                      {t('findDoctors.yearsExp', { count: experienceYears })}
-                    </Text>
-                  </View>
-                ) : null}
-                <RatingChip average={doctor?.averageRating} count={doctor?.reviewCount} />
-              </View>
+              <RatingChip average={doctor?.averageRating} count={doctor?.reviewCount} />
+            </View>
+            {extraDepartment ? (
+              <Text numberOfLines={1} style={[styles.department, { color: theme.colors.onSurfaceVariant }]}>
+                {extraDepartment}
+              </Text>
             ) : null}
+            <Text
+              numberOfLines={2}
+              style={[
+                styles.field,
+                { color: field ? theme.colors.onTertiaryContainer : theme.colors.onSurfaceVariant },
+              ]}
+            >
+              {[
+                field || t('findDoctors.specialtyNotListed'),
+                experienceYears > 0 ? t('findDoctors.yearsExp', { count: experienceYears }) : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
           </View>
-
-          <Icon name="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
         </View>
 
         <View style={styles.meta}>
@@ -209,21 +206,18 @@ export const DoctorListItem = memo<DoctorListItemProps>(
 
         <View style={[styles.bottomRow, { borderTopColor: theme.colors.outlineVariant }]}>
           {fee > 0 ? (
-            <Text style={[styles.fee, { color: theme.colors.onPrimaryContainer }]}>
-              {taka(fee)}
-              <Text style={[styles.feeUnit, { color: theme.colors.onSurfaceVariant }]}>
-                {` ${t('findDoctors.perVisit')}`}
-              </Text>
-            </Text>
+            <View>
+              <Text style={[styles.feeUnit, { color: theme.colors.onSurfaceVariant }]}>{t('findDoctors.fee')}</Text>
+              <Text style={[styles.fee, { color: theme.colors.onPrimaryContainer }]}>{taka(fee)}</Text>
+            </View>
           ) : (
             <Text style={[styles.feeUnit, { color: theme.colors.onSurfaceVariant }]}>
               {t('findDoctors.feeOnRequest')}
             </Text>
           )}
           <CustomButton
-            icon={isAvailable ? 'calendar-plus' : 'account-outline'}
             // Paper's tonal mode takes `secondaryContainer`, which the theme
-            // leaves at Paper's lilac — so the soft blue is set here.
+            // leaves at Paper's lilac — so the soft teal is set here.
             buttonColor={isAvailable ? undefined : theme.colors.primaryContainer}
             textColor={isAvailable ? undefined : theme.colors.onPrimaryContainer}
             onPress={handleOpen}
@@ -244,11 +238,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     marginBottom: 12,
-    boxShadow: '0px 4px 14px rgba(21, 30, 79, 0.06)',
   },
   topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: 12,
   },
   // Sized to the avatar, so the dot sits on its corner and not the row's.
@@ -267,9 +259,15 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
   },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
   name: {
+    flex: 1,
     fontFamily: fontFamilies.semibold,
-    fontSize: 16,
+    fontSize: 15.5,
   },
   field: {
     fontFamily: fontFamilies.medium,
@@ -278,26 +276,8 @@ const styles = StyleSheet.create({
   },
   department: {
     fontFamily: fontFamilies.regular,
-  },
-  pillRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 6,
-  },
-  expPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 4,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  expText: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 10.5,
+    fontSize: 12.5,
+    marginTop: 2,
   },
   meta: {
     gap: 8,
@@ -343,6 +323,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
+    borderStyle: 'dashed',
   },
   fee: {
     fontFamily: fontFamilies.bold,
