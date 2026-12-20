@@ -1179,6 +1179,37 @@
     "invoiceTitle": "Invoice",
     "invoiceFailed": "Could not create the invoice"
   },
+  "feedback": {
+    "title": "Give feedback",
+    "rowHint": "Tell us how we did on this visit",
+    "heading": "How was your visit?",
+    "intro": "Tap a face for each question.",
+    "score": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "needsImprovement": "Needs improvement",
+      "dissatisfied": "Dissatisfied"
+    },
+    "addComment": "Add a comment",
+    "commentLabel": "Want to tell us more? (optional)",
+    "commentPlaceholder": "Write your comment",
+    "progress": "{{done}} of {{total}} answered",
+    "submit": "Submit",
+    "thanks": "Thank you for your feedback",
+    "alreadySent": "You have already sent your feedback. Thank you!",
+    "couponTitle": "Your coupon",
+    "discount": "{{amount}} discount",
+    "validUntil": "Valid until {{date}}",
+    "couponHint": "Use this code at the counter on your next bill.",
+    "expired": "This link has expired",
+    "closed": "Feedback is closed",
+    "unavailable": "Feedback is not available for this bill",
+    "openFailed": "Feedback couldn't be opened.",
+    "questionsChanged": "The questions were updated. Please answer again.",
+    "commentTooLong": "Comment is too long (max 500)",
+    "sendFailed": "Could not send your feedback. Please try again."
+  },
   "reviews": {
     "title": "Reviews",
     "count": "{{count}} review",

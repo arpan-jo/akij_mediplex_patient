@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
@@ -15,6 +15,8 @@ import { DetailCard, DetailHeading, RecordDetailScreen } from '../reports/Record
 import { useBadgeColors } from '../reports/RecordCard';
 import { RECORD_TONE, formatRecordDate, formatRecordDateTime, recordTone } from '../reports/reportsUi';
 import { billStatusKey, billStatusTone, paidShare, paymentIcon } from './billUi';
+import { FaceArt } from './FeedbackFace';
+import { useFeedbackEnabled } from './useBillFeedback';
 
 const noop = () => {};
 
@@ -151,10 +153,29 @@ const PaymentRow = ({ payment, months }: { payment: BillPayment; months: string[
   );
 };
 
+/** The way into the bill's feedback — the questions, or the coupon once sent. */
+const FeedbackRow = ({ onPress }: { onPress: () => void }) => {
+  const theme = useTheme();
+  const { t } = useTranslation();
+
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => (pressed ? styles.pressed : null)}>
+      <DetailCard style={styles.feedback}>
+        <FaceArt score={100} size={44} isFilled />
+        <View style={styles.heroText}>
+          <Text style={[styles.feedbackTitle, { color: theme.colors.onSurface }]}>{t('feedback.title')}</Text>
+          <Text style={[styles.heroLabel, { color: theme.colors.onSurfaceVariant }]}>{t('feedback.rowHint')}</Text>
+        </View>
+        <Icon name="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
+      </DetailCard>
+    </Pressable>
+  );
+};
+
 /**
  * One bill, as the portal's bill sheet holds it — what it came to, what was
  * paid and what is owed, every item and every payment — laid out for a phone.
- * All of it came with the list, so nothing is read again here. The invoice
+ * All of it came with the list; only whether it takes feedback is asked here. The invoice
  * comes first, as on the portal: saved to the phone, or opened in the app.
  */
 export const BillDetailScreen = () => {
@@ -170,6 +191,7 @@ export const BillDetailScreen = () => {
   const items = bill?.items ?? [];
   const payments = bill?.payments ?? [];
   const publicId = bill?.publicId ?? '';
+  const isFeedbackEnabled = useFeedbackEnabled(bill);
 
   // Every bill has its invoice on the portal, cancelled and refunded ones too.
   const saveInvoice = useCallback(async () => {
@@ -262,6 +284,8 @@ export const BillDetailScreen = () => {
             </View>
           ) : null}
 
+          {isFeedbackEnabled ? <FeedbackRow onPress={() => navigation.navigate('BillFeedback', { bill })} /> : null}
+
           <DetailCard>
             <DetailHeading icon="calculator-variant-outline">{t('bills.summaryTitle')}</DetailHeading>
             <SumLine label={t('bills.subtotal')} value={formatTaka(bill?.subtotal)} />
@@ -320,6 +344,17 @@ const styles = StyleSheet.create({
   },
   invoiceButton: {
     borderRadius: 12,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  feedback: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  feedbackTitle: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 15,
   },
   heroTop: {
     flexDirection: 'row',

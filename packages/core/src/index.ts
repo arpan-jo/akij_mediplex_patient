@@ -54,6 +54,7 @@ export * from './repositories/PatientFollowUpRepository';
 export * from './repositories/PatientReportRepository';
 export * from './repositories/MedicalRecordRepository';
 export * from './repositories/BillsRepository';
+export * from './repositories/FeedbackRepository';
 export * from './repositories/UploadedLabReportRepository';
 export * from './repositories/DoctorReviewRepository';
 export * from './repositories/MessageRepository';
