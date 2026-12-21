@@ -1,34 +1,47 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { formatLongDate, formatTaka } from '@app/core';
-import { CustomButton, CustomInput, fontFamilies } from '@app/ui';
+import { formatTaka } from '@app/core';
+import { cardOutline, CustomButton, CustomInput, fontFamilies } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
-import { DetailCard, DetailHeading } from '../reports/RecordDetail';
 import { DONE } from './LabOrderCard';
+import { visitDay } from './labOrderUi';
 import type { BookingStep, NewLabOrderViewModel } from './useNewLabOrder';
 
-interface ReviewRowProps {
-  label: string;
-  value: string;
+interface VisitRowProps {
+  icon: string;
+  title: string;
+  /** A quieter second line. */
+  detail?: string;
+  /** The way back to the step that set it; left out, the row is only read. */
   onChange?: () => void;
+  divided?: boolean;
+  strong?: boolean;
 }
 
-/** One fact of the visit — the label over the value — with the way back to fix it. */
-const ReviewRow = ({ label, value, onChange }: ReviewRowProps) => {
+/** One fact of the visit beside its icon, with the way back to fix it. */
+const VisitRow = ({ icon, title, detail, onChange, divided, strong }: VisitRowProps) => {
   const theme = useTheme();
   const { t } = useTranslation();
+  const ink = theme.colors.onPrimaryContainer;
   return (
-    <View style={[styles.reviewRow, { borderTopColor: theme.colors.outlineVariant }]}>
+    <View style={[styles.visitRow, divided && [styles.divided, { borderTopColor: theme.colors.outlineVariant }]]}>
+      <Icon name={icon} size={20} color={ink} />
       <View style={styles.flex}>
-        <Text style={[styles.reviewLabel, { color: theme.colors.onSurfaceVariant }]}>{label}</Text>
-        <Text style={[styles.reviewValue, { color: theme.colors.onSurface }]}>{value || '—'}</Text>
+        <Text style={[styles.visitTitle, strong && styles.strong, { color: theme.colors.onSurface }]}>{title || '—'}</Text>
+        {detail ? <Text style={[styles.visitDetail, { color: theme.colors.onSurfaceVariant }]}>{detail}</Text> : null}
       </View>
       {onChange ? (
-        <Pressable onPress={onChange} accessibilityRole="button" hitSlop={12}>
-          <Text style={[styles.change, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.change')}</Text>
+        <Pressable
+          onPress={onChange}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('homeCollection.change')}: ${title}`}
+          hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}
+          style={({ pressed }) => [styles.change, { opacity: pressed ? 0.7 : 1 }]}
+        >
+          <Text style={[styles.changeText, { color: ink }]}>{t('homeCollection.change')}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -48,10 +61,11 @@ const PriceLine = ({ label, value, tone }: { label: string; value: string; tone?
 };
 
 /**
- * Step 4 — the review, as the portal's "Review & pay": the visit with a way
- * back to each part, a note for the collector, every line with the charge, an
- * optional coupon checked against the tests, and cash to the collector — the
- * only way to pay for now.
+ * Step 4 — the review, as the portal's "Review & pay": who, when and where,
+ * each with the way back to its step; every line with the charge; an optional
+ * coupon checked against the tests (only a preview — the hospital confirms it
+ * on the bill); cash to the collector, the only way to pay for now; and a note
+ * for the collector, opened when wanted.
  */
 export const BookingReviewStep = memo<{ viewModel: NewLabOrderViewModel; onEdit: (step: BookingStep) => void }>(
   function BookingReviewStep({ viewModel, onEdit }) {
@@ -59,13 +73,31 @@ export const BookingReviewStep = memo<{ viewModel: NewLabOrderViewModel; onEdit:
     const { t } = useTranslation();
     const months = useMonthNames();
     const muted = theme.colors.onSurfaceVariant;
+    const ink = theme.colors.onPrimaryContainer;
     const [doneInk] = theme.dark ? DONE.dark : DONE.light;
+    const [isNoteOpen, setIsNoteOpen] = useState(() => !!viewModel?.note);
     const totals = viewModel?.totals;
     const result = viewModel?.couponResult ?? null;
-    const when = [viewModel?.date ? formatLongDate(viewModel?.date, months) : '', viewModel?.whenLabel]
+    const zoneName = viewModel?.zone?.zoneName ?? '';
+    const tubes = totals?.lines?.length ?? 0;
+    const when = [visitDay(viewModel?.date, months, t), viewModel?.whenLabel].filter(Boolean).join(' · ');
+    const where = [
+      viewModel?.landmark,
+      zoneName,
+      viewModel?.addressLabel ? t(`homeCollection.addressLabel.${viewModel?.addressLabel}`) : '',
+      viewModel?.phone,
+    ]
       .filter(Boolean)
       .join(' · ');
-    const where = [viewModel?.address, viewModel?.landmark, viewModel?.zone?.zoneName].filter(Boolean).join(', ');
+    const canApply = !!viewModel?.coupon && (viewModel?.picked?.length ?? 0) > 0 && !viewModel?.isCheckingCoupon;
+    const couponNote =
+      result && !result?.ok
+        ? result?.error || t('common.somethingWentWrong')
+        : result?.ok
+          ? t('homeCollection.couponConfirmed')
+          : viewModel?.couponFailed
+            ? viewModel?.couponFailMessage || t('homeCollection.couponUnchecked')
+            : t('homeCollection.couponPreviewNote');
 
     return (
       <ScrollView
@@ -74,40 +106,33 @@ export const BookingReviewStep = memo<{ viewModel: NewLabOrderViewModel; onEdit:
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* ── The visit ── */}
-        <DetailCard>
-          <DetailHeading icon="calendar-account-outline">{t('homeCollection.yourVisit')}</DetailHeading>
-          <ReviewRow label={t('homeCollection.patient')} value={viewModel?.activeProfile?.fullName ?? ''} />
-          <ReviewRow label={t('homeCollection.dateTime')} value={when} onChange={() => onEdit?.(3)} />
-          <ReviewRow label={t('homeCollection.address')} value={where} onChange={() => onEdit?.(2)} />
-          <ReviewRow label={t('homeCollection.phone')} value={viewModel?.phone ?? ''} onChange={() => onEdit?.(2)} />
-          <CustomInput
-            label={`${t('homeCollection.noteForCollector')} (${t('homeCollection.optional')})`}
-            value={viewModel?.note ?? ''}
-            onChangeText={viewModel.setNote}
-            placeholder={t('homeCollection.notePlaceholder')}
-            leftIcon="note-text-outline"
-            compact
-            style={styles.note}
+        {/* ── Who, when, where ── */}
+        <View style={[styles.card, styles.visit, { backgroundColor: theme.colors.surface }]}>
+          <VisitRow icon="account-outline" title={viewModel?.activeProfile?.fullName ?? ''} strong />
+          <VisitRow icon="calendar-blank-outline" title={when} onChange={() => onEdit?.(3)} divided />
+          <VisitRow
+            icon="map-marker-outline"
+            title={viewModel?.address ?? ''}
+            detail={where}
+            onChange={() => onEdit?.(2)}
+            divided
           />
-        </DetailCard>
+        </View>
 
-        {/* ── What it comes to ── */}
-        <DetailCard>
-          <DetailHeading icon="cash-multiple">{t('homeCollection.payment')}</DetailHeading>
+        {/* ── What it comes to, and a coupon ── */}
+        <View style={[styles.card, styles.bill, { backgroundColor: theme.colors.surface }]}>
           {(viewModel?.picked ?? []).map(item => (
             <PriceLine key={`t-${item?.itemId}`} label={item?.itemName ?? ''} value={formatTaka(item?.price)} />
           ))}
-          {(totals?.lines ?? []).map((line, index) => (
+          {tubes > 0 ? (
             <PriceLine
-              key={`i-${line?.itemId}-${index}`}
-              label={line?.itemName ?? ''}
-              value={formatTaka(line?.price)}
+              label={t('homeCollection.tubesLine', { count: tubes })}
+              value={formatTaka(totals?.instruments)}
               tone={muted}
             />
-          ))}
+          ) : null}
           <PriceLine
-            label={t('homeCollection.charge')}
+            label={zoneName ? `${t('homeCollection.charge')} (${zoneName})` : t('homeCollection.charge')}
             value={(viewModel?.fee ?? 0) > 0 ? formatTaka(viewModel?.fee) : t('homeCollection.free')}
             tone={muted}
           />
@@ -118,58 +143,66 @@ export const BookingReviewStep = memo<{ viewModel: NewLabOrderViewModel; onEdit:
               tone={doneInk}
             />
           ) : null}
-          <View style={[styles.totalRow, { backgroundColor: theme.colors.primaryContainer }]}>
-            <Text style={[styles.totalText, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.total')}</Text>
-            <Text style={[styles.totalText, { color: theme.colors.onPrimaryContainer }]}>{formatTaka(viewModel?.payable)}</Text>
-          </View>
 
-          {/* ── Coupon ── */}
-          <View style={styles.couponRow}>
+          <View style={[styles.couponRow, { borderTopColor: theme.colors.outlineVariant }]}>
             <CustomInput
-              label={`${t('homeCollection.coupon')} (${t('homeCollection.optional')})`}
+              label={t('homeCollection.couponPlaceholder')}
               value={viewModel?.coupon ?? ''}
               onChangeText={viewModel.setCoupon}
-              placeholder={t('homeCollection.couponPlaceholder')}
-              leftIcon="ticket-percent-outline"
               compact
               style={styles.flex}
             />
             <CustomButton
-              mode={result?.ok ? 'outlined' : 'contained-tonal'}
+              mode="outlined"
               icon={result?.ok ? 'check' : undefined}
               onPress={viewModel.checkCoupon}
               loading={viewModel?.isCheckingCoupon}
-              disabled={!viewModel?.coupon || !(viewModel?.picked?.length ?? 0) || !!viewModel?.isCheckingCoupon}
-              // Tonal in the app's own container colours, not Paper's lilac.
-              buttonColor={result?.ok ? undefined : theme.colors.primaryContainer}
-              textColor={result?.ok ? undefined : theme.colors.onPrimaryContainer}
-              style={styles.apply}
+              disabled={!canApply}
+              style={[styles.apply, canApply && { borderColor: theme.colors.primary }]}
             >
               {result?.ok ? t('homeCollection.couponApplied') : t('homeCollection.couponApply')}
             </CustomButton>
           </View>
-          {result && !result?.ok ? (
-            <Text style={[styles.couponNote, { color: theme.colors.error }]}>{result?.error || t('common.somethingWentWrong')}</Text>
-          ) : null}
-          {result?.ok ? (
-            <Text style={[styles.couponNote, { color: muted }]}>{t('homeCollection.couponConfirmed')}</Text>
-          ) : null}
-          {viewModel?.couponFailed ? (
-            <Text style={[styles.couponNote, { color: muted }]}>
-              {viewModel?.couponFailMessage || t('homeCollection.couponUnchecked')}
-            </Text>
-          ) : null}
+          <Text style={[styles.couponNote, { color: result && !result?.ok ? theme.colors.error : muted }]}>{couponNote}</Text>
+        </View>
 
-          {/* ── How to pay ── */}
-          <View style={[styles.cash, { borderColor: theme.colors.primary, backgroundColor: theme.colors.primaryContainer }]}>
-            <Icon name="cash" size={20} color={theme.colors.onPrimaryContainer} />
-            <View style={styles.flex}>
-              <Text style={[styles.cashTitle, { color: theme.colors.onSurface }]}>{t('homeCollection.cashToCollector')}</Text>
-              <Text style={[styles.cashHint, { color: muted }]}>{t('homeCollection.cashHint')}</Text>
-            </View>
+        {/* ── How to pay: cash at the door, for now the only way ── */}
+        <View style={[styles.card, styles.pay, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.payHead}>
+            <Icon name="cash" size={20} color={ink} />
+            <Text style={[styles.payTitle, { color: theme.colors.onSurface }]}>{t('homeCollection.cashAtDoor')}</Text>
           </View>
-          <Text style={[styles.soon, { color: muted }]}>{t('homeCollection.paymentSoon')}</Text>
-        </DetailCard>
+          <Text style={[styles.payHint, { color: muted }]}>
+            {`${t('homeCollection.cashHint')} ${t('homeCollection.paymentSoon')}`}
+          </Text>
+        </View>
+
+        {/* ── A note for the collector, only when wanted ── */}
+        {isNoteOpen ? (
+          <CustomInput
+            label={`${t('homeCollection.noteForCollector')} (${t('homeCollection.optional')})`}
+            value={viewModel?.note ?? ''}
+            onChangeText={viewModel.setNote}
+            placeholder={t('homeCollection.notePlaceholder')}
+            leftIcon="note-text-outline"
+            multiline
+            numberOfLines={2}
+            autoFocus={!viewModel?.note}
+            compact
+          />
+        ) : (
+          <Pressable
+            onPress={() => setIsNoteOpen(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.addNote, { opacity: pressed ? 0.7 : 1 }]}
+          >
+            <Icon name="plus" size={16} color={ink} />
+            <Text style={[styles.addNoteText, { color: ink }]}>
+              {t('homeCollection.noteForCollector')}
+              <Text style={[styles.addNoteOptional, { color: muted }]}>{` (${t('homeCollection.optional')})`}</Text>
+            </Text>
+          </Pressable>
+        )}
       </ScrollView>
     );
   },
@@ -179,100 +212,119 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  strong: {
+    fontFamily: fontFamilies.semibold,
+  },
   form: {
     paddingHorizontal: 16,
     paddingBottom: 20,
     gap: 12,
   },
-  reviewRow: {
+  card: {
+    borderRadius: 18,
+    ...cardOutline,
+  },
+  visit: {
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+  },
+  visitRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    paddingVertical: 10,
+  },
+  divided: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 9,
   },
-  reviewLabel: {
+  visitTitle: {
     fontFamily: fontFamilies.regular,
-    fontSize: 11.5,
+    fontSize: 14,
   },
-  reviewValue: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 13,
-    marginTop: 2,
+  visitDetail: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 1,
   },
   change: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 12.5,
+    paddingVertical: 8,
   },
-  note: {
-    marginTop: 8,
+  changeText: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 13,
+  },
+  bill: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 8,
   },
   priceLine: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
-    paddingVertical: 4,
   },
   priceLabel: {
     flex: 1,
     fontFamily: fontFamilies.regular,
-    fontSize: 13,
+    fontSize: 13.5,
   },
   priceValue: {
     fontFamily: fontFamilies.medium,
-    fontSize: 13,
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginTop: 6,
-  },
-  totalText: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 15,
+    fontSize: 13.5,
   },
   couponRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 6,
   },
+  // Level with the field's outline, which starts under the label riding on it.
   apply: {
-    borderRadius: 12,
+    borderRadius: 10,
     marginTop: 6,
     marginBottom: 0,
   },
   couponNote: {
     fontFamily: fontFamilies.regular,
-    fontSize: 12.5,
-    marginTop: 4,
+    fontSize: 12,
+    lineHeight: 17,
   },
-  cash: {
+  pay: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 6,
+  },
+  payHead: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderWidth: 1.5,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginTop: 12,
   },
-  cashTitle: {
+  payTitle: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 14,
+  },
+  payHint: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    paddingLeft: 30,
+  },
+  addNote: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 4,
+  },
+  addNoteText: {
     fontFamily: fontFamilies.semibold,
     fontSize: 13.5,
   },
-  cashHint: {
+  addNoteOptional: {
     fontFamily: fontFamilies.regular,
-    fontSize: 12,
-    marginTop: 1,
-  },
-  soon: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 11.5,
-    marginTop: 6,
   },
 });
 

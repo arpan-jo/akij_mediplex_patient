@@ -1,16 +1,22 @@
-import React, { memo } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import React, { memo, ReactNode } from 'react';
+import { Linking, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { CollectorJob, formatTaka, fromISODate } from '@app/core';
-import { fontFamilies } from '@app/ui';
-import { formatRecordTime } from '../patient/reports/reportsUi';
-import { collectorStatusLabel, directionsUrl, isWaitingForDesk, slotText, whoOf } from './collectorUi';
+import { cardOutline, fontFamilies } from '@app/ui';
+import { collectorStatusLabel, jobClock, whoOf } from './collectorUi';
 
-/** Green for done, amber for a missed day, the brand colour while it is going. */
+/** Green for done, amber for a missed day or a wait. [ink, tint] per theme. */
 export const COLLECTOR_DONE = { light: ['#1B8A4B', '#E6F6EC'], dark: ['#6FD3A0', '#173126'] } as const;
 export const COLLECTOR_WARN = { light: ['#8A5A00', '#FEF3E0'], dark: ['#F5C26B', '#3A2E14'] } as const;
+/** Captions and glass on the deep-teal blocks (the jobs header, the handover summary) — the same on both themes. */
+export const COLLECTOR_HERO = {
+  muted: '#B5F1F4',
+  glass: 'rgba(255,255,255,0.08)',
+  glassStrong: 'rgba(255,255,255,0.12)',
+  track: 'rgba(255,255,255,0.28)',
+} as const;
 
 /** Opens a phone link; a phone that cannot is told nothing — the button only offers. */
 export const openLink = (url: string) => {
@@ -18,42 +24,71 @@ export const openLink = (url: string) => {
   Linking.openURL(url).catch((error: any) => console.log('open link error ==>', error?.message));
 };
 
+/** A white card holding a run of rows, a hairline between them. */
+export const JobListCard = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => {
+  const theme = useTheme();
+  return <View style={[styles.card, { backgroundColor: theme.colors.surface }, style]}>{children}</View>;
+};
+
 interface CollectorJobRowProps {
   job: CollectorJob;
   months: string[];
   /** Past its day and still not visited. */
   missed?: boolean;
-  /** A collected one: a tick, when, the bill, and whether it waits for handover. */
+  /** A collected one: when, the bill, and whether it waits for handover. */
   done?: boolean;
+  /** Not the first row of its card: a hairline above it. */
+  divided?: boolean;
   onOpen: (job: CollectorJob) => void;
 }
 
 /**
- * One job on the collector's list, as the portal's row: the day, who, where
- * it stands, the time and area, fasting and how it is paid — with a call and
- * the way there while it is still to visit.
+ * One job on the collector's list: the time in a box (the slot's start, or
+ * when it was collected), who, then the area, the tests and how it is paid —
+ * or, once collected, the bill and whether it still waits for handover. The
+ * whole row opens the job.
  */
-export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobRow({ job, months, missed, done, onOpen }) {
+export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobRow({
+  job,
+  months,
+  missed,
+  done,
+  divided,
+  onOpen,
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const muted = theme.colors.onSurfaceVariant;
   const [doneInk, doneTint] = theme.dark ? COLLECTOR_DONE.dark : COLLECTOR_DONE.light;
   const [warnInk, warnTint] = theme.dark ? COLLECTOR_WARN.dark : COLLECTOR_WARN.light;
   const onTheWay = job?.status === 'on_the_way';
-  const waiting = isWaitingForDesk(job);
-  const date = job?.visitDate ? fromISODate(job.visitDate) : null;
-  // As the portal says it: a cash order reads "Cash ৳…", anything else "Paid".
-  const paid = job?.paymentMethod === 'cash' ? `${t('collector.cash')} ${formatTaka(job?.amount)}` : t('collector.paid');
-  const doneLine = done
-    ? [
-        job?.collectedAt ? t('collector.collectedAt', { time: formatRecordTime(job?.collectedAt) }) : '',
-        job?.billCode ? `${t('collector.bill')} ${job?.billCode}` : '',
-        job?.status === 'collected' && !job?.handoverAt ? t('collector.toHandOver') : '',
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : '';
-  const route = !done && !waiting ? directionsUrl(job) : '';
+  const time = jobClock(job, done);
+  const visit = !done && job?.visitDate ? fromISODate(job.visitDate) : null;
+  // A visit with no booked slot (the patient's own window) shows its day instead.
+  const date = !time && visit ? visit : null;
+  // A job going or waiting from another day than today says which day, or "8:00 AM" reads as today's.
+  // A missed one has the day in its heading already.
+  const otherDay =
+    time && visit && !missed && visit.toDateString() !== new Date().toDateString()
+      ? `${visit.getDate()} ${months?.[visit.getMonth()] ?? ''}`.trim()
+      : '';
+  const plain = !done && !missed && !onTheWay;
+  const boxInk = done ? doneInk : missed ? warnInk : onTheWay ? theme.colors.onPrimaryContainer : theme.colors.onSurface;
+  const boxTint = done ? doneTint : missed ? warnTint : onTheWay ? theme.colors.primaryContainer : theme.colors.surfaceVariant;
+  const tests = job?.tests?.length ?? 0;
+  // As the portal says it: a cash order shows its amount, anything else "Paid".
+  const pay = job?.paymentMethod === 'cash' ? t('collector.cashAmount', { amount: formatTaka(job?.amount) }) : t('collector.paid');
+  const handoverDue = !!done && job?.status === 'collected' && !job?.handoverAt;
+  const doneState = !done
+    ? ''
+    : job?.status === 'collected'
+      ? job?.handoverAt
+        ? t('collector.handedOverShort')
+        : ''
+      : collectorStatusLabel(job, t);
+  const meta = done
+    ? [job?.billCode ? `${t('collector.bill')} ${job.billCode}` : '', doneState].filter(Boolean).join(' · ')
+    : [otherDay, job?.zoneName, tests ? t('collector.testCount', { count: tests }) : '', pay].filter(Boolean).join(' · ');
 
   return (
     <Pressable
@@ -61,87 +96,44 @@ export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobR
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.row,
-        {
-          backgroundColor: theme.colors.surface,
-          borderColor: onTheWay ? theme.colors.primary : 'transparent',
-          opacity: pressed ? 0.92 : 1,
-        },
+        divided ? { borderTopWidth: 1, borderTopColor: theme.colors.outlineVariant } : null,
+        { backgroundColor: pressed ? theme.colors.surfaceVariant : 'transparent' },
       ]}
     >
-      {done ? (
-        <View style={[styles.badge, { backgroundColor: doneTint }]}>
-          <Icon name="check" size={20} color={doneInk} />
-        </View>
-      ) : (
-        <View
-          style={[
-            styles.badge,
-            {
-              backgroundColor: onTheWay ? theme.colors.primary : missed ? warnTint : theme.colors.primaryContainer,
-            },
-          ]}
-        >
-          <Text style={[styles.badgeDay, { color: onTheWay ? theme.colors.onPrimary : missed ? warnInk : theme.colors.onPrimaryContainer }]}>
-            {date ? date.getDate() : '—'}
+      <View style={[styles.timeBox, { backgroundColor: boxTint }]}>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.time, { color: boxInk }]}>
+          {time ? time.clock : date ? String(date.getDate()) : '—'}
+        </Text>
+        {time || date ? (
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.part, { color: plain ? muted : boxInk }]}>
+            {time ? t(`collector.dayPart.${time.part}`) : months?.[date?.getMonth() ?? 0] ?? ''}
           </Text>
-          <Text style={[styles.badgeMonth, { color: onTheWay ? theme.colors.onPrimary : missed ? warnInk : muted }]}>
-            {date ? months?.[date.getMonth()] ?? '' : ''}
-          </Text>
-        </View>
-      )}
-      <View style={styles.flex}>
-        <View style={styles.titleRow}>
-          <Text numberOfLines={1} style={[styles.who, { color: theme.colors.onSurface }]}>
-            {whoOf(job)}
-          </Text>
-        </View>
-        <View style={styles.metaRow}>
-          <View style={[styles.pill, { backgroundColor: done ? doneTint : waiting ? warnTint : theme.colors.primaryContainer }]}>
-            <Text style={[styles.pillText, { color: done ? doneInk : waiting ? warnInk : theme.colors.onPrimaryContainer }]}>
-              {collectorStatusLabel(job, t)}
-            </Text>
-          </View>
-          {job?.slot ? (
-            <View style={styles.inline}>
-              <Icon name="clock-outline" size={12} color={muted} />
-              <Text style={[styles.meta, { color: muted }]}>{slotText(job?.slot)}</Text>
-            </View>
-          ) : null}
-          {job?.zoneName ? (
-            <View style={styles.inline}>
-              <Icon name="map-marker-outline" size={12} color={muted} />
-              <Text style={[styles.meta, { color: muted }]}>{job?.zoneName}</Text>
-            </View>
-          ) : null}
-          {!done && (job?.fasting?.length ?? 0) > 0 ? (
-            <Text style={[styles.meta, styles.strong, { color: warnInk }]}>{t('collector.fasting')}</Text>
-          ) : null}
-          {!done ? <Text style={[styles.meta, styles.strong, { color: muted }]}>{paid}</Text> : null}
-        </View>
-        {doneLine ? <Text style={[styles.meta, { color: muted }]}>{doneLine}</Text> : null}
+        ) : null}
       </View>
-      {job?.phone ? (
-        <Pressable
-          onPress={() => openLink(`tel:${job.phone}`)}
-          hitSlop={6}
-          accessibilityRole="button"
-          accessibilityLabel={t('collector.call')}
-          style={[styles.iconButton, { backgroundColor: doneTint }]}
+      <View style={styles.flex}>
+        <Text
+          numberOfLines={1}
+          style={[styles.who, { color: theme.colors.onSurface, fontFamily: onTheWay ? fontFamilies.bold : fontFamilies.semibold }]}
         >
-          <Icon name="phone" size={18} color={doneInk} />
-        </Pressable>
-      ) : null}
-      {route ? (
-        <Pressable
-          onPress={() => openLink(route)}
-          hitSlop={6}
-          accessibilityRole="button"
-          accessibilityLabel={t('collector.navigate')}
-          style={[styles.iconButton, { backgroundColor: theme.colors.primaryContainer }]}
-        >
-          <Icon name="navigation-variant-outline" size={18} color={theme.colors.onPrimaryContainer} />
-        </Pressable>
-      ) : null}
+          {whoOf(job)}
+        </Text>
+        {meta || handoverDue ? (
+          <Text numberOfLines={2} style={[styles.meta, { color: muted }]}>
+            {meta}
+            {handoverDue ? (
+              <Text style={[styles.meta, styles.strong, { color: warnInk }]}>
+                {`${meta ? ' · ' : ''}${t('collector.toHandOver')}`}
+              </Text>
+            ) : null}
+          </Text>
+        ) : null}
+        {!done && (job?.fasting?.length ?? 0) > 0 ? (
+          <View style={[styles.chip, { backgroundColor: warnTint }]}>
+            <Text style={[styles.chipText, { color: warnInk }]}>{t('collector.fasting')}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Icon name="chevron-forward" size={18} color={muted} />
     </Pressable>
   );
 });
@@ -149,74 +141,54 @@ export const CollectorJobRow = memo<CollectorJobRowProps>(function CollectorJobR
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
+    gap: 3,
+  },
+  card: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    ...cardOutline,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    padding: 12,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  badge: {
-    width: 46,
-    height: 50,
-    borderRadius: 12,
+  timeBox: {
+    width: 52,
+    borderRadius: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 2,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  badgeDay: {
+  time: {
     fontFamily: fontFamilies.bold,
-    fontSize: 17,
+    fontSize: 14,
   },
-  badgeMonth: {
-    fontFamily: fontFamilies.medium,
+  part: {
+    fontFamily: fontFamilies.regular,
     fontSize: 10.5,
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   who: {
-    flex: 1,
-    fontFamily: fontFamilies.semibold,
     fontSize: 14.5,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    columnGap: 8,
-    rowGap: 3,
-    marginTop: 4,
-  },
-  inline: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  pill: {
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  pillText: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 11,
   },
   meta: {
     fontFamily: fontFamilies.regular,
-    fontSize: 12,
+    fontSize: 12.5,
   },
   strong: {
     fontFamily: fontFamilies.semibold,
   },
-  iconButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
+  chip: {
+    alignSelf: 'flex-start',
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+  },
+  chipText: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 11,
   },
 });
 

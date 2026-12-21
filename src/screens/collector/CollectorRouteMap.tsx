@@ -1,12 +1,12 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { CollectorJob, LatLng, RoadRoute, geocodeAddress, roadRoute } from '@app/core';
-import { CustomButton, fontFamilies } from '@app/ui';
+import { cardOutline, fontFamilies, useAppTheme } from '@app/ui';
 import LiveMap, { LiveMapPoint } from '../../components/LiveMap';
 import { kmBetween } from '../patient/homeCollection/labOrderUi';
-import { DetailCard } from '../patient/reports/RecordDetail';
+import CollectorButton from './CollectorButton';
 import { COLLECTOR_WARN, openLink } from './CollectorJobRow';
 import { whoOf } from './collectorUi';
 
@@ -94,17 +94,21 @@ export const useJobRoute = (job: CollectorJob | null, here: LatLng | null) => {
   return { home, approximate: !pinned && !!found, road, km, mins };
 };
 
-/** The job's route card — the map, how long and how far, and Google Maps. */
+/**
+ * On the way: the map from here to the home, how long and how far, Google
+ * Maps, and the patient with a call button.
+ */
 export const CollectorRouteMap = memo<{ job: CollectorJob; here: LatLng | null; mapsUrl: string }>(function CollectorRouteMap({
   job,
   here,
   mapsUrl,
 }) {
-  const theme = useTheme();
+  const theme = useAppTheme();
   const { t } = useTranslation();
   const muted = theme.colors.onSurfaceVariant;
   const [warnInk] = theme.dark ? COLLECTOR_WARN.dark : COLLECTOR_WARN.light;
   const route = useJobRoute(job, here);
+  const address = [job?.address, job?.landmark].filter(Boolean).join(', ');
   const points: LiveMapPoint[] = [
     ...(here ? [{ lat: here.lat, lng: here.lng, label: t('map.you'), tone: 'emerald' as const, kind: 'collector' as const }] : []),
     ...(route?.home
@@ -113,14 +117,15 @@ export const CollectorRouteMap = memo<{ job: CollectorJob; here: LatLng | null; 
   ];
 
   return (
-    <DetailCard>
+    <>
       <View>
         <LiveMap
           points={points}
           line={!!(here && route?.home)}
           route={route?.road?.path ?? null}
           showRecenter={points.length > 0}
-          height={280}
+          height={300}
+          style={styles.map}
         />
         {!here ? (
           <View style={[styles.overlay, { backgroundColor: theme.colors.surface }]}>
@@ -128,45 +133,75 @@ export const CollectorRouteMap = memo<{ job: CollectorJob; here: LatLng | null; 
           </View>
         ) : null}
       </View>
-      {/* The figures above a full-width button: beside it, "km away · by road" was squeezed onto 2–3 lines. */}
-      <View style={styles.foot}>
-        {route?.km !== null && route?.km !== undefined ? (
-          <View>
-            <Text style={[styles.mins, { color: theme.colors.onSurface }]}>
-              {t('collector.minutesShort', { count: route?.mins ?? 1 })}
+      <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
+        {/* Beside each other where there is room; on a phone the button wraps under the figures, full width. */}
+        <View style={styles.top}>
+          <View style={styles.figures}>
+            {route?.km !== null && route?.km !== undefined ? (
+              <>
+                <Text style={[styles.mins, { color: theme.colors.onSurface }]}>
+                  {`~${t('collector.minutesShort', { count: route?.mins ?? 1 })}`}
+                </Text>
+                <Text style={[styles.meta, { color: muted }]}>
+                  {`${t('collector.kmAway', { km: route.km < 10 ? route.km.toFixed(1) : Math.round(route.km) })}${
+                    route?.road ? ` · ${t('collector.byRoad')}` : ''
+                  }`}
+                </Text>
+                {route?.approximate ? (
+                  <Text style={[styles.meta, { color: warnInk }]}>{t('collector.approxHome')}</Text>
+                ) : null}
+              </>
+            ) : (
+              <Text style={[styles.meta, { color: muted }]}>
+                {route?.home ? t('collector.findingPosition') : t('collector.noPatientPin')}
+              </Text>
+            )}
+          </View>
+          {mapsUrl ? (
+            <CollectorButton
+              tone="tonal"
+              size="sm"
+              icon="google-maps"
+              label={t('collector.openGoogleMaps')}
+              onPress={() => openLink(mapsUrl)}
+              style={styles.mapsButton}
+            />
+          ) : null}
+        </View>
+        <View style={[styles.patient, { borderTopColor: theme.colors.outlineVariant }]}>
+          <View style={styles.flex}>
+            <Text numberOfLines={1} style={[styles.name, { color: theme.colors.onSurface }]}>
+              {job?.patientName || job?.orderCode || '—'}
             </Text>
-            <Text style={[styles.meta, { color: muted }]}>
-              {`${t('collector.kmAway', { km: route.km < 10 ? route.km.toFixed(1) : Math.round(route.km) })}${
-                route?.road ? ` · ${t('collector.byRoad')}` : ''
-              }`}
-            </Text>
-            {route?.approximate ? (
-              <Text style={[styles.meta, { color: warnInk }]}>{t('collector.approxHome')}</Text>
+            {address ? (
+              <Text numberOfLines={2} style={[styles.meta, { color: muted }]}>
+                {address}
+              </Text>
             ) : null}
           </View>
-        ) : (
-          <Text style={[styles.meta, { color: muted }]}>
-            {route?.home ? t('collector.findingPosition') : t('collector.noPatientPin')}
-          </Text>
-        )}
-        {mapsUrl ? (
-          <CustomButton
-            mode="contained-tonal"
-            icon="google-maps"
-            onPress={() => openLink(mapsUrl)}
-            buttonColor={theme.colors.primaryContainer}
-            textColor={theme.colors.onPrimaryContainer}
-            style={styles.mapsButton}
-          >
-            {t('collector.openGoogleMaps')}
-          </CustomButton>
-        ) : null}
+          {job?.phone ? (
+            <CollectorButton
+              tone="outline"
+              icon="phone-outline"
+              label={t('collector.call')}
+              onPress={() => openLink(`tel:${job.phone}`)}
+              style={styles.callButton}
+            />
+          ) : null}
+        </View>
       </View>
-    </DetailCard>
+    </>
   );
 });
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+    gap: 2,
+  },
+  map: {
+    borderRadius: 18,
+  },
   overlay: {
     position: 'absolute',
     top: 10,
@@ -182,21 +217,48 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     textAlign: 'center',
   },
-  foot: {
+  card: {
+    borderRadius: 18,
+    padding: 14,
     gap: 10,
-    marginTop: 12,
+    ...cardOutline,
+  },
+  top: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+  },
+  figures: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 150,
+    gap: 2,
   },
   mapsButton: {
-    borderRadius: 12,
-    marginVertical: 0,
+    flexGrow: 1,
   },
   mins: {
     fontFamily: fontFamilies.bold,
-    fontSize: 19,
+    fontSize: 20,
   },
   meta: {
     fontFamily: fontFamilies.regular,
     fontSize: 12.5,
+  },
+  patient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+  },
+  name: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 14.5,
+  },
+  callButton: {
+    width: 130,
   },
 });
 

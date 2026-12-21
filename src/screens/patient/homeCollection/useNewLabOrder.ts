@@ -20,6 +20,7 @@ import {
   useStores,
 } from '@app/core';
 import {
+  ADDRESS_LABELS,
   AddressLabel,
   BOOKING_LIMITS,
   BOOKING_TEST_PAGE,
@@ -27,6 +28,7 @@ import {
   bookingFee,
   couponKey,
   isLastTestPage,
+  lastHomeAddress,
   slotLabel,
   zoneAt,
 } from './labOrderUi';
@@ -113,6 +115,8 @@ export const useNewLabOrder = () => {
   const [isLocating, setIsLocating] = useState(false);
   /** A word on the location — why it failed, or that it is outside every area; null for none. */
   const [locationNote, setLocationNote] = useState<string | null>(null);
+  /** The account's orders, for "use the last address". */
+  const [pastOrders, setPastOrders] = useState<LabOrder[]>([]);
 
   // ── When ──
   const [date, setDate] = useState(todayISO);
@@ -162,6 +166,16 @@ export const useNewLabOrder = () => {
     };
   }, []);
 
+  // The past orders, read once for "use the last address" — only a shortcut, so a failed read
+  // just leaves it out: the patient types the address, as on the portal.
+  useEffect(() => {
+    LabOrderRepository.getMyOrders()
+      .then(rows => {
+        if (isMountedRef.current) setPastOrders(rows ?? []);
+      })
+      .catch((e: any) => console.log('getMyLabOrders (last address) error ==>', e?.message));
+  }, []);
+
   const loadProfiles = useCallback(() => {
     setProfilesError(null);
     PatientRepository.getAllProfiles()
@@ -179,6 +193,16 @@ export const useNewLabOrder = () => {
   useEffect(() => {
     loadProfiles();
   }, [loadProfiles]);
+
+  /**
+   * The profiles read again — back from adding a family member, so the new one can be
+   * chosen. The patient the booking is for stays chosen even if the list comes back in
+   * another order (the first one is only the default).
+   */
+  const refreshProfiles = useCallback(() => {
+    if (activeReg) setRegId(previous => previous ?? activeReg);
+    loadProfiles();
+  }, [activeReg, loadProfiles]);
 
   // The search goes out once the typing pauses.
   useEffect(() => {
@@ -390,6 +414,35 @@ export const useNewLabOrder = () => {
     if (picked?.available) setSlot(picked);
   }, []);
 
+  const lastAddress = useMemo(() => lastHomeAddress(pastOrders, activeReg), [pastOrders, activeReg]);
+
+  /**
+   * "Use the last address": the last home visit's house and road, landmark, kind of place and
+   * pin, and its area while that is still open. All of it stays the patient's to change, and
+   * "Use my location" may replace the words as its own lookup's. The mobile number is left as is.
+   */
+  const fillLastAddress = useCallback(() => {
+    if (!lastAddress) return;
+    const text = String(lastAddress?.address ?? '').slice(0, BOOKING_LIMITS.address);
+    const mark = String(lastAddress?.landmark ?? '').slice(0, BOOKING_LIMITS.landmark);
+    setAddressText(text);
+    setLandmarkText(mark);
+    autoFilledRef.current = { address: text, landmark: mark };
+    const label = ADDRESS_LABELS.find(item => item === lastAddress?.addressLabel);
+    if (label) setAddressLabel(label);
+    const lat = lastAddress?.lat ?? null;
+    const lng = lastAddress?.lng ?? null;
+    // The pin goes with the address: an older order without one clears a pin placed before, or the
+    // collector's map would point at a place the words do not describe.
+    setCoords(lat !== null && lng !== null && (lat !== 0 || lng !== 0) ? { lat, lng } : null);
+    const area = (zones ?? []).find(row => row?.zoneId === lastAddress?.zoneId);
+    if (area?.status === 'active') {
+      setZoneId(area?.zoneId ?? null);
+      setSlot(null);
+    }
+    setLocationNote(null);
+  }, [lastAddress, zones]);
+
   const setAddress = useCallback((text: string) => setAddressText(String(text ?? '').slice(0, BOOKING_LIMITS.address)), []);
   const setLandmark = useCallback((text: string) => setLandmarkText(String(text ?? '').slice(0, BOOKING_LIMITS.landmark)), []);
   const setPhone = useCallback((text: string) => setPhoneText(String(text ?? '').slice(0, BOOKING_LIMITS.phone)), []);
@@ -572,6 +625,7 @@ export const useNewLabOrder = () => {
     /** Read, and not one profile can book — the account has no patient profile yet. */
     hasNoProfile: profilesLoaded && !(profiles?.length ?? 0),
     retryProfiles: loadProfiles,
+    refreshProfiles,
     activeReg,
     activeProfile,
     pickProfile,
@@ -612,6 +666,8 @@ export const useNewLabOrder = () => {
     isLocating,
     locationNote,
     locate,
+    lastAddress,
+    fillLastAddress,
     // time
     date,
     pickDate,

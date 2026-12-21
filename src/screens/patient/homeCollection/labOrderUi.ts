@@ -1,11 +1,13 @@
 /** How Home Collection reads on screen — the list, an order, and the booking. */
 import {
   HomeCollectionZone,
+  LAB_ORDER_STEPS,
   LabOrder,
   LabOrderEvent,
   LabOrderStepKey,
   LabOrderTrack,
   LabTestItem,
+  labOrderStepIndex,
   to12Hour,
   toISODate,
 } from '@app/core';
@@ -44,6 +46,23 @@ export const STEP_LABEL_KEY: Record<LabOrderStepKey, string> = {
   report_ready: 'homeCollection.status.reportReady',
 };
 
+/** What comes next on the order's line, said ahead ("The sample reaches the lab") — none after the report. */
+export const NEXT_STEP_KEY: Partial<Record<LabOrderStepKey, string>> = {
+  assigned: 'homeCollection.next.assigned',
+  on_the_way: 'homeCollection.next.onTheWay',
+  arrived: 'homeCollection.next.arrived',
+  collected: 'homeCollection.next.collected',
+  in_lab: 'homeCollection.next.inLab',
+  report_ready: 'homeCollection.next.reportReady',
+};
+
+/** "Next: The sample reaches the lab" — '' on the last step, a cancelled order, or a status the app does not know. */
+export const nextStepText = (order: LabOrder | null | undefined, t: (key: string, options?: any) => string): string => {
+  const now = labOrderStepIndex(order);
+  const key = now >= 0 ? NEXT_STEP_KEY[LAB_ORDER_STEPS[now + 1]?.key as LabOrderStepKey] : undefined;
+  return key ? t('homeCollection.nextStep', { label: t(key) }) : '';
+};
+
 /** Where the order stands: on the way reads "arrived" once the collector is at the door; an unknown status as sent. */
 export const statusLabel = (order: LabOrder | null | undefined, t: (key: string) => string): string => {
   if (order?.status === 'on_the_way' && order?.arrivedAt) return t('homeCollection.status.arrived');
@@ -70,6 +89,95 @@ export const orderNumber = (order: LabOrder | null | undefined): string =>
 /** Where the collector goes, as the portal writes it: address, landmark, zone. */
 export const orderAddress = (order: LabOrder | null | undefined): string =>
   [order?.address, order?.landmark, order?.zoneName].filter(Boolean).join(', ');
+
+/**
+ * The visit day, short: "Today, 21 Dec", "Tomorrow, 22 Dec", "24 Dec" — with
+ * the year only when it is not this year's. '' without a valid 'YYYY-MM-DD'.
+ */
+export const visitDay = (
+  iso: string | null | undefined,
+  months: string[],
+  t: (key: string) => string,
+  now = new Date(),
+): string => {
+  const text = String(iso ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+  const [year, month, day] = text.split('-').map(Number);
+  const short = `${day} ${months?.[(month ?? 1) - 1] ?? ''}`.trim();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (text === toISODate(now)) return `${t('homeCollection.today')}, ${short}`;
+  if (text === toISODate(tomorrow)) return `${t('homeCollection.tomorrow')}, ${short}`;
+  return year === now.getFullYear() ? short : `${short} ${year}`;
+};
+
+/**
+ * The visit time, short enough for a tile: "9:00–9:30 AM" for a booked slot
+ * (the period once when both ends share it), a fixed window as `slotLabel`
+ * words it, anything else as sent.
+ */
+export const slotShort = (value: string | null | undefined, t: (key: string) => string): string => {
+  const match = /^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(String(value ?? ''));
+  // A fixed window ("08:00-11:00") reads by its name, as everywhere else.
+  if (!match || LAB_ORDER_SLOTS.some(slot => slot?.value === value)) return slotLabel(value, t);
+  const [from, to] = [to12Hour(match[1]), to12Hour(match[2])];
+  const [fromTime, fromPeriod] = from.split(' ');
+  const [, toPeriod] = to.split(' ');
+  return fromPeriod && fromPeriod === toPeriod ? `${fromTime}–${to}` : `${from}–${to}`;
+};
+
+/** Before the sample is taken — the steps that change by the minute, and the cash still owed at the door. */
+export const isLabOrderMoving = (order?: { status?: string } | null): boolean =>
+  ['requested', 'confirmed', 'assigned', 'on_the_way'].includes(order?.status ?? '');
+
+/** How near the door an order is, for putting the most pressing one first. */
+const URGENCY: Record<string, number> = { on_the_way: 0, assigned: 1, confirmed: 2, requested: 3 };
+
+/** Whole days between a 'YYYY-MM-DD' visit and today, either way; far off when there is none. */
+const daysFromToday = (iso: string | null | undefined, now: Date): number => {
+  const text = String(iso ?? '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return Number.MAX_SAFE_INTEGER;
+  const [year, month, day] = text.split('-').map(Number);
+  const visit = Date.UTC(year, (month ?? 1) - 1, day ?? 1);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.abs(Math.round((visit - today) / 86_400_000));
+};
+
+/** A visit day already gone and nothing done on the order today — one the server was never told to close. */
+const isLeftOpen = (order: LabOrder | null | undefined, now: Date): boolean => {
+  const today = toISODate(now);
+  const day = String(order?.preferredDate ?? '').slice(0, 10);
+  const touched = String(order?.updatedAt ?? '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && day < today && touched < today;
+};
+
+/**
+ * What Home re-reads for every few seconds: before the sample, not left open
+ * from a past day, and due now — the collector on the way, or the visit day
+ * come. A booking days ahead changes too seldom to poll for; Home still reads
+ * it whenever it is opened.
+ */
+export const isLabOrderLive = (order: LabOrder | null | undefined, now = new Date()): boolean => {
+  if (!isLabOrderMoving(order) || isLeftOpen(order, now)) return false;
+  if (order?.status === 'on_the_way') return true;
+  const day = String(order?.preferredDate ?? '').slice(0, 10);
+  return !/^\d{4}-\d{2}-\d{2}$/.test(day) || day <= toISODate(now);
+};
+
+/**
+ * The going order Home shows: an order left open from a past day only when
+ * there is no other; then the collector on the way first, then accepted, then
+ * waiting for one; within each, the visit nearest today, then the one at the door.
+ */
+export const pickHomeOrder = (orders: LabOrder[] | null | undefined, now = new Date()): LabOrder | null =>
+  [...(orders ?? [])].sort((a, b) => {
+    const stale = Number(isLeftOpen(a, now)) - Number(isLeftOpen(b, now));
+    if (stale) return stale;
+    const rank = (URGENCY[a?.status ?? ''] ?? 9) - (URGENCY[b?.status ?? ''] ?? 9);
+    if (rank) return rank;
+    const near = daysFromToday(a?.preferredDate, now) - daysFromToday(b?.preferredDate, now);
+    if (near) return near;
+    return Number(!!b?.arrivedAt) - Number(!!a?.arrivedAt);
+  })[0] ?? null;
 
 /** The days an order can move to — today and the four after it, as the portal offers. */
 export const RESCHEDULE_DAY_COUNT = 5;
@@ -148,10 +256,21 @@ export const ACTIVITY_LABEL_KEY: Record<string, string> = {
   handover: 'homeCollection.event.handover',
 };
 
-/** The order's activity the patient sees, oldest first as the backend sends it. */
-export const activityEvents = (order: LabOrder | null | undefined): LabOrderEvent[] =>
-  (order?.events ?? []).filter(event => !!ACTIVITY_LABEL_KEY[event?.eventType ?? '']);
-
+/**
+ * The order's activity the patient sees, oldest first as the backend sends it —
+ * one line for the same thing in the same minute (a handover writes one per
+ * tube or deposit, which read as the same line twice).
+ */
+export const activityEvents = (order: LabOrder | null | undefined): LabOrderEvent[] => {
+  const seen = new Set<string>();
+  return (order?.events ?? []).filter(event => {
+    if (!ACTIVITY_LABEL_KEY[event?.eventType ?? '']) return false;
+    const key = `${event?.eventType ?? ''}|${String(event?.createdAt ?? '').slice(0, 16)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 /** Tests the booking asks for at a time, as the portal pages its list. */
 export const BOOKING_TEST_PAGE = 20;
@@ -165,6 +284,18 @@ export const BOOKING_LIMITS = { address: 500, landmark: 200, phone: 30, coupon: 
 
 export const ADDRESS_LABELS = ['home', 'office', 'other'] as const;
 export type AddressLabel = (typeof ADDRESS_LABELS)[number];
+
+/**
+ * Where the last home visit went — this patient's newest order with an address, else the
+ * account's — for the booking's one-tap "use the last address". The app's own shortcut: the
+ * portal asks for the address afresh each time.
+ */
+export const lastHomeAddress = (orders: LabOrder[] | null | undefined, regId: number | null | undefined): LabOrder | null => {
+  const rows = (orders ?? []).filter(order => order?.collectionType !== 'hospital' && !!order?.address?.trim());
+  const newest = (list: LabOrder[]) =>
+    list.reduce<LabOrder | null>((best, order) => ((order?.orderId ?? 0) > (best?.orderId ?? 0) ? order : best), null);
+  return newest(rows.filter(order => order?.patientRegistrationId === regId)) ?? newest(rows);
+};
 
 /**
  * The last page of the test list, as the portal decides it: a short page, or a

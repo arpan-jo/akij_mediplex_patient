@@ -2,6 +2,7 @@ import { CollectorJob, CollectorJobs } from '@app/core';
 import {
   alertIds,
   byCollectedDay,
+  clockOf,
   collectorStatusLabel,
   ageOf,
   cashProblem,
@@ -17,9 +18,12 @@ import {
   slotText,
   tubeColour,
   tubeSummary,
+  jobClock,
+  visitBlocks,
   visitsAhead,
   whatsappUrl,
   whoOf,
+  visitDayText,
 } from './collectorUi';
 
 // The real date helpers, without loading the whole core (its stores need native storage).
@@ -95,6 +99,36 @@ describe("the collector's day", () => {
       [7, 'tomorrow'],
       [8, 'noDate'],
     ]);
+  });
+
+  it('heads each group once, and each day apart among the missed and later ones', () => {
+    const rows = [
+      { job: job({ orderId: 1, visitDate: '2026-12-01' }), group: 'today' as const },
+      { job: job({ orderId: 2, visitDate: '2026-12-01' }), group: 'today' as const },
+      { job: job({ orderId: 3, visitDate: '2026-12-04' }), group: 'later' as const },
+      { job: job({ orderId: 4, visitDate: '2026-12-04' }), group: 'later' as const },
+      { job: job({ orderId: 5, visitDate: '2026-12-05' }), group: 'later' as const },
+    ];
+    expect(visitBlocks(rows).map(block => [block.group, block.day, block.jobs.map(row => row.orderId)])).toEqual([
+      ['today', '', [1, 2]],
+      ['later', '2026-12-04', [3, 4]],
+      ['later', '2026-12-05', [5]],
+    ]);
+    expect(visitBlocks(null)).toEqual([]);
+  });
+
+  it('reads a row time from the slot, or from the collection for a done one', () => {
+    expect(clockOf('09:05')).toEqual({ clock: '9:05', part: 'morning' });
+    expect(clockOf('12:30')).toEqual({ clock: '12:30', part: 'noon' });
+    expect(clockOf('16:00')).toEqual({ clock: '4:00', part: 'afternoon' });
+    expect(clockOf('18:45')).toEqual({ clock: '6:45', part: 'evening' });
+    expect(clockOf('21:00')).toEqual({ clock: '9:00', part: 'night' });
+    expect(clockOf('00:15')).toEqual({ clock: '12:15', part: 'lateNight' });
+    expect(clockOf('after lunch')).toBeNull();
+    expect(jobClock(job({ slot: '15:00-16:00' }))).toEqual({ clock: '3:00', part: 'afternoon' });
+    expect(jobClock(job({ slot: 'after lunch' }))).toBeNull();
+    expect(jobClock(job({ collectedAt: '2026-12-01T08:02:00' }), true)).toEqual({ clock: '8:02', part: 'morning' });
+    expect(jobClock(job({ collectedAt: '' }), true)).toBeNull();
   });
 
   it('keeps new jobs (not accepted) apart, and splits the collected ones by day', () => {
@@ -235,5 +269,19 @@ describe('byCollectedDay', () => {
 
   it('is empty for nothing', () => {
     expect(byCollectedDay(null, months, words)).toEqual([]);
+  });
+});
+
+describe('visitDayText', () => {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const words = { today: 'Today', tomorrow: 'Tomorrow' };
+  it('says today and tomorrow in words — across a month end too — and any other day in full', () => {
+    expect(visitDayText('2026-12-21', months, words, '2026-12-21')).toBe('Today');
+    expect(visitDayText('2026-12-22', months, words, '2026-12-21')).toBe('Tomorrow');
+    expect(visitDayText('2027-01-01', months, words, '2026-12-31')).toBe('Tomorrow');
+    expect(visitDayText('2026-12-20', months, words, '2026-12-21')).toBe('Dec 20, 2026');
+    expect(visitDayText('2026-12-21T09:00:00', months, words, '2026-12-21')).toBe('Today');
+    expect(visitDayText(null, months, words, '2026-12-21')).toBe('');
+    expect(visitDayText(undefined, months, words)).toBe('');
   });
 });

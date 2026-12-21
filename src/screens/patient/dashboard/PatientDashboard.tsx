@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
   AppointmentSummary,
+  LabOrder,
   TrackerPerson,
   dayPeriod,
   formatTaka,
@@ -34,6 +35,9 @@ import { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { TAB_BAR_CLEARANCE } from '../../../navigation/tabBarLayout';
 import TodayMedicinesPanel, { TodayMedicinesSummary } from '../myPrescriptions/TodayMedicinesPanel';
 import TodayQueueCard from '../appointments/TodayQueueCard';
+import HomeCollectionHomeCard from '../homeCollection/HomeCollectionHomeCard';
+import { isLabOrderLive } from '../homeCollection/labOrderUi';
+import { useLabOrders } from '../homeCollection/useLabOrders';
 import { useTodayQueue } from '../appointments/useTodayQueue';
 import { trackerCardOf } from '../tracker/trackerUi';
 import { useTrackerPeople } from '../tracker/useTrackerPeople';
@@ -49,6 +53,9 @@ import {
 import NextAppointmentCard from './NextAppointmentCard';
 import { useDashboard } from './useDashboard';
 import VisitTrackerCard from './VisitTrackerCard';
+
+/** No promo cards on Home at present — see `primaries`. */
+const NO_PROMOS: PromoItem[] = [];
 
 /** A heading over one part of the page, with an optional link at its end. */
 const SectionTitle = ({ children, action, onAction }: { children: string; action?: string; onAction?: () => void }) => {
@@ -109,6 +116,8 @@ export const PatientDashboard = observer(() => {
           };
   const queue = useTodayQueue();
   const tracker = useTrackerPeople();
+  // Home collections still going, for their card; re-read often only while the collector's steps move.
+  const labOrders = useLabOrders(undefined, isLabOrderLive);
   useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
 
   /** Everything this page opens lives on the main navigator, the tabs among it. */
@@ -225,11 +234,22 @@ export const PatientDashboard = observer(() => {
     },
     [main, openTracker, trackerPeople],
   );
-  // HOME-COLLECTION-OFF (2026-12-08): the "Order lab test" card below is off.
-  // const openHomeCollection = useCallback(
-  //   () => main()?.navigate?.('HomeCollection', { screen: 'HomeCollectionList', pop: true }),
-  //   [main],
-  // );
+  const openHomeCollection = useCallback(
+    () => main()?.navigate?.('HomeCollection', { screen: 'HomeCollectionList', pop: true }),
+    [main],
+  );
+  // The order itself, over the list — as its notification opens it: Back leads to the orders.
+  const openLabOrder = useCallback(
+    (order: LabOrder) => {
+      if (!order?.orderId) return;
+      main()?.navigate?.('HomeCollection', {
+        screen: 'LabOrderDetail',
+        params: { orderId: order?.orderId, order },
+        initial: false,
+      });
+    },
+    [main],
+  );
   const openProfile = useCallback(
     () =>
       main()?.navigate?.('MainTabs', {
@@ -330,27 +350,25 @@ export const PatientDashboard = observer(() => {
       },
       { key: 'vitals', label: t('dashboard.vitals'), hint: t('dashboard.vitalsHint'), icon: 'heart-pulse', tone: 'pink', onPress: openVitals },
       { key: 'reports', label: t('dashboard.reports'), hint: t('dashboard.reportsHint'), icon: 'file-chart-outline', tone: 'amber', onPress: openReports },
+      // Tests at home: a row of its own under the four, to the orders and "new order" (as in More).
+      {
+        key: 'homeCollection',
+        label: t('dashboard.orderLabTest'),
+        hint: t('dashboard.orderLabTestHint'),
+        icon: 'flask-outline',
+        tone: 'green',
+        wide: true,
+        onPress: openHomeCollection,
+      },
     ],
-    [t, openMessages, openPrescriptions, openVitals, openReports],
+    [t, openMessages, openPrescriptions, openVitals, openReports, openHomeCollection],
   );
 
-  // Cards on a wash above the shortcuts: none while Home Collection is off.
-  // Booking is not one of them: the next-appointment card, the header's
-  // search and the Find Doctors tab already lead there.
-  const primaries: PromoItem[] = useMemo(
-    () => [
-      // HOME-COLLECTION-OFF (2026-12-08): not offered until Home Collection goes to the client.
-      // {
-      //   key: 'labTest',
-      //   label: t('dashboard.orderLabTest'),
-      //   hint: t('dashboard.orderLabTestHint'),
-      //   icon: 'home-plus-outline',
-      //   wash: 'teal',
-      //   onPress: openHomeCollection,
-      // },
-    ],
-    [],
-  );
+  // Cards on a wash above the shortcuts: none. Home Collection is the wide
+  // shortcut, and its card while an order is going. Booking is not one of
+  // them either: the next-appointment card, the header's search and the Find
+  // Doctors tab already lead there.
+  const primaries: PromoItem[] = NO_PROMOS;
 
   // A visit going on puts the tracker's coloured card first; at rest it is a
   // calm card after the next appointment.
@@ -376,7 +394,8 @@ export const PatientDashboard = observer(() => {
     viewModel.refresh();
     queue.refresh();
     tracker.reload();
-  }, [viewModel, queue, tracker]);
+    labOrders.refresh();
+  }, [viewModel, queue, tracker, labOrders]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -457,6 +476,12 @@ export const PatientDashboard = observer(() => {
         >
           {/* While a visit is going on, where it stands comes first. */}
           {trackerLive ? trackerCard : null}
+          {/* A home collection going: where it stands and the door code, until it is done. */}
+          <HomeCollectionHomeCard
+            orders={labOrders?.active ?? []}
+            onOpenOrder={openLabOrder}
+            onOpenAll={openHomeCollection}
+          />
           {/* Today's tokens, when there is a visit today — as the portal puts them up top. */}
           <TodayQueueCard entries={queue.entries} style={styles.queue} />
           <QuickActions primaries={primaries} items={shortcuts} />

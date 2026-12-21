@@ -386,6 +386,9 @@ describe('LabOrderRepository', () => {
         orderCode: 'HC-2611-000007',
         status: 'report_ready',
         landmark: ' Near the mosque ',
+        addressLabel: 'Office',
+        lat: 23.8069,
+        lng: '90.3687',
         zoneId: 3,
         zoneName: 'Mirpur',
         slotId: 12,
@@ -404,6 +407,9 @@ describe('LabOrderRepository', () => {
     expect(full).toMatchObject({
       orderCode: 'HC-2611-000007',
       landmark: 'Near the mosque',
+      addressLabel: 'office',
+      lat: 23.8069,
+      lng: 90.3687,
       zoneId: 3,
       zoneName: 'Mirpur',
       slotId: 12,
@@ -413,7 +419,17 @@ describe('LabOrderRepository', () => {
       rating: 4,
       ratingComment: 'Quick',
     });
-    expect(bare).toMatchObject({ orderCode: '', rating: 0, zoneId: 0, slotId: 0, billCode: '', rxFileId: '' });
+    expect(bare).toMatchObject({
+      orderCode: '',
+      rating: 0,
+      zoneId: 0,
+      slotId: 0,
+      billCode: '',
+      rxFileId: '',
+      addressLabel: '',
+      lat: null,
+      lng: null,
+    });
   });
 
   it('reads a day of slots, leaving the zone out when there is none', async () => {
