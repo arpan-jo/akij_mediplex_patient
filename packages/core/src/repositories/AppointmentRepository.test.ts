@@ -155,4 +155,18 @@ describe('AppointmentRepository.getAppointments', () => {
 
     expect(appointments.map(item => item.locationName)).toEqual(['Mirpur Branch', '', '']);
   });
+
+  it("keeps the doctor's employee id and account, which the doctor's photo url needs", async () => {
+    request.mockResolvedValueOnce([
+      { appointmentId: 1, status: 'pending', doctorEmployeeId: 23248, accountId: 30409 },
+      { appointmentId: 2, status: 'pending', doctorEmployeeId: null },
+    ]);
+
+    const appointments = await AppointmentRepository.getAppointments();
+
+    expect(appointments.map(item => [item.doctorEmployeeId, item.accountId])).toEqual([
+      [23248, 30409],
+      [0, 0],
+    ]);
+  });
 });

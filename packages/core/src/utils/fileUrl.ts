@@ -25,6 +25,24 @@ export const getFileUrl = (blobName?: string | null): string => {
 };
 
 /**
+ * A doctor's photo, as the web portal's `doctorPhotoSrc` builds it: from SME storage by the
+ * doctor's employee id and account, where mgm-front uploads it. '' when the doctor has no photo;
+ * the stored-blob url when the employee id or the account is unknown.
+ */
+export const getDoctorPhotoUrl = (
+  photo?: string | null,
+  employeeId?: number | null,
+  accountId?: number | null,
+): string => {
+  if (!String(photo ?? '').trim()) return '';
+  if (!employeeId || !accountId) return getFileUrl(photo);
+
+  return `${API_URL}${ENDPOINTS.doctorPhoto}?type=doctor&accountId=${encodeURIComponent(
+    String(accountId),
+  )}&refId=${encodeURIComponent(String(employeeId))}`;
+};
+
+/**
  * The bearer header for one of our file urls, and nothing for any other host.
  *
  * Stored files do not ask for it today (it is sent so a download made through

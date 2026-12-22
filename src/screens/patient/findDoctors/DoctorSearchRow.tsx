@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { getFileUrl, PortalDoctor, stripHonorific } from '@app/core';
+import { getDoctorPhotoUrl, PortalDoctor, stripHonorific } from '@app/core';
 import { CustomAvatar, fontFamilies } from '@app/ui';
 import { AVAILABLE_COLOR, taka } from './DoctorListItem';
 import { splitOnMatch } from './doctorText';
@@ -54,7 +54,7 @@ export const DoctorSearchRow = memo<DoctorSearchRowProps>(function DoctorSearchR
 
   const handleOpen = useCallback(() => onOpen(doctor), [onOpen, doctor]);
 
-  const photoUri = getFileUrl(doctor?.photoUrl);
+  const photoUri = getDoctorPhotoUrl(doctor?.photoUrl, doctor?.employeeId, doctor?.accountId);
   // "Dr. Ahsan Habib" would give every doctor the same initials.
   const initialsFrom = stripHonorific(doctor?.fullName) || doctor?.fullName || '?';
   const isAvailable = Boolean(doctor?.isAvailable);

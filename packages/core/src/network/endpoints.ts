@@ -24,6 +24,11 @@ export const ENDPOINTS = {
   fileUpload: '/hms/FileUpload/upload',
   /** Serves a stored blob. Anonymous, so the url needs no token. */
   fileDownload: '/hms/FileUpload/download',
+  /**
+   * A doctor's photo, by `type=doctor&accountId=&refId=<employeeId>`. No login. Doctor photos are
+   * uploaded through mgm-front into SME storage, so `fileDownload` does not have them (web 3a1522a0).
+   */
+  doctorPhoto: '/sme/Document/EcomImage',
   // ── Find Doctors: the patient portal's doctor directory ────────────────────
   portalDoctorsSearch: '/hms/portal/doctors/SearchDoctors',
   portalDoctorById: '/hms/portal/doctors/GetDoctorById',

@@ -4,7 +4,7 @@ import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
-  getFileUrl,
+  getDoctorPhotoUrl,
   groupThousands,
   PortalDoctor,
   stripHonorific,
@@ -114,7 +114,7 @@ export const DoctorListItem = memo<DoctorListItemProps>(
 
     const handleOpen = useCallback(() => onOpen(doctor), [onOpen, doctor]);
 
-    const photoUri = getFileUrl(doctor?.photoUrl);
+    const photoUri = getDoctorPhotoUrl(doctor?.photoUrl, doctor?.employeeId, doctor?.accountId);
     // "Dr. Ahsan Habib" would give every doctor the same initials.
     const initialsFrom = stripHonorific(doctor?.fullName) || doctor?.fullName || '?';
     const isAvailable = Boolean(doctor?.isAvailable);

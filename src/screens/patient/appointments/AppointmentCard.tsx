@@ -6,7 +6,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
   AppointmentSummary,
   formatLongDate,
-  getFileUrl,
+  getDoctorPhotoUrl,
   groupThousands,
   stripHonorific,
   to12Hour,
@@ -74,7 +74,11 @@ export const AppointmentCard = memo<AppointmentCardProps>(function AppointmentCa
 
   const tone = statusTone(appointment?.status, theme.dark);
   const type = appointmentType(appointment?.type);
-  const photoUri = getFileUrl(appointment?.doctorPhotoUrl);
+  const photoUri = getDoctorPhotoUrl(
+    appointment?.doctorPhotoUrl,
+    appointment?.doctorEmployeeId,
+    appointment?.accountId,
+  );
   const name = doctorDisplayName(appointment?.doctorName) || t('appointments.doctor');
   const fee = appointment?.fee ?? 0;
 
