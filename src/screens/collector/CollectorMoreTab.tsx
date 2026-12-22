@@ -7,7 +7,7 @@ import { CollectorMe } from '@app/core';
 import { cardOutline, CustomDialog, fontFamilies, useAppTheme } from '@app/ui';
 import { withAlpha } from '../../components/ai/aiPalette';
 import { useSignOut } from '../../hooks/useSignOut';
-import { MenuGrid, PATIENT_MENU, useOpenMenuItem } from '../common/more/moreMenu';
+import { GENERAL_MENU, MenuGrid, PATIENT_MENU, useOpenMenuItem } from '../common/more/moreMenu';
 import { DashboardTone, useTone } from '../patient/dashboard/DashboardTiles';
 import { DutyTrack } from './CollectorHeaders';
 import { COLLECTOR_DONE } from './CollectorJobRow';
@@ -21,6 +21,9 @@ interface CollectorMoreTabProps {
   showPatientMenu: boolean;
   onTogglePatientMenu: () => void;
 }
+
+/** The patient More's Settings entry (theme, language): a collector has no other way in. */
+const SETTINGS_ITEM = GENERAL_MENU.find(item => item?.name === 'Settings');
 
 /** A row of the "General" list: a tinted icon, its words, a chevron. */
 const MenuRow = ({
@@ -66,9 +69,9 @@ const MenuRow = ({
 };
 
 /**
- * The collector's "More": who they are, the duty switch, their profile, the
- * patient's own menu folded away behind one row (the portal's "Show patient
- * menu"), and Logout. The four tabs stay as they are while it is open.
+ * The collector's "More": who they are, the duty switch, their profile,
+ * Settings, the patient's own menu folded away behind one row (the portal's
+ * "Show patient menu"), and Logout. The four tabs stay as they are while it is open.
  */
 export const CollectorMoreTab = memo<CollectorMoreTabProps>(function CollectorMoreTab({
   me,
@@ -163,6 +166,14 @@ export const CollectorMoreTab = memo<CollectorMoreTabProps>(function CollectorMo
 
       <Text style={[styles.section, { color: theme.colors.onSurface }]}>{t('more.sectionGeneral')}</Text>
       <MenuRow icon="person-outline" tone="brand" title={t('more.profile')} onPress={onOpenProfile} />
+      {SETTINGS_ITEM ? (
+        <MenuRow
+          icon={SETTINGS_ITEM.icon}
+          tone={SETTINGS_ITEM.tone}
+          title={t(SETTINGS_ITEM.labelKey)}
+          onPress={() => openItem(SETTINGS_ITEM)}
+        />
+      ) : null}
       <MenuRow
         icon="swap-horizontal-outline"
         tone="pink"

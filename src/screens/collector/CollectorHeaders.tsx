@@ -176,7 +176,7 @@ export const CollectorTabHeader = memo<{ title: string; subtitle?: string }>(fun
           </Text>
         ) : null}
       </View>
-      {/* As on every screen header in the app: the collector has no Settings to change it in. */}
+      {/* As on every screen header in the app. */}
       <LanguagePill />
     </View>
   );
