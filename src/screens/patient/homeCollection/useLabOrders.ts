@@ -15,8 +15,14 @@ export const LAB_ORDERS_POLL_MS = 10_000;
  *
  * `followOrderId`: one order's screen — the timer runs only while that order is
  * still going. There is no single-order read; the portal also reads the list.
+ *
+ * `pollWhile`: which orders keep the timer going — every one still going by
+ * default; Home asks only while the collector's steps move by the minute.
  */
-export const useLabOrders = (followOrderId?: number) => {
+export const useLabOrders = (
+  followOrderId?: number,
+  pollWhile: (order: LabOrder) => boolean = isActiveLabOrder,
+) => {
   const [orders, setOrders] = useState<LabOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -72,7 +78,7 @@ export const useLabOrders = (followOrderId?: number) => {
     useCallback(() => {
       let timer: ReturnType<typeof setInterval> | null = null;
       const stillGoing = () => {
-        if (!followOrderId) return ordersRef.current.some(order => isActiveLabOrder(order));
+        if (!followOrderId) return ordersRef.current.some(order => pollWhile(order));
         const row = ordersRef.current.find(order => order?.orderId === followOrderId);
         // Not read yet (the first read failed): keep trying — the screen shows the list's copy meanwhile.
         return row ? isActiveLabOrder(row) : !hasLoadedRef.current;
@@ -103,7 +109,7 @@ export const useLabOrders = (followOrderId?: number) => {
         stop();
         subscription?.remove?.();
       };
-    }, [load, followOrderId]),
+    }, [load, followOrderId, pollWhile]),
   );
 
   /**

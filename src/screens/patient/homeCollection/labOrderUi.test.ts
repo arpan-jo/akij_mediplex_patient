@@ -3,20 +3,32 @@ import {
   ACTIVITY_LABEL_KEY,
   activityEvents,
   bdInstant,
+  isLabOrderLive,
+  isLabOrderMoving,
   kmBetween,
+  lastHomeAddress,
+  nextStepText,
   orderAddress,
   orderNumber,
   orderTitle,
+  pickHomeOrder,
   rescheduleDays,
   slotLabel,
   slotReason,
+  slotShort,
   statusLabel,
   trackView,
+  visitDay,
   zoneAt,
 } from './labOrderUi';
 
-// The real date helper, without loading the whole core (its stores need native storage).
-jest.mock('@app/core', () => jest.requireActual('../../../../packages/core/src/utils/format'));
+// The real date helpers and order steps, without loading the whole core (its stores need
+// native storage) or the network layer behind the repository.
+jest.mock('../../../../packages/core/src/network/apiRequest', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock('@app/core', () => ({
+  ...jest.requireActual('../../../../packages/core/src/utils/format'),
+  ...jest.requireActual('../../../../packages/core/src/repositories/LabOrderRepository'),
+}));
 
 const t = (key: string) => key.split('.').pop() ?? key;
 
@@ -170,6 +182,39 @@ describe('the activity list', () => {
       'rated',
     ]);
   });
+
+  it('shows the same thing in the same minute once', () => {
+    const at = (eventId: number, eventType: string, createdAt: string) =>
+      ({ eventId, actorType: 'collector', eventType, status: '', note: '', createdAt });
+    const events = activityEvents(
+      order({
+        events: [
+          at(1, 'rescheduled', '2026-12-21T12:39:10'),
+          at(2, 'rescheduled', '2026-12-21T12:40:02'),
+          at(3, 'handover', '2026-12-21T13:13:05.1234567'),
+          at(4, 'handover', '2026-12-21T13:13:40'),
+          at(5, 'bill', '2026-12-21T13:13:41'),
+        ],
+      }),
+    );
+    // Two moves a minute apart are two lines; one handover written twice is one.
+    expect(events.map(event => event.eventId)).toEqual([1, 2, 3, 5]);
+  });
+});
+
+describe('nextStepText', () => {
+  const say = (key: string, options?: any) => (options?.label ? `next:${options.label}` : key.split('.').pop() ?? key);
+  it('says the step after the one the order is on, and nothing after the report', () => {
+    expect(nextStepText(order({ status: 'requested' }), say)).toBe('next:assigned');
+    expect(nextStepText(order({ status: 'on_the_way' }), say)).toBe('next:arrived');
+    // At the door, the next thing is the sample.
+    expect(nextStepText(order({ status: 'on_the_way', arrivedAt: '2026-12-21 13:02:00' }), say)).toBe('next:collected');
+    expect(nextStepText(order({ status: 'collected' }), say)).toBe('next:inLab');
+    expect(nextStepText(order({ status: 'in_lab' }), say)).toBe('next:reportReady');
+    expect(nextStepText(order({ status: 'report_ready' }), say)).toBe('');
+    expect(nextStepText(order({ status: 'cancelled' }), say)).toBe('');
+    expect(nextStepText(null, say)).toBe('');
+  });
 });
 
 describe('zoneAt', () => {
@@ -190,5 +235,97 @@ describe('zoneAt', () => {
     expect(zoneAt([mirpur, uttara], { lat: 23.7, lng: 90.4 })).toEqual({ zone: null, mapped: true });
     expect(zoneAt([unmapped, soon], { lat: 23.81, lng: 90.37 })).toEqual({ zone: null, mapped: false });
     expect(zoneAt([], null)).toEqual({ zone: null, mapped: false });
+  });
+});
+
+describe('visitDay / slotShort', () => {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const now = new Date(2026, 11, 31, 10, 0);
+
+  it('says today and tomorrow, adds the year only for another year, and nothing without a date', () => {
+    expect(visitDay('2026-12-31', months, t, now)).toBe('today, 31 Dec');
+    expect(visitDay('2027-01-01', months, t, now)).toBe('tomorrow, 1 Jan');
+    expect(visitDay('2026-12-24', months, t, now)).toBe('24 Dec');
+    expect(visitDay('2027-01-05', months, t, now)).toBe('5 Jan 2027');
+    expect(visitDay('', months, t, now)).toBe('');
+    expect(visitDay(undefined, months, t, now)).toBe('');
+  });
+
+  it('writes a booked slot short, the period once when both ends share it', () => {
+    expect(slotShort('09:00-09:30', t)).toBe('9:00–9:30 AM');
+    expect(slotShort('11:30-12:00', t)).toBe('11:30 AM–12:00 PM');
+    expect(slotShort('08:00-11:00', t)).toBe(slotLabel('08:00-11:00', t));
+    expect(slotShort('', t)).toBe('');
+  });
+});
+
+describe('Home card order', () => {
+  it('re-reads often only before the sample is taken', () => {
+    expect(['requested', 'confirmed', 'assigned', 'on_the_way'].every(status => isLabOrderMoving({ status }))).toBe(true);
+    expect(['collected', 'in_lab', 'report_ready', 'completed', 'cancelled', ''].some(status => isLabOrderMoving({ status }))).toBe(false);
+    expect(isLabOrderMoving(null)).toBe(false);
+  });
+
+  it('puts an order left open last, then the collector on the way, the visit nearest today, the one at the door', () => {
+    const now = new Date(2026, 11, 21, 12, 0);
+    const rows = [
+      order({ orderId: 1, status: 'in_lab', preferredDate: '2026-12-01' }),
+      order({ orderId: 2, status: 'requested', preferredDate: '2026-12-20' }),
+      order({ orderId: 3, status: 'assigned', preferredDate: '2026-12-23' }),
+      order({ orderId: 4, status: 'assigned', preferredDate: '2026-12-22' }),
+    ];
+    expect(pickHomeOrder(rows, now)?.orderId).toBe(4);
+    // An old order left "at the door" does not hide today's collector on the way.
+    const onTheWay = [
+      order({ orderId: 5, status: 'on_the_way', preferredDate: '2026-12-02', arrivedAt: '2026-12-02 08:20:00' }),
+      order({ orderId: 6, status: 'on_the_way', preferredDate: '2026-12-21' }),
+    ];
+    expect(pickHomeOrder([...rows, ...onTheWay], now)?.orderId).toBe(6);
+    const today = [order({ orderId: 7, status: 'on_the_way', preferredDate: '2026-12-21', arrivedAt: '2026-12-21 11:50:00' })];
+    expect(pickHomeOrder([...onTheWay, ...today], now)?.orderId).toBe(7);
+    // An order left open from a past day comes after today's, whatever its step…
+    const booked = order({ orderId: 8, status: 'confirmed', preferredDate: '2026-12-21' });
+    expect(pickHomeOrder([onTheWay[0], booked], now)?.orderId).toBe(8);
+    // …unless something was done on it today (a late visit), and it shows when it is the only one.
+    const lateVisit = order({ ...onTheWay[0], orderId: 9, updatedAt: '2026-12-21T09:15:00' });
+    expect(pickHomeOrder([booked, lateVisit], now)?.orderId).toBe(9);
+    expect(pickHomeOrder([onTheWay[0]], now)?.orderId).toBe(5);
+    // Home re-reads only for an order that can change by the minute.
+    expect([booked, lateVisit, onTheWay[1]].every(row => isLabOrderLive(row, now))).toBe(true);
+    expect(isLabOrderLive(onTheWay[0], now)).toBe(false);
+    expect(isLabOrderLive(rows[0], now)).toBe(false);
+    expect(isLabOrderLive(null, now)).toBe(false);
+    // A booking days ahead is not polled for — unless its collector has already set off.
+    expect(isLabOrderLive(rows[2], now)).toBe(false);
+    expect(isLabOrderLive(order({ orderId: 10, status: 'requested', preferredDate: '2026-12-25' }), now)).toBe(false);
+    expect(isLabOrderLive(order({ orderId: 11, status: 'on_the_way', preferredDate: '2026-12-22' }), now)).toBe(true);
+    expect(pickHomeOrder([], now)).toBeNull();
+    expect(pickHomeOrder(undefined, now)).toBeNull();
+  });
+});
+
+describe('lastHomeAddress', () => {
+  const rows = [
+    order({ orderId: 4, patientRegistrationId: 7, collectionType: 'home', address: 'Old flat, Road 2' }),
+    order({ orderId: 9, patientRegistrationId: 7, collectionType: 'home', address: 'House 12, Road 5' }),
+    order({ orderId: 11, patientRegistrationId: 7, collectionType: 'hospital', address: 'Hospital desk' }),
+    order({ orderId: 12, patientRegistrationId: 7, collectionType: 'home', address: '   ' }),
+    order({ orderId: 10, patientRegistrationId: 8, collectionType: 'home', address: 'Mother, Dhanmondi' }),
+  ];
+
+  it("takes this patient's newest home address, not a hospital visit's or a blank one", () => {
+    expect(lastHomeAddress(rows, 7)?.orderId).toBe(9);
+    expect(lastHomeAddress(rows, 8)?.orderId).toBe(10);
+  });
+
+  it("falls back to the account's newest when this patient has none", () => {
+    expect(lastHomeAddress(rows, 99)?.orderId).toBe(10);
+    expect(lastHomeAddress(rows, null)?.orderId).toBe(10);
+  });
+
+  it('gives nothing when no order has an address', () => {
+    expect(lastHomeAddress([], 7)).toBeNull();
+    expect(lastHomeAddress(undefined, 7)).toBeNull();
+    expect(lastHomeAddress([rows[2], rows[3]], 7)).toBeNull();
   });
 });

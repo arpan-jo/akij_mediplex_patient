@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { AppointmentSummary, formatLongDate, getFileUrl, stripHonorific, to12Hour } from '@app/core';
+import { AppointmentSummary, formatLongDate, getDoctorPhotoUrl, stripHonorific, to12Hour } from '@app/core';
 import { CustomAvatar, cardOutline, fontFamilies, useAppTheme } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import { STATUS_LABEL_KEY, doctorDisplayName, statusTone } from '../appointments/appointmentUi';
@@ -101,7 +101,7 @@ export const NextAppointmentCard = memo<NextAppointmentCardProps>(function NextA
 
   const status = statusTone(next?.status, theme.dark);
   const name = doctorDisplayName(next?.doctorName) || t('dashboard.doctor');
-  const photo = getFileUrl(next?.doctorPhotoUrl ?? '');
+  const photo = getDoctorPhotoUrl(next?.doctorPhotoUrl, next?.doctorEmployeeId, next?.accountId);
   const role = next?.doctorSpecialty || next?.doctorDesignation || '';
 
   return (

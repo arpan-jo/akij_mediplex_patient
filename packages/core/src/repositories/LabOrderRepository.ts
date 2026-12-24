@@ -174,6 +174,11 @@ export interface LabOrder {
   address: string;
   /** A nearby place the collector can find; '' when none. */
   landmark: string;
+  /** home / office / other, as booked; '' when none. */
+  addressLabel: string;
+  /** The booking's own pin; null when none was taken. */
+  lat: number | null;
+  lng: number | null;
   /** The service zone booked; 0 / '' when none (an older order). */
   zoneId: number;
   zoneName: string;
@@ -383,6 +388,9 @@ export const toLabOrder = (raw: any): LabOrder => {
     collectionType: toText(raw?.collectionType).toLowerCase(),
     address: toBlock(raw?.address),
     landmark: toText(raw?.landmark),
+    addressLabel: toText(raw?.addressLabel).toLowerCase(),
+    lat: toNumberOrNull(raw?.lat),
+    lng: toNumberOrNull(raw?.lng),
     zoneId: toNumber(raw?.zoneId),
     zoneName: toText(raw?.zoneName),
     slotId: toNumber(raw?.slotId),

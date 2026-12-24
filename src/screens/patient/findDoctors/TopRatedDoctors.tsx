@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { getFileUrl, PortalDoctor, stripHonorific } from '@app/core';
+import { getDoctorPhotoUrl, PortalDoctor, stripHonorific } from '@app/core';
 import { CustomAvatar, fontFamilies } from '@app/ui';
 import { withAlpha } from '../../../components/ai/aiPalette';
 import { AVAILABLE_COLOR } from './DoctorListItem';
@@ -42,7 +42,7 @@ export const TopRatedDoctors = memo<TopRatedDoctorsProps>(function TopRatedDocto
         contentContainerStyle={styles.row}
       >
         {doctors?.map(doctor => {
-          const photoUri = getFileUrl(doctor?.photoUrl);
+          const photoUri = getDoctorPhotoUrl(doctor?.photoUrl, doctor?.employeeId, doctor?.accountId);
           const initialsFrom = stripHonorific(doctor?.fullName) || doctor?.fullName || '?';
           const sitsToday = doctor?.availableDays?.includes(today) ?? false;
           const experienceYears = doctor?.experienceYears ?? 0;

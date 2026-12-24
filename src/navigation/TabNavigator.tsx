@@ -38,14 +38,16 @@ export type TabParamList = {
   MoreTab: undefined;
 };
 
+/**
+ * A tab's icon: Ionicons names — outlined at rest, filled when the tab is open
+ * — or the drawn stethoscope, which Ionicons lacks.
+ */
+export type TabIconName = { outline: string; filled: string } | 'stethoscope';
+
 type TabConfig = {
   name: keyof TabParamList;
   titleKey: string;
-  /**
-   * Ionicons names — outlined at rest, filled when the tab is open — or the
-   * drawn stethoscope, which Ionicons lacks.
-   */
-  icon: { outline: string; filled: string } | 'stethoscope';
+  icon: TabIconName;
   component: React.ComponentType<any>;
   /**
    * A route with no button: the header avatar, the More tab, links and the
@@ -112,9 +114,11 @@ const Tab = createBottomTabNavigator<TabParamList>();
 
 interface TabItemProps {
   label: string;
-  icon: TabConfig['icon'];
+  icon: TabIconName;
   isFocused: boolean;
   onPress: () => void;
+  /** A count in the icon's corner — the collector's samples to hand over; none at 0. */
+  badge?: number;
 }
 
 /** Unselected tabs: a step darker than the theme's muted grey, so 11px labels read easily. */
@@ -122,7 +126,7 @@ const inactiveOf = (dark: boolean) => (dark ? '#A3A9BE' : '#55595C');
 
 const ICON_SIZE = 24;
 
-const TabIcon = ({ icon, filled, color }: { icon: TabConfig['icon']; filled: boolean; color: string }) =>
+const TabIcon = ({ icon, filled, color }: { icon: TabIconName; filled: boolean; color: string }) =>
   icon === 'stethoscope' ? (
     <StethoscopeIcon size={ICON_SIZE} color={color} filled={filled} />
   ) : (
@@ -130,7 +134,7 @@ const TabIcon = ({ icon, filled, color }: { icon: TabConfig['icon']; filled: boo
   );
 
 /** One tab: the icon sits on a soft teal pill that grows in when the tab opens. */
-const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
+export const TabItem = ({ label, icon, isFocused, onPress, badge = 0 }: TabItemProps) => {
   const theme = useTheme();
   const progress = useRef(new Animated.Value(isFocused ? 1 : 0)).current;
 
@@ -144,13 +148,14 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
 
   const inactive = inactiveOf(theme.dark);
   const tint = isFocused ? theme.colors.onPrimaryContainer : inactive;
+  const count = Number.isFinite(badge) && badge > 0 ? Math.floor(badge) : 0;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={isFocused ? { selected: true } : {}}
-      accessibilityLabel={label}
+      accessibilityLabel={count ? `${label}, ${count}` : label}
       hitSlop={4}
       android_ripple={{ color: 'transparent' }}
       style={styles.item}
@@ -169,6 +174,11 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
           ]}
         />
         <TabIcon icon={icon} filled={isFocused} color={tint} />
+        {count ? (
+          <View style={[styles.badge, { backgroundColor: theme.colors.error }]}>
+            <Text style={[styles.badgeText, { color: theme.colors.onError }]}>{count > 99 ? '99+' : count}</Text>
+          </View>
+        ) : null}
       </View>
       {/* On a 360dp phone "Appointments" is wider than its tab — the label
           shrinks a little rather than end in "…". */}
@@ -190,11 +200,8 @@ const TabItem = ({ label, icon, isFocused, onPress }: TabItemProps) => {
   );
 };
 
-const CustomTabBar = ({
-  state,
-  descriptors,
-  navigation,
-}: BottomTabBarProps) => {
+/** The floating card the tabs sit in — the patient's bar, and the collector's. */
+export const FloatingTabBar = ({ children }: { children: React.ReactNode }) => {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -209,6 +216,18 @@ const CustomTabBar = ({
         },
       ]}
     >
+      {children}
+    </View>
+  );
+};
+
+const CustomTabBar = ({
+  state,
+  descriptors,
+  navigation,
+}: BottomTabBarProps) => {
+  return (
+    <FloatingTabBar>
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const tab = TAB_BY_ROUTE[route.name];
@@ -238,7 +257,7 @@ const CustomTabBar = ({
           />
         );
       })}
-    </View>
+    </FloatingTabBar>
   );
 };
 
@@ -303,6 +322,22 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 11,
+  },
+  badge: {
+    position: 'absolute',
+    top: 0,
+    right: 8,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 10,
+    lineHeight: 13,
   },
 });
 

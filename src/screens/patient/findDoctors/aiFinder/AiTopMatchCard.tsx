@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { getFileUrl, PortalDoctor, stripHonorific } from '@app/core';
+import { getDoctorPhotoUrl, PortalDoctor, stripHonorific } from '@app/core';
 import { CustomAvatar, CustomButton, fontFamilies, useAppTheme } from '@app/ui';
 import { withAlpha } from '../../../../components/ai/aiPalette';
 import { AVAILABLE_COLOR, taka } from '../DoctorListItem';
@@ -32,7 +32,7 @@ export const AiTopMatchCard = memo<AiTopMatchCardProps>(function AiTopMatchCard(
 
   const handleOpen = useCallback(() => onOpen(doctor), [onOpen, doctor]);
 
-  const photoUri = getFileUrl(doctor?.photoUrl);
+  const photoUri = getDoctorPhotoUrl(doctor?.photoUrl, doctor?.employeeId, doctor?.accountId);
   const initialsFrom = stripHonorific(doctor?.fullName) || doctor?.fullName || '?';
   const experienceYears = doctor?.experienceYears ?? 0;
   const fee = doctor?.consultationFee ?? 0;

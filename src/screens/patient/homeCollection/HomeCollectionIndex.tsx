@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
@@ -8,28 +8,26 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { LabOrder } from '@app/core';
 import { cardOutline, fontFamilies, useAppTheme } from '@app/ui';
-import { aiPalette, withAlpha } from '../../../components/ai/aiPalette';
 import ScreenHeader from '../../../components/ScreenHeader';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import { HomeCollectionStackParamList } from '../../../navigation/HomeCollectionStackNavigator';
 import RecordState from '../reports/RecordState';
 import LabOrderCard from './LabOrderCard';
-import { orderNumber, orderTitle, statusLabel } from './labOrderUi';
 import { useLabOrders } from './useLabOrders';
 
-/** The portal's "how it works", step by step. */
-const HOW_IT_WORKS = [
-  { icon: 'clipboard-check-outline', titleKey: 'homeCollection.how.pickTitle', hintKey: 'homeCollection.how.pickHint' },
-  { icon: 'map-marker-outline', titleKey: 'homeCollection.how.whereTitle', hintKey: 'homeCollection.how.whereHint' },
-  { icon: 'truck-fast-outline', titleKey: 'homeCollection.how.comeTitle', hintKey: 'homeCollection.how.comeHint' },
-];
+/** The portal's "how it works", in three steps. */
+const HOW_IT_WORKS = ['homeCollection.how.pickTitle', 'homeCollection.how.whereTitle', 'homeCollection.how.comeTitle'];
+
+type OrdersTab = 'active' | 'past';
+
+/** Past orders shown before "show all" — as many as the portal lists. */
+export const PAST_PREVIEW = 6;
 
 /**
  * Home Collection — lab tests ordered online and collected at home, as the
- * portal runs it: book one, and follow each order from request to report.
- * Laid out for a phone: the booking on the brand wash, the three steps, then
- * the orders still with the hospital and the ones done with.
+ * portal runs it. A new booking from the header; the orders still going and
+ * the ones done with on two tabs; under the going ones, how it works.
  */
 export const HomeCollectionIndex = () => {
   const theme = useAppTheme();
@@ -40,9 +38,14 @@ export const HomeCollectionIndex = () => {
   const viewModel = useLabOrders();
   useFocusedStatusBar(theme.dark ? 'light-content' : 'dark-content');
 
-  const palette = aiPalette(theme);
-  const ink = palette.onGradient;
   const muted = theme.colors.onSurfaceVariant;
+  const active = viewModel?.active ?? [];
+  const past = viewModel?.past ?? [];
+  const total = viewModel?.orders?.length ?? 0;
+  // Until a tab is picked: the going orders, or the past ones when nothing is going.
+  const [picked, setPicked] = useState<OrdersTab | null>(null);
+  const [allPast, setAllPast] = useState(false);
+  const tab: OrdersTab = picked ?? (active.length || !past.length ? 'active' : 'past');
 
   const openNew = useCallback(() => navigation.navigate('NewLabOrder'), [navigation]);
   const openOrder = useCallback(
@@ -53,124 +56,140 @@ export const HomeCollectionIndex = () => {
     [navigation],
   );
 
-  const section = (titleKey: string, rows: LabOrder[], dim?: boolean) =>
-    rows.length ? (
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: dim ? muted : theme.colors.onSurface }]}>
-          {t(titleKey)}
-          <Text style={[styles.sectionCount, { color: muted }]}>{`  ${rows.length}`}</Text>
-        </Text>
-        {rows.map(order => (
-          <LabOrderCard key={order?.orderId} order={order} months={months} onOpen={openOrder} />
-        ))}
-      </View>
-    ) : null;
+  const tabs: { key: OrdersTab; label: string; count: number }[] = [
+    { key: 'active', label: t('homeCollection.tabActive'), count: active.length },
+    { key: 'past', label: t('homeCollection.tabPast'), count: past.length },
+  ];
+  const pastShown = allPast ? past : past.slice(0, PAST_PREVIEW);
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader title={t('homeCollection.title')} subtitle={t('homeCollection.subtitle')} leading="back" />
+      <ScreenHeader
+        title={t('homeCollection.title')}
+        subtitle={viewModel?.isLoading || viewModel?.error !== null ? t('homeCollection.subtitle') : t('homeCollection.orderCount', { count: total })}
+        leading="back"
+        right={
+          <Pressable
+            onPress={openNew}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.bookNew, { backgroundColor: theme.colors.primary, opacity: pressed ? 0.9 : 1 }]}
+          >
+            <Icon name="plus" size={15} color={theme.colors.onPrimary} />
+            <Text style={[styles.bookNewText, { color: theme.colors.onPrimary }]}>{t('homeCollection.newBooking')}</Text>
+          </Pressable>
+        }
+      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         refreshControl={
           <RefreshControl
-            refreshing={viewModel.isRefreshing}
-            onRefresh={viewModel.refresh}
+            refreshing={viewModel?.isRefreshing ?? false}
+            onRefresh={viewModel?.refresh}
             colors={[theme.colors.onPrimaryContainer]}
             tintColor={theme.colors.onPrimaryContainer}
             progressBackgroundColor={theme.colors.surface}
           />
         }
       >
-        {/* ── The order in progress, one tap away — the portal's "Track" ── */}
-        {viewModel?.active?.[0] ? (
-          <Pressable
-            onPress={() => openOrder(viewModel.active[0])}
-            accessibilityRole="button"
-            style={({ pressed }) => [
-              styles.current,
-              { backgroundColor: theme.colors.primaryContainer, opacity: pressed ? 0.9 : 1 },
-            ]}
-          >
-            <View style={[styles.currentDot, { backgroundColor: theme.colors.primary }]} />
-            <View style={styles.flex}>
-              <Text numberOfLines={1} style={[styles.currentStatus, { color: theme.colors.onSurface }]}>
-                {statusLabel(viewModel.active[0], t)}
-              </Text>
-              <Text numberOfLines={1} style={[styles.currentMeta, { color: muted }]}>
-                {[orderTitle(viewModel.active[0]) || t('homeCollection.prescriptionOrder'), orderNumber(viewModel.active[0])]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-            </View>
-            <Text style={[styles.currentAction, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.track')}</Text>
-            <Icon name="chevron-right" size={18} color={theme.colors.onPrimaryContainer} />
-          </Pressable>
-        ) : null}
-
-        {/* ── Book one ── */}
-        <View style={[styles.hero, { backgroundColor: palette.base, experimental_backgroundImage: palette.gradient }]}>
-          <View pointerEvents="none" style={[styles.ring, styles.ringLarge, { borderColor: ink }]} />
-          <View pointerEvents="none" style={[styles.ring, styles.ringSmall, { borderColor: ink }]} />
-          <View style={styles.heroTop}>
-            <View style={[styles.heroIcon, { backgroundColor: withAlpha(ink, 0.16) }]}>
-              <Icon name="home-heart" size={24} color={ink} />
-            </View>
-            <View style={styles.flex}>
-              <Text style={[styles.heroTitle, { color: ink }]}>{t('homeCollection.heroTitle')}</Text>
-              <Text style={[styles.heroHint, { color: withAlpha(ink, 0.82) }]}>{t('homeCollection.heroHint')}</Text>
-            </View>
-          </View>
-          <Pressable
-            onPress={openNew}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.heroButton, { backgroundColor: theme.colors.surface, opacity: pressed ? 0.9 : 1 }]}
-          >
-            <Icon name="plus" size={18} color={theme.colors.onPrimaryContainer} />
-            <Text style={[styles.heroButtonText, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.book')}</Text>
-          </Pressable>
-        </View>
-
-        {/* ── How it works ── */}
-        <View style={[styles.steps, { backgroundColor: theme.colors.surface }]}>
-          {HOW_IT_WORKS.map((step, index) => (
-            <View key={step?.titleKey} style={styles.stepRow}>
-              <View style={styles.stepRail}>
-                <View style={[styles.stepIcon, { backgroundColor: theme.colors.primaryContainer }]}>
-                  <Icon name={step?.icon} size={17} color={theme.colors.onPrimaryContainer} />
-                </View>
-                {index < HOW_IT_WORKS.length - 1 ? (
-                  <View style={[styles.stepLine, { backgroundColor: theme.colors.outlineVariant }]} />
-                ) : null}
-              </View>
-              <View style={[styles.flex, styles.stepText]}>
-                <Text style={[styles.stepTitle, { color: theme.colors.onSurface }]}>
-                  <Text style={{ color: theme.colors.onPrimaryContainer }}>{`${index + 1}. `}</Text>
-                  {t(step?.titleKey ?? '')}
-                </Text>
-                <Text style={[styles.stepHint, { color: muted }]}>{t(step?.hintKey ?? '')}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* ── The orders ── */}
-        {viewModel.isLoading ? (
+        {viewModel?.isLoading ? (
           <RecordState loading />
-        ) : viewModel.error !== null ? (
+        ) : viewModel?.error !== null ? (
           <RecordState
             isError
             title={t('homeCollection.loadFailed')}
-            hint={viewModel.error || t('reports.recordsLoadFailedHint')}
+            hint={viewModel?.error || t('reports.recordsLoadFailedHint')}
             actionLabel={t('reports.tryAgain')}
-            onAction={viewModel.retry}
+            onAction={viewModel?.retry}
           />
-        ) : !viewModel.orders.length ? (
-          <RecordState icon="flask-outline" title={t('homeCollection.emptyTitle')} hint={t('homeCollection.emptyHint')} />
         ) : (
           <>
-            {section('homeCollection.activeOrders', viewModel.active)}
-            {section('homeCollection.pastOrders', viewModel.past, true)}
+            {/* ── Going and past, as the portal's two lists ── */}
+            <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: theme.colors.surfaceVariant }]}>
+              {tabs.map(item => {
+                const selected = tab === item.key;
+                return (
+                  <Pressable
+                    key={item.key}
+                    onPress={() => setPicked(item.key)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    style={[styles.tab, selected ? [styles.tabSelected, { backgroundColor: theme.colors.surface }] : null]}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.tabText, { color: selected ? theme.colors.onSurface : muted }]}
+                    >
+                      {item.label}
+                    </Text>
+                    <View
+                      style={[
+                        styles.countBadge,
+                        { backgroundColor: selected ? theme.colors.primary : theme.colors.outlineVariant },
+                      ]}
+                    >
+                      <Text style={[styles.countText, { color: selected ? theme.colors.onPrimary : muted }]}>
+                        {item.count}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {tab === 'active' ? (
+              <>
+                {active.length ? (
+                  active.map(order => <LabOrderCard key={order?.orderId} order={order} months={months} onOpen={openOrder} />)
+                ) : (
+                  <RecordState
+                    icon="flask-outline"
+                    title={total ? t('homeCollection.noActive') : t('homeCollection.emptyTitle')}
+                    hint={t('homeCollection.emptyHint')}
+                    actionLabel={t('homeCollection.book')}
+                    actionIcon="plus"
+                    actionMode="contained"
+                    onAction={openNew}
+                  />
+                )}
+
+                {/* ── How it works ── */}
+                <View style={[styles.how, { backgroundColor: theme.colors.surface }]}>
+                  <Text style={[styles.howTitle, { color: theme.colors.onSurface }]}>{t('homeCollection.howTitle')}</Text>
+                  <View style={styles.howSteps}>
+                    {HOW_IT_WORKS.map((key, index) => (
+                      <View key={key} style={[styles.howStep, { backgroundColor: theme.colors.background }]}>
+                        <View style={[styles.howNumber, { backgroundColor: theme.colors.primaryContainer }]}>
+                          <Text style={[styles.howNumberText, { color: theme.colors.onPrimaryContainer }]}>{index + 1}</Text>
+                        </View>
+                        <Text style={[styles.howText, { color: theme.colors.onSurface }]}>{t(key)}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              </>
+            ) : past.length ? (
+              <>
+                {pastShown.map(order => (
+                  <LabOrderCard key={order?.orderId} order={order} months={months} onOpen={openOrder} />
+                ))}
+                {!allPast && past.length > PAST_PREVIEW ? (
+                  <Pressable
+                    onPress={() => setAllPast(true)}
+                    accessibilityRole="button"
+                    hitSlop={6}
+                    style={({ pressed }) => [styles.showAll, { opacity: pressed ? 0.7 : 1 }]}
+                  >
+                    <Text style={[styles.showAllText, { color: theme.colors.onPrimaryContainer }]}>
+                      {t('homeCollection.showAllOrders', { count: past.length })}
+                    </Text>
+                    <Icon name="chevron-down" size={18} color={theme.colors.onPrimaryContainer} />
+                  </Pressable>
+                ) : null}
+              </>
+            ) : (
+              <RecordState icon="history" title={t('homeCollection.noPast')} />
+            )}
           </>
         )}
       </ScrollView>
@@ -182,151 +201,108 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  flex: {
-    flex: 1,
-  },
   content: {
     paddingHorizontal: 16,
     paddingTop: 4,
     gap: 14,
+    flexGrow: 1,
   },
-  current: {
+  bookNew: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    gap: 4,
+    borderRadius: 12,
+    paddingLeft: 10,
+    paddingRight: 14,
+    paddingVertical: 8,
   },
-  currentDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-  },
-  currentStatus: {
+  bookNewText: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 14,
-  },
-  currentMeta: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 12,
-    marginTop: 1,
-  },
-  currentAction: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 13.5,
-  },
-  hero: {
-    borderRadius: 22,
-    padding: 16,
-    overflow: 'hidden',
-  },
-  ring: {
-    position: 'absolute',
-    borderWidth: 1.5,
-    opacity: 0.18,
-  },
-  ringLarge: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    top: -96,
-    right: -50,
-  },
-  ringSmall: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    bottom: -50,
-    right: 60,
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  heroIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroTitle: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 18,
-  },
-  heroHint: {
-    fontFamily: fontFamilies.regular,
     fontSize: 12.5,
-    marginTop: 2,
   },
-  heroButton: {
+  tabs: {
+    flexDirection: 'row',
+    borderRadius: 14,
+    padding: 4,
+    gap: 4,
+  },
+  tab: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderRadius: 14,
-    minHeight: 48,
-    marginTop: 16,
+    minHeight: 40,
+    borderRadius: 11,
   },
-  heroButtonText: {
+  tabSelected: {
+    boxShadow: '0px 1px 3px rgba(16, 24, 40, 0.12)',
+  },
+  tabText: {
     fontFamily: fontFamilies.bold,
-    fontSize: 14.5,
+    fontSize: 14,
   },
-  steps: {
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingTop: 14,
-    paddingBottom: 4,
-    ...cardOutline,
-  },
-  stepRow: {
-    flexDirection: 'row',
-  },
-  stepRail: {
-    alignItems: 'center',
-    width: 34,
-  },
-  stepIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  countBadge: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepLine: {
-    width: 2,
+  countText: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 11.5,
+  },
+  how: {
+    borderRadius: 18,
+    padding: 16,
+    gap: 12,
+    ...cardOutline,
+  },
+  howTitle: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 14.5,
+  },
+  howSteps: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  howStep: {
     flex: 1,
-    minHeight: 10,
-    marginVertical: 3,
-    borderRadius: 1,
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+    gap: 6,
   },
-  stepText: {
-    marginLeft: 12,
-    paddingBottom: 12,
+  howNumber: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  stepTitle: {
+  howNumberText: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 12,
+  },
+  howText: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 14,
-    marginTop: 2,
+    fontSize: 12,
+    lineHeight: 16,
   },
-  stepHint: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 12.5,
-    marginTop: 2,
+  showAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    gap: 2,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
-  section: {
-    gap: 10,
-  },
-  sectionTitle: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 15,
-    marginTop: 2,
-  },
-  sectionCount: {
-    fontFamily: fontFamilies.medium,
-    fontSize: 13,
+  showAllText: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 13.5,
   },
 });
 

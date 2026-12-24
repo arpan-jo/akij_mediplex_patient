@@ -3,48 +3,50 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { formatLongDate } from '@app/core';
 import { CustomButton, fontFamilies } from '@app/ui';
 import { useMonthNames } from '../../../hooks/useMonthNames';
-import { DetailCard, DetailFacts, DetailHeading } from '../reports/RecordDetail';
 import { rescheduleDays } from './labOrderUi';
-import { DayStrip, FixedWindows, SlotGrid } from './SlotPicker';
+import { DayStrip, FixedWindows, SlotGrid, WARN_TONE } from './SlotPicker';
 import type { NewLabOrderViewModel } from './useNewLabOrder';
 
 /**
- * Step 3 — the day and the time, as the portal's slot screen offers them:
- * five days from today, the day's slots (or why it is shut), the fixed windows
- * where the hospital set up none; then the visit so far, and a word on fasting
- * when a picked test needs it.
+ * Step 3 — the day and the time, as the portal's slot screen offers them: five
+ * days from today, a word on fasting when a picked test needs it, then the
+ * day's slots (or why it is shut), or the fixed windows where the hospital set
+ * up none. Who the visit is for is chosen once, on the tests step.
  */
-export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel; onAddFamily?: () => void }>(function BookingTimeStep({
-  viewModel,
-  onAddFamily,
-}) {
+export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel }>(function BookingTimeStep({ viewModel }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const months = useMonthNames();
   const muted = theme.colors.onSurfaceVariant;
+  const ink = theme.colors.onPrimaryContainer;
   const days = useMemo(() => rescheduleDays(), []);
-  const warnInk = theme.dark ? '#F5C26B' : '#8A5A00';
-  const warnTint = theme.dark ? '#3A2E14' : '#FEF3E0';
+  const [warnInk, warnTint] = theme.dark ? WARN_TONE.dark : WARN_TONE.light;
   const fasting = viewModel?.fastingTests ?? [];
-  const testCount = viewModel?.picked?.length ?? 0;
 
   return (
     <ScrollView style={styles.flex} contentContainerStyle={styles.form} showsVerticalScrollIndicator={false}>
-      <Text style={[styles.label, { color: theme.colors.onSurface }]}>{t('homeCollection.dayAndTime')}</Text>
-      <Text style={[styles.hint, { color: muted }]}>{t('homeCollection.dayAndTimeHint')}</Text>
       <DayStrip days={days} value={viewModel?.date ?? ''} months={months} onPick={viewModel.pickDate} />
+
+      {fasting.length ? (
+        <View style={[styles.fasting, { backgroundColor: warnTint }]}>
+          <Text style={[styles.fastingText, { color: warnInk }]}>
+            {`${fasting
+              .map(item => t('homeCollection.needsFasting', { name: item?.itemName ?? '', time: item?.fasting ?? '' }))
+              .join(' ')} ${t('homeCollection.morningRecommended')}`}
+          </Text>
+        </View>
+      ) : null}
 
       {viewModel?.isSlotsLoading ? (
         <View style={styles.state}>
-          <ActivityIndicator size="small" color={theme.colors.onPrimaryContainer} />
+          <ActivityIndicator size="small" color={ink} />
         </View>
       ) : viewModel?.slotsError !== null ? (
-        <View style={[styles.box, { borderColor: theme.colors.outlineVariant }]}>
+        <View style={[styles.box, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
           <Text style={[styles.boxText, { color: muted }]}>{viewModel?.slotsError || t('homeCollection.slotsFailed')}</Text>
-          <CustomButton mode="text" onPress={viewModel.retrySlots}>
+          <CustomButton mode="text" onPress={viewModel.retrySlots} style={styles.retry}>
             {t('common.retry')}
           </CustomButton>
         </View>
@@ -61,72 +63,28 @@ export const BookingTimeStep = memo<{ viewModel: NewLabOrderViewModel; onAddFami
       ) : (
         <FixedWindows value={viewModel?.fixedWindow ?? ''} onPick={viewModel.setFixedWindow} />
       )}
-
-      <DetailCard>
-        <DetailHeading icon="clipboard-text-outline">{t('homeCollection.visitSummary')}</DetailHeading>
-        <DetailFacts
-          facts={[
-            { label: t('homeCollection.patient'), value: viewModel?.activeProfile?.fullName },
-            { label: t('homeCollection.date'), value: viewModel?.date ? formatLongDate(viewModel?.date, months) : '' },
-            { label: t('homeCollection.time'), value: viewModel?.whenLabel || '—' },
-            { label: t('homeCollection.area'), value: viewModel?.zone?.zoneName },
-            { label: t('homeCollection.address'), value: viewModel?.address, wide: true },
-            { label: t('homeCollection.tests'), value: t('homeCollection.testCount', { count: testCount }) },
-          ]}
-        />
-        {onAddFamily ? (
-          <CustomButton
-            mode="text"
-            icon="account-plus-outline"
-            onPress={onAddFamily}
-            style={styles.addFamily}
-            labelStyle={styles.addFamilyLabel}
-          >
-            {t('patientProfile.addFamilyMember')}
-          </CustomButton>
-        ) : null}
-      </DetailCard>
-
-      {fasting.length ? (
-        <View style={[styles.fasting, { backgroundColor: warnTint }]}>
-          <Icon name="clock-alert-outline" size={16} color={warnInk} />
-          <Text style={[styles.fastingText, { color: warnInk }]}>
-            {`${fasting
-              .map(item => t('homeCollection.needsFasting', { name: item?.itemName ?? '', time: item?.fasting ?? '' }))
-              .join(' ')} ${t('homeCollection.morningRecommended')}`}
-          </Text>
-        </View>
-      ) : null}
     </ScrollView>
   );
 });
 
 const styles = StyleSheet.create({
-  // A quiet link under the summary; CustomButton's own 8 dp margins would push it off the facts.
-  addFamily: {
-    alignSelf: 'flex-start',
-    marginVertical: 0,
-    marginTop: 4,
-  },
-  addFamilyLabel: {
-    fontSize: 14,
-  },
   flex: {
     flex: 1,
   },
   form: {
     paddingHorizontal: 16,
     paddingBottom: 20,
-    gap: 12,
+    gap: 14,
   },
-  label: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 14,
+  fasting: {
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
-  hint: {
+  fastingText: {
     fontFamily: fontFamilies.regular,
     fontSize: 12.5,
-    marginTop: -8,
+    lineHeight: 19,
   },
   state: {
     minHeight: 80,
@@ -147,19 +105,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: fontFamilies.regular,
     fontSize: 13,
+    lineHeight: 19,
   },
-  fasting: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  fastingText: {
-    flex: 1,
-    fontFamily: fontFamilies.medium,
-    fontSize: 12.5,
+  // CustomButton's own 8 dp margins would stretch the box.
+  retry: {
+    marginVertical: 0,
   },
 });
 

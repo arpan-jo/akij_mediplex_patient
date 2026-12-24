@@ -1,5 +1,5 @@
 /** How collector mode reads on screen — the portal's rules for a collector's day and each visit. */
-import { CollectorJob, CollectorJobs, CollectorMe, to12Hour, toISODate } from '@app/core';
+import { CollectorJob, CollectorJobs, CollectorMe, formatLongDate, to12Hour, toISODate } from '@app/core';
 import { bdInstant, kmBetween } from '../patient/homeCollection/labOrderUi';
 import { dayLabel } from '../patient/messages/messagesUi';
 
@@ -146,6 +146,64 @@ export const visitsAhead = (data: CollectorJobs | null | undefined, today = toIS
                   : 'later';
       return { job, group };
     });
+};
+
+/** The visits ahead under one heading each: a group, and for missed and later ones each day apart. */
+export interface VisitBlock {
+  group: VisitGroup;
+  /** The day of a missed or later block; '' for the others. */
+  day: string;
+  jobs: CollectorJob[];
+}
+
+/** Cuts the visits ahead where a heading goes: a new group, or a new day among the missed and later ones. */
+export const visitBlocks = (rows: VisitRow[] | null | undefined): VisitBlock[] =>
+  (rows ?? []).reduce<VisitBlock[]>((blocks, row) => {
+    if (!row?.job) return blocks;
+    const group = row?.group ?? 'noDate';
+    const day = group === 'later' || group === 'missed' ? row?.job?.visitDate ?? '' : '';
+    const last = blocks[blocks.length - 1];
+    if (last && last.group === group && last.day === day) last.jobs.push(row.job);
+    else blocks.push({ group, day, jobs: [row.job] });
+    return blocks;
+  }, []);
+
+/** The part of the day under a time: "সকাল", "বিকাল" in Bangla — AM or PM in English. */
+export type DayPart = 'lateNight' | 'morning' | 'noon' | 'afternoon' | 'evening' | 'night';
+
+/** "9:30" and its part of the day, from a 24-hour "HH:mm"; null when there is no time to read. */
+export const clockOf = (time: string | null | undefined): { clock: string; part: DayPart } | null => {
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(time ?? '').trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  if (!Number.isFinite(hours) || hours > 23) return null;
+  const part: DayPart =
+    hours < 5 ? 'lateNight' : hours < 12 ? 'morning' : hours < 15 ? 'noon' : hours < 18 ? 'afternoon' : hours < 20 ? 'evening' : 'night';
+  return { clock: `${hours % 12 === 0 ? 12 : hours % 12}:${match[2]}`, part };
+};
+
+/** A row's time: when it was collected for a done one, else when its slot starts. */
+export const jobClock = (job: CollectorJob | null | undefined, done = false) =>
+  clockOf(
+    done
+      ? /[T ](\d{2}:\d{2})/.exec(String(job?.collectedAt ?? ''))?.[1]
+      : /^(\d{2}:\d{2})/.exec(String(job?.slot ?? '').trim())?.[1],
+  );
+
+/** A visit's day as a collector reads it: "Today", "Tomorrow", else "Dec 23, 2026"; '' for none. */
+export const visitDayText = (
+  visitDate: string | null | undefined,
+  months: string[],
+  words: { today: string; tomorrow: string },
+  today = toISODate(new Date()),
+): string => {
+  const day = String(visitDate ?? '').slice(0, 10);
+  if (!day) return '';
+  if (day === today) return words.today;
+  const [year, month, date] = String(today ?? '').split('-').map(Number);
+  const tomorrow = [year, month, date].every(Number.isFinite) ? toISODate(new Date(year, month - 1, date + 1)) : '';
+  if (day === tomorrow) return words.tomorrow;
+  return formatLongDate(day, months);
 };
 
 /** New jobs from the desk waiting for a yes or no — today's and other days'. */

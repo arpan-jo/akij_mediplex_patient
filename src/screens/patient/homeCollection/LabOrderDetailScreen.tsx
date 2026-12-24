@@ -27,9 +27,18 @@ import { useMonthNames } from '../../../hooks/useMonthNames';
 import type { MainNavigationProp } from '../../../navigation/MainNavigator';
 import { HomeCollectionStackParamList } from '../../../navigation/HomeCollectionStackNavigator';
 import { DetailCard, DetailFacts, DetailHeading, RecordDetailScreen } from '../reports/RecordDetail';
-import { formatRecordDate, formatRecordDateTime, formatRecordTime } from '../reports/reportsUi';
-import { DONE, HOME_TONE, StatusChip } from './LabOrderCard';
-import { ACTIVITY_LABEL_KEY, STEP_LABEL_KEY, activityEvents, orderAddress, orderNumber, slotLabel } from './labOrderUi';
+import { formatRecordDateTime, formatRecordTime } from '../reports/reportsUi';
+import { DONE, OTP_CARD, StatusChip, initialsOf } from './LabOrderCard';
+import {
+  ACTIVITY_LABEL_KEY,
+  STEP_LABEL_KEY,
+  activityEvents,
+  isLabOrderMoving,
+  orderAddress,
+  orderNumber,
+  slotLabel,
+  visitDay,
+} from './labOrderUi';
 import LabOrderRatingCard from './LabOrderRatingCard';
 import LabOrderRescheduleSheet from './LabOrderRescheduleSheet';
 import LabOrderTrackingCard from './LabOrderTrackingCard';
@@ -136,7 +145,6 @@ export const LabOrderDetailScreen = () => {
     }
   }, [cancellable]);
   const muted = theme.colors.onSurfaceVariant;
-  const [toneInk, toneTint] = theme.dark ? HOME_TONE.dark : HOME_TONE.light;
   const [done, doneTint] = theme.dark ? DONE.dark : DONE.light;
   const warnInk = theme.dark ? '#F5C26B' : '#8A5A00';
   const warnTint = theme.dark ? '#3A2E14' : '#FEF3E0';
@@ -207,8 +215,10 @@ export const LabOrderDetailScreen = () => {
 
   return (
     <RecordDetailScreen
-      title={t('homeCollection.orderTitle', { number: orderNumber(order) })}
-      subtitle={[order?.patientName, formatRecordDateTime(order?.createdAt, months)].filter(Boolean).join(' · ')}
+      title={orderNumber(order) || t('homeCollection.title')}
+      // The patient only: the time the order was made read like the visit's (the timeline keeps it).
+      subtitle={order?.patientName ?? ''}
+      headerRight={order ? <StatusChip order={order} /> : undefined}
       isLoading={!order && viewModel.isLoading}
       isRefreshing={viewModel.isRefreshing}
       error={order ? null : viewModel.error ?? ''}
@@ -224,6 +234,17 @@ export const LabOrderDetailScreen = () => {
             <View style={[styles.cancelledBanner, { backgroundColor: theme.colors.surfaceVariant }]}>
               <Icon name="cancel" size={16} color={muted} />
               <Text style={[styles.cancelledText, { color: muted }]}>{t('homeCollection.cancelledBanner')}</Text>
+            </View>
+          ) : null}
+
+          {/* ── The hospital's word to the patient ── */}
+          {order?.staffNote ? (
+            <View style={[styles.note, { backgroundColor: warnTint }]}>
+              <Icon name="information-outline" size={16} color={warnInk} />
+              <Text style={[styles.noteText, { color: warnInk }]}>
+                <Text style={styles.noteLabel}>{`${t('homeCollection.hospitalNote')}: `}</Text>
+                {order?.staffNote}
+              </Text>
             </View>
           ) : null}
 
@@ -247,76 +268,99 @@ export const LabOrderDetailScreen = () => {
 
           {/* ── The code the patient tells the collector ── */}
           {showsLabOrderOtp(order) ? (
-            <View style={[styles.otp, { backgroundColor: theme.colors.surface, borderColor: theme.colors.primary }]}>
-              <View style={styles.flex}>
-                <Text style={[styles.otpTitle, { color: theme.colors.onSurface }]}>{t('homeCollection.otpTitle')}</Text>
-                <Text style={[styles.otpHint, { color: muted }]}>{t('homeCollection.otpHint')}</Text>
-              </View>
-              <Text
-                selectable
-                accessibilityLabel={`${t('homeCollection.otpTitle')}: ${(order?.otp ?? '').split('').join(' ')}`}
-                style={[styles.otpCode, { color: theme.colors.onPrimaryContainer }]}
-              >
-                {order?.otp}
+            <View style={[styles.otp, { backgroundColor: OTP_CARD.ground }, theme.dark && styles.otpDark]}>
+              <Text style={[styles.otpTitle, { color: OTP_CARD.ink }]}>{t('homeCollection.otpTitle')}</Text>
+              <Text style={[styles.otpHint, { color: OTP_CARD.label }]}>
+                {`${t('homeCollection.otpHint')} · ${t('homeCollection.otpWhen')}`}
               </Text>
+              <View
+                accessible
+                accessibilityLabel={`${t('homeCollection.otpTitle')}: ${(order?.otp ?? '').split('').join(' ')}`}
+                style={styles.otpDigits}
+              >
+                {(order?.otp ?? '').split('').map((digit, index) => (
+                  <View key={`${digit}-${index}`} style={styles.otpDigit}>
+                    <Text style={[styles.otpDigitText, { color: OTP_CARD.ink }]}>{digit}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
           ) : null}
 
-          {/* ── Where it stands ── */}
-          <DetailCard>
-            <View style={styles.heroTop}>
-              <View style={[styles.heroIcon, { backgroundColor: toneTint }]}>
-                <Icon name="home-heart" size={22} color={toneInk} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={[styles.heroLabel, { color: muted }]}>{t('homeCollection.total')}</Text>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  style={[styles.heroAmount, { color: theme.colors.onSurface }]}
-                >
-                  {formatTaka(order?.totalAmount)}
-                </Text>
-              </View>
-              <StatusChip order={order} />
-            </View>
-            {order?.staffNote ? (
-              <View style={[styles.note, { backgroundColor: warnTint }]}>
-                <Icon name="information-outline" size={16} color={warnInk} />
-                <Text style={[styles.noteText, { color: warnInk }]}>
-                  <Text style={styles.noteLabel}>{`${t('homeCollection.hospitalNote')}: `}</Text>
-                  {order?.staffNote}
-                </Text>
-              </View>
-            ) : null}
-            {order?.collectorName && !cancelled ? (
-              <View style={[styles.note, { backgroundColor: doneTint }]}>
-                <Icon name="account-check-outline" size={18} color={done} />
+          {/* ── The report is out: what the patient came for, first ── */}
+          {isLabOrderReportReady(order) ? (
+            <CustomButton icon="file-chart-outline" onPress={openReports}>
+              {t('homeCollection.viewReport')}
+            </CustomButton>
+          ) : null}
+
+          {/* ── Who collects — the name only, as the portal shows it ── */}
+          {order?.collectorName && !cancelled ? (
+            <DetailCard>
+              <View style={styles.collector}>
+                <View style={[styles.avatar, { backgroundColor: theme.colors.secondary }]}>
+                  <Text style={[styles.avatarText, { color: theme.colors.onSecondary }]}>
+                    {initialsOf(order?.collectorName)}
+                  </Text>
+                </View>
                 <View style={styles.flex}>
-                  <Text style={[styles.collectorLabel, { color: done }]}>{t('homeCollection.collector')}</Text>
-                  <Text style={[styles.collectorName, { color: theme.colors.onSurface }]}>
+                  <Text style={[styles.collectorLabel, { color: muted }]}>{t('homeCollection.yourCollector')}</Text>
+                  <Text numberOfLines={1} style={[styles.collectorName, { color: theme.colors.onSurface }]}>
                     {order?.collectorName}
                   </Text>
                 </View>
               </View>
-            ) : null}
-          </DetailCard>
+            </DetailCard>
+          ) : null}
+
+          {/* ── Its steps, and what else happened — never the staff's notes ── */}
+          {!cancelled || activity.length ? (
+            <DetailCard>
+              <DetailHeading icon="timeline-clock-outline">{t('homeCollection.timeline')}</DetailHeading>
+              {!cancelled ? <StepTimeline order={order} months={months} /> : null}
+              {activity.length ? (
+                <View style={[styles.activity, !cancelled && styles.lineDivided, { borderTopColor: theme.colors.outlineVariant }]}>
+                  <Text style={[styles.activityTitle, { color: muted }]}>{t('homeCollection.activity')}</Text>
+                  {activity.map((event, index) => (
+                    <Text key={`${event?.eventId}-${index}`} style={[styles.eventMeta, { color: muted }]}>
+                      {[formatRecordDateTime(event?.createdAt, months), t(ACTIVITY_LABEL_KEY[event?.eventType ?? ''])]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  ))}
+                </View>
+              ) : null}
+            </DetailCard>
+          ) : null}
+
+          {/* ── How it went: once the sample is taken, right under its steps ── */}
+          {isLabOrderCollected(order) ? <LabOrderRatingCard order={order} onSaved={applyUpdate} /> : null}
 
           {/* ── Where and when ── */}
           <DetailCard>
             <DetailHeading icon="map-marker-outline">{t('homeCollection.whereWhen')}</DetailHeading>
             <DetailFacts
               facts={[
+                {
+                  label: t('homeCollection.dateTime'),
+                  value: [visitDay(order?.preferredDate, months, t), slotLabel(order?.preferredTime, t)]
+                    .filter(Boolean)
+                    .join(' · '),
+                  wide: true,
+                },
                 { label: t('homeCollection.address'), value: orderAddress(order), wide: true },
+                { label: t('homeCollection.patient'), value: order?.patientName },
                 { label: t('homeCollection.phone'), value: order?.phone },
                 {
-                  label: t('homeCollection.preferredDate'),
-                  value: order?.preferredDate ? formatRecordDate(order?.preferredDate, months) : '',
-                },
-                { label: t('homeCollection.preferredTime'), value: slotLabel(order?.preferredTime, t) },
-                {
                   label: t('homeCollection.payment'),
-                  value: order?.paymentMethod === 'cash' ? t('homeCollection.cashToCollector') : '',
+                  // Before the sample: what to have ready at the door. After it, only how it is paid —
+                  // "to the collector" then read like money still owed; the bill has what was paid.
+                  value:
+                    order?.paymentMethod !== 'cash' || cancelled
+                      ? ''
+                      : isLabOrderMoving(order)
+                        ? t('homeCollection.payCashAtVisit')
+                        : t('homeCollection.cash'),
                 },
                 // Full width, and last: between two half-width facts it would leave half a row empty.
                 { label: t('homeCollection.note'), value: order?.note, wide: true },
@@ -362,7 +406,11 @@ export const LabOrderDetailScreen = () => {
               </View>
             ) : null}
             <View style={[styles.totalRow, { backgroundColor: theme.colors.primaryContainer }]}>
-              <Text style={[styles.totalLabel, { color: theme.colors.onPrimaryContainer }]}>{t('homeCollection.total')}</Text>
+              <Text style={[styles.totalLabel, styles.flex, { color: theme.colors.onPrimaryContainer }]}>
+                {isLabOrderMoving(order)
+                  ? `${t('homeCollection.total')} · ${t('homeCollection.cashToCollector')}`
+                  : t('homeCollection.total')}
+              </Text>
               <Text style={[styles.totalLabel, { color: theme.colors.onPrimaryContainer }]}>{formatTaka(order?.totalAmount)}</Text>
             </View>
             {order?.billId ? (
@@ -377,34 +425,6 @@ export const LabOrderDetailScreen = () => {
               </Pressable>
             ) : null}
           </DetailCard>
-
-          {/* ── Its steps, and what else happened — never the staff's notes ── */}
-          {!cancelled || activity.length ? (
-            <DetailCard>
-              <DetailHeading icon="timeline-clock-outline">{t('homeCollection.timeline')}</DetailHeading>
-              {!cancelled ? <StepTimeline order={order} months={months} /> : null}
-              {activity.length ? (
-                <View style={[styles.activity, !cancelled && styles.lineDivided, { borderTopColor: theme.colors.outlineVariant }]}>
-                  <Text style={[styles.activityTitle, { color: muted }]}>{t('homeCollection.activity')}</Text>
-                  {activity.map((event, index) => (
-                    <Text key={`${event?.eventId}-${index}`} style={[styles.eventMeta, { color: muted }]}>
-                      {[formatRecordDateTime(event?.createdAt, months), t(ACTIVITY_LABEL_KEY[event?.eventType ?? ''])]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </Text>
-                  ))}
-                </View>
-              ) : null}
-            </DetailCard>
-          ) : null}
-
-          {isLabOrderReportReady(order) ? (
-            <CustomButton icon="file-chart-outline" onPress={openReports} style={styles.cancelButton}>
-              {t('homeCollection.viewReport')}
-            </CustomButton>
-          ) : null}
-
-          {isLabOrderCollected(order) ? <LabOrderRatingCard order={order} onSaved={applyUpdate} /> : null}
 
           {/* Until the collector sets out: another time, or call it off — the portal's two buttons. */}
           {canCancelLabOrder(order) ? (
@@ -429,6 +449,9 @@ export const LabOrderDetailScreen = () => {
                 {t('homeCollection.cancelOrder')}
               </CustomButton>
             </View>
+          ) : null}
+          {canCancelLabOrder(order) ? (
+            <Text style={[styles.changeHint, { color: muted }]}>{t('homeCollection.changeBeforeLeave')}</Text>
           ) : null}
 
           <LabOrderRescheduleSheet
@@ -462,26 +485,21 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  heroTop: {
+  collector: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  heroIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroLabel: {
-    fontFamily: fontFamilies.regular,
-    fontSize: 12.5,
-  },
-  heroAmount: {
+  avatarText: {
     fontFamily: fontFamilies.bold,
-    fontSize: 24,
-    marginTop: 1,
+    fontSize: 14,
   },
   note: {
     flexDirection: 'row',
@@ -501,12 +519,13 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
   },
   collectorLabel: {
-    fontFamily: fontFamilies.medium,
-    fontSize: 11.5,
+    fontFamily: fontFamilies.regular,
+    fontSize: 12,
   },
   collectorName: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 13.5,
+    fontSize: 15,
+    marginTop: 1,
   },
   line: {
     flexDirection: 'row',
@@ -532,6 +551,8 @@ const styles = StyleSheet.create({
   },
   totalRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     justifyContent: 'space-between',
     borderRadius: 12,
     paddingHorizontal: 12,
@@ -620,27 +641,50 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   otp: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 18,
+    padding: 16,
+  },
+  // Dark on dark: a faint teal edge keeps the card apart from the page.
+  otpDark: {
+    borderWidth: 1,
+    borderColor: 'rgba(44, 206, 214, 0.28)',
   },
   otpTitle: {
-    fontFamily: fontFamilies.semibold,
-    fontSize: 14,
+    fontFamily: fontFamilies.bold,
+    fontSize: 15,
   },
   otpHint: {
     fontFamily: fontFamilies.regular,
     fontSize: 12,
-    marginTop: 1,
+    marginTop: 2,
   },
-  otpCode: {
+  otpDigits: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+  },
+  otpDigit: {
+    flex: 1,
+    maxWidth: 64,
+    height: 56,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(44, 206, 214, 0.45)',
+  },
+  otpDigitText: {
     fontFamily: fontFamilies.bold,
-    fontSize: 26,
-    letterSpacing: 6,
+    fontSize: 24,
+  },
+  changeHint: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: 'center',
+    marginTop: -4,
+    paddingHorizontal: 8,
   },
   eventMeta: {
     fontFamily: fontFamilies.regular,

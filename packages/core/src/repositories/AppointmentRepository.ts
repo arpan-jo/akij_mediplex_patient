@@ -34,8 +34,11 @@ export interface AppointmentSummary {
   doctorName: string;
   doctorSpecialty: string;
   doctorDesignation: string;
-  /** A stored file's id or a url — run it through `getFileUrl`. */
+  /** A stored file's id or a url — run it through `getDoctorPhotoUrl` with the two ids below. */
   doctorPhotoUrl: string;
+  doctorEmployeeId: number;
+  /** The doctor's hospital — the slot lookup a reschedule makes and the doctor's photo need it. */
+  accountId: number;
   /** The consultation fee; 0 when none was recorded. */
   fee: number;
   /** The clinic it is at — "Where" on the portal's card; '' when not set. */
@@ -76,7 +79,6 @@ export interface AppointmentDetail extends AppointmentSummary {
   paidAmount: number;
   dueAmount: number;
   paymentStatus: AppointmentPaymentStatus;
-  doctorEmployeeId: number;
   patientRegistrationId: number;
   patientName: string;
   patientCode: string;
@@ -87,8 +89,6 @@ export interface AppointmentDetail extends AppointmentSummary {
   patientBloodType: string;
   locationName: string;
   locationAddress: string;
-  /** The doctor's hospital — the slot lookup a reschedule makes needs them. */
-  accountId: number;
   branchId: number;
 }
 
@@ -137,6 +137,8 @@ const toSummary = (raw: any): AppointmentSummary => ({
   doctorSpecialty: toText(raw?.doctorSpecialty),
   doctorDesignation: toText(raw?.doctorDesignation),
   doctorPhotoUrl: toText(raw?.doctorPhotoUrl),
+  doctorEmployeeId: toNumber(raw?.doctorEmployeeId),
+  accountId: toNumber(raw?.accountId),
   fee: toNumber(raw?.paymentAmount),
   locationName: toText(raw?.locationName),
 });
@@ -191,7 +193,6 @@ const toDetail = (raw: any): AppointmentDetail => ({
   paidAmount: toNumber(raw?.paidAmount),
   dueAmount: toNumber(raw?.dueAmount),
   paymentStatus: toPaymentStatus(raw?.paymentStatus),
-  doctorEmployeeId: toNumber(raw?.doctorEmployeeId),
   patientRegistrationId: toNumber(raw?.patientRegistrationId),
   patientName: toText(raw?.patientName),
   patientCode: toText(raw?.patientCode),
@@ -202,7 +203,6 @@ const toDetail = (raw: any): AppointmentDetail => ({
   patientBloodType: toText(raw?.patientBloodType),
   locationName: toText(raw?.locationName),
   locationAddress: toText(raw?.locationAddress),
-  accountId: toNumber(raw?.accountId),
   branchId: toNumber(raw?.branchId),
 });
 

@@ -11,7 +11,7 @@ import {
   AppointmentStatus,
   formatLongDate,
   fromISODate,
-  getFileUrl,
+  getDoctorPhotoUrl,
   groupThousands,
   stripHonorific,
   to12Hour,
@@ -292,7 +292,7 @@ export const AppointmentDetailsScreen = observer(() => {
   const tone = statusTone(status, theme.dark);
   const type = appointmentType(detail.type);
   const isRemote = isRemoteType(detail.type);
-  const photoUri = getFileUrl(detail.doctorPhotoUrl);
+  const photoUri = getDoctorPhotoUrl(detail?.doctorPhotoUrl, detail?.doctorEmployeeId, detail?.accountId);
   const date = formatLongDate(detail.date, months) || '—';
   const time = to12Hour(detail.time) || '—';
   const token = detail.token ? `#${detail.token}` : '—';

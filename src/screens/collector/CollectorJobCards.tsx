@@ -2,10 +2,11 @@ import React, { memo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import { CollectorJob, formatLongDate } from '@app/core';
-import { CustomButton, CustomInput, fontFamilies } from '@app/ui';
+import { CollectorJob } from '@app/core';
+import { CustomInput, fontFamilies } from '@app/ui';
 import { formatRecordTime } from '../patient/reports/reportsUi';
-import { slotText, whoOf } from './collectorUi';
+import CollectorButton from './CollectorButton';
+import { slotText, visitDayText, whoOf } from './collectorUi';
 
 interface NewJobCardProps {
   job: CollectorJob;
@@ -19,6 +20,18 @@ interface NewJobCardProps {
   onAccept: (job: CollectorJob) => void;
   onReject: (job: CollectorJob, reason: string) => void;
 }
+
+/** Area · day · slot · tests — the line under the name on both cards. */
+const whereWhen = (job: CollectorJob, months: string[], t: (key: string, options?: Record<string, unknown>) => string, distance = '') =>
+  [
+    job?.zoneName,
+    distance,
+    visitDayText(job?.visitDate, months, { today: t('collector.group.today'), tomorrow: t('collector.group.tomorrow') }),
+    slotText(job?.slot),
+    t('collector.testCount', { count: job?.tests?.length ?? 0 }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 /**
  * A job the desk gave me, waiting for a yes or no — the portal's NEW card.
@@ -38,73 +51,70 @@ export const NewJobCard = memo<NewJobCardProps>(function NewJobCard({
   const muted = theme.colors.onSurfaceVariant;
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
-  const tests = job?.tests?.length ?? 0;
+  const assigned = formatRecordTime(job?.assignedAt);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.primary }]}>
+    <View style={[styles.newCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.primary }]}>
       <View style={styles.head}>
-        <View style={[styles.tag, { backgroundColor: theme.colors.primary }]}>
-          <Text style={[styles.tagText, { color: theme.colors.onPrimary }]}>{t('collector.new')}</Text>
+        <View style={[styles.chip, { backgroundColor: theme.colors.primary }]}>
+          <Text style={[styles.chipText, { color: theme.colors.onPrimary }]}>{t('collector.givenToYou')}</Text>
         </View>
-        <Text style={[styles.meta, styles.flex, { color: muted }]}>
-          {[job?.assignedAt ? t('collector.assignedAt', { time: formatRecordTime(job?.assignedAt) }) : '', distance]
-            .filter(Boolean)
-            .join(' · ')}
+        <Text numberOfLines={1} style={[styles.small, styles.flex, { color: muted }]}>
+          {[assigned, distance].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      <Text style={[styles.who, { color: theme.colors.onSurface }]}>{whoOf(job)}</Text>
-      <Text style={[styles.meta, { color: muted }]}>
-        {[
-          job?.visitDate ? formatLongDate(job?.visitDate, months) : '',
-          slotText(job?.slot),
-          job?.zoneName,
-          t('collector.testCount', { count: tests }),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </Text>
+      <View style={styles.texts}>
+        <Text style={[styles.whoLarge, { color: theme.colors.onSurface }]}>{whoOf(job)}</Text>
+        <Text style={[styles.meta, { color: muted }]}>{whereWhen(job, months, t)}</Text>
+      </View>
       {rejecting ? (
         <CustomInput
           label={t('collector.rejectWhy')}
           value={reason}
           onChangeText={text => setReason(String(text ?? '').slice(0, 300))}
           compact
-          style={styles.input}
         />
       ) : null}
       <View style={styles.actions}>
-        <CustomButton
-          mode="outlined"
-          onPress={() => (rejecting ? onReject?.(job, reason.trim()) : setRejecting(true))}
-          disabled={busy || disabled || (rejecting && !reason.trim())}
-          textColor={theme.colors.error}
-          style={[styles.button, { borderColor: theme.colors.error }]}
-          labelStyle={styles.buttonLabel}
-        >
-          {rejecting ? t('collector.confirmReject') : t('collector.reject')}
-        </CustomButton>
         {rejecting ? (
-          <CustomButton
-            mode="text"
-            onPress={() => setRejecting(false)}
-            disabled={busy || disabled}
-            style={styles.button}
-            labelStyle={styles.buttonLabel}
-          >
-            {t('common.back')}
-          </CustomButton>
+          <>
+            <CollectorButton
+              tone="outline"
+              label={t('common.back')}
+              onPress={() => setRejecting(false)}
+              disabled={busy || disabled}
+              style={styles.minor}
+            />
+            <CollectorButton
+              tone="danger"
+              label={t('collector.confirmReject')}
+              onPress={() => onReject?.(job, reason.trim())}
+              disabled={disabled || !reason.trim()}
+              loading={busy}
+              style={styles.major}
+            />
+          </>
         ) : (
-          <CustomButton
-            onPress={() => onAccept?.(job)}
-            disabled={busy || disabled}
-            loading={busy}
-            style={styles.button}
-            labelStyle={styles.buttonLabel}
-          >
-            {t('collector.accept')}
-          </CustomButton>
+          <>
+            <CollectorButton
+              tone="outline"
+              label={t('collector.reject')}
+              onPress={() => setRejecting(true)}
+              disabled={busy || disabled}
+              style={styles.minor}
+            />
+            <CollectorButton
+              tone="primary"
+              label={t('collector.accept')}
+              onPress={() => onAccept?.(job)}
+              disabled={disabled}
+              loading={busy}
+              style={styles.major}
+            />
+          </>
         )}
       </View>
+      {!rejecting ? <Text style={[styles.small, { color: muted }]}>{t('collector.rejectNote')}</Text> : null}
     </View>
   );
 });
@@ -118,37 +128,25 @@ interface OpenJobCardProps {
   onClaim: (job: CollectorJob) => void;
 }
 
-/** A job nobody has taken yet, in my areas — the first to accept gets it. */
+/** A job nobody has taken yet, in my areas — the first to take it gets it. */
 export const OpenJobCard = memo<OpenJobCardProps>(function OpenJobCard({ job, months, distance, busy, disabled, onClaim }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const muted = theme.colors.onSurfaceVariant;
-  const tests = job?.tests?.length ?? 0;
   return (
-    <View style={[styles.card, styles.openCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
-      <View style={styles.flex}>
+    <View style={[styles.openCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outline }]}>
+      <View style={[styles.flex, styles.texts]}>
         <Text style={[styles.who, { color: theme.colors.onSurface }]}>{whoOf(job)}</Text>
-        <Text style={[styles.meta, { color: muted }]}>
-          {[
-            job?.visitDate ? formatLongDate(job?.visitDate, months) : '',
-            slotText(job?.slot),
-            job?.zoneName,
-            t('collector.testCount', { count: tests }),
-            distance,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
+        <Text style={[styles.small, { color: theme.colors.onSurfaceVariant }]}>{whereWhen(job, months, t, distance)}</Text>
       </View>
-      <CustomButton
+      <CollectorButton
+        tone="dark"
+        size="sm"
+        label={t('collector.take')}
         onPress={() => onClaim?.(job)}
         disabled={disabled}
         loading={busy}
-        style={styles.button}
-        labelStyle={styles.buttonLabel}
-      >
-        {t('collector.accept')}
-      </CustomButton>
+        style={styles.take}
+      />
     </View>
   );
 });
@@ -157,57 +155,66 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
-  card: {
-    borderRadius: 16,
+  newCard: {
+    borderRadius: 18,
     borderWidth: 1.5,
-    padding: 12,
-    gap: 4,
+    padding: 14,
+    gap: 10,
   },
   openCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
+    borderRadius: 16,
     borderWidth: 1,
+    borderStyle: 'dashed',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  tag: {
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+  chip: {
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
   },
-  tagText: {
+  chipText: {
     fontFamily: fontFamilies.bold,
-    fontSize: 10.5,
+    fontSize: 11.5,
+  },
+  texts: {
+    gap: 3,
+  },
+  whoLarge: {
+    fontFamily: fontFamilies.bold,
+    fontSize: 15,
   },
   who: {
-    fontFamily: fontFamilies.semibold,
+    fontFamily: fontFamilies.bold,
     fontSize: 14.5,
   },
   meta: {
     fontFamily: fontFamilies.regular,
-    fontSize: 12,
+    fontSize: 13,
   },
-  input: {
-    marginTop: 6,
+  small: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12,
   },
   actions: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
     gap: 8,
-    marginTop: 8,
   },
-  // A compact 38 dp button (as on the doctor list), so the line beside it keeps its room.
-  button: {
-    borderRadius: 12,
-    marginVertical: 0,
-    paddingVertical: 0,
+  minor: {
+    flex: 1,
   },
-  buttonLabel: {
-    fontSize: 13,
-    marginVertical: 9,
+  major: {
+    flex: 1.4,
+  },
+  take: {
+    paddingHorizontal: 18,
   },
 });

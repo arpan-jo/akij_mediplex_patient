@@ -182,6 +182,8 @@ export interface QuickActionItem {
   hint: string;
   icon: string;
   tone?: DashboardTone;
+  /** A row to itself, its words beside the icon — the one shortcut that starts something new. */
+  wide?: boolean;
   onPress: () => void;
 }
 
@@ -234,6 +236,17 @@ const PromoCard = ({ item }: { item: PromoItem }) => {
 const Shortcut = ({ item }: { item: QuickActionItem }) => {
   const theme = useAppTheme();
   const { ink, tint } = useTone(item?.tone ?? 'brand');
+  const wide = !!item?.wide;
+  const words = (
+    <>
+      <Text numberOfLines={1} style={[styles.shortcutLabel, wide && styles.shortcutWideLabel, { color: theme.colors.onSurface }]}>
+        {item?.label ?? ''}
+      </Text>
+      <Text numberOfLines={2} style={[styles.shortcutHint, { color: theme.colors.onSurfaceVariant }]}>
+        {item?.hint ?? ''}
+      </Text>
+    </>
+  );
   return (
     <Pressable
       onPress={() => item?.onPress?.()}
@@ -241,24 +254,21 @@ const Shortcut = ({ item }: { item: QuickActionItem }) => {
       accessibilityLabel={item?.label}
       style={({ pressed }) => [
         styles.shortcut,
+        wide && styles.shortcutWide,
         { backgroundColor: theme.colors.surface, opacity: pressed ? 0.7 : 1 },
       ]}
     >
       <View style={[styles.shortcutIcon, { backgroundColor: tint }]}>
         <Icon name={item?.icon || 'circle-outline'} size={23} color={ink} />
       </View>
-      <Text numberOfLines={1} style={[styles.shortcutLabel, { color: theme.colors.onSurface }]}>
-        {item?.label ?? ''}
-      </Text>
-      <Text numberOfLines={2} style={[styles.shortcutHint, { color: theme.colors.onSurfaceVariant }]}>
-        {item?.hint ?? ''}
-      </Text>
+      {wide ? <View style={styles.flex}>{words}</View> : words}
+      {wide ? <Icon name="chevron-right" size={22} color={theme.colors.onSurfaceVariant} /> : null}
     </Pressable>
   );
 };
 
 /**
- * The quick ways in, as cards two to a row. Cards on a wash above it are for
+ * The quick ways in, as cards two to a row (a wide one has the row to itself). Cards on a wash above it are for
  * ordering a home collection, while that is on (booking has its own ways in:
  * the next-appointment card, the header's search and the Find Doctors tab).
  */
@@ -438,6 +448,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 14,
   },
+  shortcutWide: {
+    flexBasis: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   shortcutIcon: {
     width: 44,
     height: 44,
@@ -455,5 +471,8 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 17,
     marginTop: 2,
+  },
+  shortcutWideLabel: {
+    marginTop: 0,
   },
 });

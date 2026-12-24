@@ -12,6 +12,7 @@ const mockRepos = {
   getSlots: jest.fn(),
   previewCoupon: jest.fn(),
   create: jest.fn(),
+  getMyOrders: jest.fn(),
 };
 const mockReadLocation = jest.fn();
 const mockReverseGeocode = jest.fn();
@@ -31,6 +32,7 @@ jest.mock('@app/core', () => {
       getSlots: (...args: any[]) => mockRepos.getSlots(...args),
       previewCoupon: (...args: any[]) => mockRepos.previewCoupon(...args),
       create: (...args: any[]) => mockRepos.create(...args),
+      getMyOrders: (...args: any[]) => mockRepos.getMyOrders(...args),
     },
     PatientRepository: { getAllProfiles: (...args: any[]) => mockRepos.getAllProfiles(...args) },
     labOrderTotals: repo.labOrderTotals,
@@ -107,6 +109,7 @@ beforeEach(() => {
   mockRepos.getInfo.mockResolvedValue({ fee: 150 });
   mockRepos.getZones.mockResolvedValue([]);
   mockRepos.getSlots.mockResolvedValue({ closed: '', slots: [] });
+  mockRepos.getMyOrders.mockResolvedValue([]);
   mockReadLocation.mockReset();
   mockReverseGeocode.mockReset().mockResolvedValue(null);
 });
@@ -549,5 +552,94 @@ describe('useNewLabOrder — use my location', () => {
     // Picking the area by hand clears the word.
     await settle(() => viewModel.pickZone(1));
     expect(viewModel.locationNote).toBeNull();
+  });
+});
+
+describe('useNewLabOrder — the last address', () => {
+  const pastOrders = [
+    {
+      orderId: 5,
+      patientRegistrationId: 1,
+      collectionType: 'home',
+      address: 'House 12, Road 5',
+      landmark: 'Near the mosque',
+      addressLabel: 'office',
+      zoneId: 1,
+      lat: 23.8,
+      lng: 90.36,
+      phone: '01999999999',
+    },
+    { orderId: 3, patientRegistrationId: 2, collectionType: 'home', address: 'Rahima house', landmark: '', addressLabel: '', zoneId: 2, lat: null, lng: null },
+  ];
+
+  it("fills this patient's last home address with its area, kind and pin — the mobile stays as it is", async () => {
+    mockRepos.getZones.mockResolvedValue([mirpur, uttara]);
+    mockRepos.getMyOrders.mockResolvedValue(pastOrders);
+    await mount();
+    expect(viewModel.lastAddress?.orderId).toBe(5);
+
+    await settle(() => viewModel.fillLastAddress());
+
+    expect(viewModel.address).toBe('House 12, Road 5');
+    expect(viewModel.landmark).toBe('Near the mosque');
+    expect(viewModel.addressLabel).toBe('office');
+    expect(viewModel.zone?.zoneId).toBe(1);
+    expect(viewModel.coords).toEqual({ lat: 23.8, lng: 90.36 });
+    expect(viewModel.phone).toBe('01711000000');
+  });
+
+  it('goes with the patient chosen, and never picks an area that is not open', async () => {
+    mockRepos.getZones.mockResolvedValue([mirpur, uttara]);
+    mockRepos.getMyOrders.mockResolvedValue(pastOrders);
+    await mount();
+    await settle(() => viewModel.pickProfile(2));
+    expect(viewModel.lastAddress?.orderId).toBe(3);
+
+    await settle(() => viewModel.fillLastAddress());
+
+    expect(viewModel.address).toBe('Rahima house');
+    expect(viewModel.addressLabel).toBe('home');
+    expect(viewModel.zone).toBeNull();
+    expect(viewModel.coords).toBeNull();
+  });
+
+  it('drops a pin placed before when the last address has none, so words and pin never disagree', async () => {
+    mockRepos.getMyOrders.mockResolvedValue(pastOrders);
+    mockReadLocation.mockResolvedValue({ ok: true, lat: 23.81, lng: 90.37 });
+    mockReverseGeocode.mockResolvedValue({ address: 'Road 7, Mirpur', place: '' });
+    await mount();
+    await settle(() => viewModel.pickProfile(2));
+    await settle(() => viewModel.locate());
+    expect(viewModel.coords).toEqual({ lat: 23.81, lng: 90.37 });
+    await settle(() => viewModel.setAddress(''));
+
+    await settle(() => viewModel.fillLastAddress());
+
+    expect(viewModel.address).toBe('Rahima house');
+    expect(viewModel.coords).toBeNull();
+  });
+
+  it('lets "Use my location" replace the filled words, as its own guess', async () => {
+    mockRepos.getMyOrders.mockResolvedValue(pastOrders);
+    mockReadLocation.mockResolvedValue({ ok: true, lat: 23.81, lng: 90.37 });
+    mockReverseGeocode.mockResolvedValue({ address: 'Road 7, Mirpur', place: 'Shah Ali Plaza' });
+    await mount();
+    await settle(() => viewModel.fillLastAddress());
+
+    await settle(() => viewModel.locate());
+
+    expect(viewModel.address).toBe('Road 7, Mirpur');
+    expect(viewModel.landmark).toBe('Shah Ali Plaza');
+    expect(viewModel.coords).toEqual({ lat: 23.81, lng: 90.37 });
+  });
+
+  it('leaves the shortcut out when the orders cannot be read', async () => {
+    mockRepos.getMyOrders.mockRejectedValue(new Error('offline'));
+    await mount();
+    expect(viewModel.lastAddress).toBeNull();
+
+    await settle(() => viewModel.fillLastAddress());
+
+    expect(viewModel.address).toBe('');
   });
 });

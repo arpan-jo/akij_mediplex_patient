@@ -9,7 +9,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   formatLongDate,
   fromISODate,
-  getFileUrl,
+  getDoctorPhotoUrl,
   stripHonorific,
   to12Hour,
   useStores,
@@ -150,7 +150,7 @@ export const DoctorDetails = observer(() => {
     );
   }
 
-  const photoUri = getFileUrl(doctor?.photoUrl);
+  const photoUri = getDoctorPhotoUrl(doctor?.photoUrl, doctor?.employeeId, doctor?.accountId);
   // The booking bar belongs to Schedule; on About or Reviews it shows only once a
   // date and a window are chosen there, so the choice can still be booked — a
   // disabled bar would only take room from a review being written.

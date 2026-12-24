@@ -21,9 +21,9 @@ import HomeCollectionStackNavigator, {
 } from './HomeCollectionStackNavigator';
 import PatientVitalsIndex from '../screens/patient/vitals/PatientVitalsIndex';
 import CollectorStackNavigator, { CollectorStackParamList } from './CollectorStackNavigator';
-// HOME-COLLECTION-OFF (2026-12-08): collector mode is off until Home Collection goes to the client. Back on: uncomment.
-// import { CollectorProvider } from '../screens/collector/CollectorContext';
-// import { navigationRef } from './navigationRef';
+import ProfileStackNavigator, { ProfileStackParamList } from './ProfileStackNavigator';
+import { CollectorProvider } from '../screens/collector/CollectorContext';
+import { navigationRef } from './navigationRef';
 
 export type MainParamList = {
   MainTabs: NavigatorScreenParams<TabParamList> | undefined;
@@ -39,6 +39,11 @@ export type MainParamList = {
   /** Visit Tracker — where the patient is in the hospital now and when reports will be ready. */
   Tracker: NavigatorScreenParams<TrackerStackParamList> | undefined;
   HomeCollection: NavigatorScreenParams<HomeCollectionStackParamList> | undefined;
+  /**
+   * My Profile as a section of its own — a booking's "+ Family member" opens it here, so Back
+   * returns to the booking and the tabs stay as they were.
+   */
+  MyProfile: NavigatorScreenParams<ProfileStackParamList> | undefined;
   Bills: NavigatorScreenParams<BillsStackParamList> | undefined;
   /** Collector mode — only for an account the hospital linked to a collector. */
   Collector: NavigatorScreenParams<CollectorStackParamList> | undefined;
@@ -51,21 +56,20 @@ export type MainNavigationProp = BottomTabNavigationProp<MainParamList>;
  * The one-time landing on the collector's screen — only from where sign-in puts everyone (the
  * dashboard). A notification tap that already opened an order or a message is left where it is.
  */
-// HOME-COLLECTION-OFF (2026-12-08): no collector landing while collector mode is off.
-// const openCollector = () => {
-//   const ref = navigationRef as unknown as {
-//     isReady?: () => boolean;
-//     getCurrentRoute?: () => { name?: string } | undefined;
-//     navigate?: (name: string, params?: object) => void;
-//   };
-//   const go = (tries: number) => {
-//     if (ref?.isReady?.()) {
-//       const at = ref?.getCurrentRoute?.()?.name;
-//       if (!at || at === 'DashboardTab') ref?.navigate?.('Collector', { screen: 'CollectorHome', params: { tab: 'jobs' } });
-//     } else if (tries > 0) setTimeout(() => go(tries - 1), 250);
-//   };
-//   go(20);
-// };
+const openCollector = () => {
+  const ref = navigationRef as unknown as {
+    isReady?: () => boolean;
+    getCurrentRoute?: () => { name?: string } | undefined;
+    navigate?: (name: string, params?: object) => void;
+  };
+  const go = (tries: number) => {
+    if (ref?.isReady?.()) {
+      const at = ref?.getCurrentRoute?.()?.name;
+      if (!at || at === 'DashboardTab') ref?.navigate?.('Collector', { screen: 'CollectorHome', params: { tab: 'jobs' } });
+    } else if (tries > 0) setTimeout(() => go(tries - 1), 250);
+  };
+  go(20);
+};
 
 /**
  * The tabs and the sections that open over them, each kept mounted once. The
@@ -87,14 +91,17 @@ export const MainNavigator = () => {
 
   return (
     <>
-      {/* HOME-COLLECTION-OFF (2026-12-08): without the provider no account is asked "collector?" (no collector/Me call) and
-          everyone gets the patient's app. Back on: uncomment it and its closing tag below. */}
-      {/* <CollectorProvider onCollector={openCollector}> */}
+      {/* Asks once per sign-in whether the account is a collector's (collector/Me), and lands a collector on their jobs. */}
+      <CollectorProvider onCollector={openCollector}>
       <Section.Navigator
         tabBar={renderNoBar}
         screenOptions={{ headerShown: false }}
-        // Back from any section is the tabs, on the tab it was opened from.
-        backBehavior="firstRoute"
+        // Back from a section returns to where it was opened from: the tabs (on the tab it was
+        // opened from), the notifications, or a collector's own screen — a collector who opened
+        // a patient page from their More goes back to it, not to the patient's Home.
+        // fullHistory, not history: history drops a route's older entry when it is opened again,
+        // so Notifications → an appointment (MainTabs) → Back → Back found nothing and closed the app.
+        backBehavior="fullHistory"
       >
         <Section.Screen name="MainTabs" component={TabNavigator} />
         <Section.Screen name="Settings" component={SettingsScreen} />
@@ -108,10 +115,11 @@ export const MainNavigator = () => {
         <Section.Screen name="Vitals" component={PatientVitalsIndex} />
         <Section.Screen name="Tracker" component={TrackerStackNavigator} />
         <Section.Screen name="HomeCollection" component={HomeCollectionStackNavigator} />
+        <Section.Screen name="MyProfile" component={ProfileStackNavigator} />
         <Section.Screen name="Bills" component={BillsStackNavigator} />
         <Section.Screen name="Collector" component={CollectorStackNavigator} />
       </Section.Navigator>
-      {/* </CollectorProvider> */}
+      </CollectorProvider>
       {/* Signed in only: a login ended elsewhere asks once to log out and sign in again. */}
       <SessionEndedDialog />
     </>
