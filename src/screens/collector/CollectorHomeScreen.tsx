@@ -179,6 +179,7 @@ export const CollectorHomeScreen = () => {
       <CollectorMoreTab
         me={me}
         dutyHeld={actions.isBusy()}
+        dutyBusy={actions.isBusy('duty')}
         onDutyChange={setDuty}
         onOpenProfile={openProfile}
         showPatientMenu={showPatientMenu}
@@ -257,6 +258,7 @@ export const CollectorHomeScreen = () => {
             title={t('collector.menu.jobs')}
             onDuty={!!me?.onDuty}
             dutyHeld={actions.isBusy()}
+            dutyBusy={actions.isBusy('duty')}
             onDutyChange={setDuty}
             stats={stats}
           />

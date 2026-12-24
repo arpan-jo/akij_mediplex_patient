@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,11 +7,15 @@ import { fontFamilies, useAppTheme } from '@app/ui';
 import LanguagePill from '../../components/LanguagePill';
 import { COLLECTOR_HERO } from './CollectorJobRow';
 
-/** The duty switch's track and knob — drawn here so it reads on the deep teal and on white alike. */
-export const DutyTrack = memo<{ on: boolean; size?: 'md' | 'lg'; offColor: string }>(function DutyTrack({
+/**
+ * The duty switch's track and knob — drawn here so it reads on the deep teal and on white alike.
+ * `busy`: the duty call is out — a spinner turns in the knob, so the switch keeps its size.
+ */
+export const DutyTrack = memo<{ on: boolean; size?: 'md' | 'lg'; offColor: string; busy?: boolean }>(function DutyTrack({
   on,
   size = 'md',
   offColor,
+  busy = false,
 }) {
   const theme = useAppTheme();
   const width = size === 'lg' ? 48 : 44;
@@ -35,7 +39,9 @@ export const DutyTrack = memo<{ on: boolean; size?: 'md' | 'lg'; offColor: strin
             transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, width - knob - 6] }) }],
           },
         ]}
-      />
+      >
+        {busy ? <ActivityIndicator size={14} color={theme.colors.primary} /> : null}
+      </Animated.View>
     </View>
   );
 });
@@ -54,6 +60,8 @@ interface CollectorJobsHeaderProps {
   onDuty: boolean;
   /** A step is out (here or on a job screen): the switch waits. */
   dutyHeld: boolean;
+  /** The duty call itself is out: the switch shows it working. */
+  dutyBusy: boolean;
   onDutyChange: (onDuty: boolean) => void;
   stats: HeaderStat[];
 }
@@ -67,6 +75,7 @@ export const CollectorJobsHeader = memo<CollectorJobsHeaderProps>(function Colle
   title,
   onDuty,
   dutyHeld,
+  dutyBusy,
   onDutyChange,
   stats,
 }) {
@@ -94,17 +103,21 @@ export const CollectorJobsHeader = memo<CollectorJobsHeaderProps>(function Colle
           disabled={dutyHeld}
           accessibilityRole="switch"
           accessibilityLabel={dutyLabel}
-          accessibilityState={{ checked: onDuty, disabled: dutyHeld }}
+          accessibilityState={{ checked: onDuty, disabled: dutyHeld, busy: dutyBusy }}
           hitSlop={4}
           style={({ pressed }) => [
             styles.dutyPill,
-            { backgroundColor: COLLECTOR_HERO.glassStrong, opacity: dutyHeld ? 0.6 : pressed ? 0.85 : 1 },
+            // Dimmed while another step holds it; its own call stays bright so the spinner reads.
+            {
+              backgroundColor: COLLECTOR_HERO.glassStrong,
+              opacity: dutyHeld && !dutyBusy ? 0.6 : pressed ? 0.85 : 1,
+            },
           ]}
         >
           <Text numberOfLines={1} style={[styles.dutyText, { color: ink }]}>
             {dutyLabel}
           </Text>
-          <DutyTrack on={onDuty} offColor={COLLECTOR_HERO.track} />
+          <DutyTrack on={onDuty} offColor={COLLECTOR_HERO.track} busy={dutyBusy} />
         </Pressable>
       </View>
       <View style={styles.stats}>
@@ -191,6 +204,8 @@ const styles = StyleSheet.create({
     top: 3,
     left: 3,
     backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   hero: {
     paddingHorizontal: 16,

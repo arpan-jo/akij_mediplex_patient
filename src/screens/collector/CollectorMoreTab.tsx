@@ -16,6 +16,8 @@ interface CollectorMoreTabProps {
   me: CollectorMe | null;
   /** A step is out (here or on a job screen): the duty switch waits. */
   dutyHeld: boolean;
+  /** The duty call itself is out: the switch shows it working. */
+  dutyBusy: boolean;
   onDutyChange: (onDuty: boolean) => void;
   onOpenProfile: () => void;
   showPatientMenu: boolean;
@@ -76,6 +78,7 @@ const MenuRow = ({
 export const CollectorMoreTab = memo<CollectorMoreTabProps>(function CollectorMoreTab({
   me,
   dutyHeld,
+  dutyBusy,
   onDutyChange,
   onOpenProfile,
   showPatientMenu,
@@ -152,14 +155,19 @@ export const CollectorMoreTab = memo<CollectorMoreTabProps>(function CollectorMo
           disabled={dutyHeld}
           accessibilityRole="switch"
           accessibilityLabel={dutyLabel}
-          accessibilityState={{ checked: onDuty, disabled: dutyHeld }}
-          style={[styles.dutyRow, { opacity: dutyHeld ? 0.6 : 1 }]}
+          accessibilityState={{ checked: onDuty, disabled: dutyHeld, busy: dutyBusy }}
+          style={[styles.dutyRow, { opacity: dutyHeld && !dutyBusy ? 0.6 : 1 }]}
         >
           <View style={[styles.iconTile, { backgroundColor: onDuty ? doneTint : theme.colors.surfaceVariant }]}>
             <Icon name="checkbox-outline" size={20} color={onDuty ? doneInk : theme.colors.onSurfaceVariant} />
           </View>
           <Text style={[styles.flex, styles.dutyText, { color: theme.colors.onSurface }]}>{dutyLabel}</Text>
-          <DutyTrack on={onDuty} size="lg" offColor={theme.dark ? theme.colors.onSurfaceVariant : theme.colors.outline} />
+          <DutyTrack
+            on={onDuty}
+            size="lg"
+            offColor={theme.dark ? theme.colors.onSurfaceVariant : theme.colors.outline}
+            busy={dutyBusy}
+          />
         </Pressable>
         <Text style={[styles.footnote, { color: theme.colors.onSurfaceVariant }]}>{t('collector.dutyFootnote')}</Text>
       </View>
