@@ -119,6 +119,12 @@ export const ENDPOINTS = {
   patientUploadedLabReports: '/hms/patient/documents/lab-reports',
   /** Prescriptions the patient uploaded — DELETE `/{prescriptionId}` removes one. */
   patientUploadedPrescriptions: '/hms/patient/documents/prescriptions',
+  /** Each patient of the login: a member or not, and their reward points. */
+  portalMembership: '/hms/portal/membership',
+  /** `?patientId=` — the bills that gave a member's points, newest first. */
+  portalMembershipHistory: '/hms/portal/membership/history',
+  /** Makes a membership from a name and a mobile number. No login; the same answer for a new and an existing member. */
+  publicMembership: '/hms/public/website/membership',
   /** The patient's follow-ups. */
   portalFollowUps: '/hms/portal/followups/GetMyFollowUps',
   /**

@@ -48,6 +48,7 @@ export const PATIENT_MENU: MenuItem[] = [
   { name: 'Vitals', labelKey: 'more.vitals', icon: 'fitness-outline', tone: 'pink' },
   { name: 'HomeCollection', labelKey: 'more.homeCollection', icon: 'flask-outline', tone: 'green', screen: 'HomeCollectionList' },
   { name: 'Bills', labelKey: 'more.bills', icon: 'receipt-outline', tone: 'brand', screen: 'BillsList' },
+  { name: 'Membership', labelKey: 'more.membership', icon: 'ribbon-outline', tone: 'amber' },
 ];
 
 /** The account's own entries — a collector keeps these while the patient's menu is folded away. */

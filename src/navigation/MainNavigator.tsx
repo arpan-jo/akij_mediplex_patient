@@ -20,6 +20,7 @@ import HomeCollectionStackNavigator, {
   HomeCollectionStackParamList,
 } from './HomeCollectionStackNavigator';
 import PatientVitalsIndex from '../screens/patient/vitals/PatientVitalsIndex';
+import MembershipScreen from '../screens/patient/membership/MembershipScreen';
 import CollectorStackNavigator, { CollectorStackParamList } from './CollectorStackNavigator';
 import ProfileStackNavigator, { ProfileStackParamList } from './ProfileStackNavigator';
 import { CollectorProvider } from '../screens/collector/CollectorContext';
@@ -36,6 +37,8 @@ export type MainParamList = {
     | NavigatorScreenParams<MyPrescriptionsStackParamList>
     | undefined;
   Vitals: undefined;
+  /** A member's reward points, or the form to become one. */
+  Membership: undefined;
   /** Visit Tracker — where the patient is in the hospital now and when reports will be ready. */
   Tracker: NavigatorScreenParams<TrackerStackParamList> | undefined;
   HomeCollection: NavigatorScreenParams<HomeCollectionStackParamList> | undefined;
@@ -113,6 +116,7 @@ export const MainNavigator = () => {
           component={MyPrescriptionsStackNavigator}
         />
         <Section.Screen name="Vitals" component={PatientVitalsIndex} />
+        <Section.Screen name="Membership" component={MembershipScreen} />
         <Section.Screen name="Tracker" component={TrackerStackNavigator} />
         <Section.Screen name="HomeCollection" component={HomeCollectionStackNavigator} />
         <Section.Screen name="MyProfile" component={ProfileStackNavigator} />

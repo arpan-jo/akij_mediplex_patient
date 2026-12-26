@@ -62,6 +62,7 @@ export * from './repositories/LabOrderRepository';
 export * from './repositories/CollectorRepository';
 export * from './repositories/DocumentReadRepository';
 export * from './repositories/VitalsRepository';
+export * from './repositories/MembershipRepository';
 export * from './repositories/PatientTrackerRepository';
 export * from './repositories/PatientPrescriptionRepository';
 export * from './repositories/NotificationRepository';

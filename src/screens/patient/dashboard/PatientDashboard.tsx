@@ -213,6 +213,7 @@ export const PatientDashboard = observer(() => {
     [main],
   );
   const openVitals = useCallback(() => main()?.navigate?.('Vitals'), [main]);
+  const openMembership = useCallback(() => main()?.navigate?.('Membership'), [main]);
   // Home is the only way into the Visit Tracker. A visit going on opens on its
   // person; with one person on the account the tracker opens on them anyway.
   const openTracker = useCallback(
@@ -339,6 +340,24 @@ export const PatientDashboard = observer(() => {
 
   const shortcuts: QuickActionItem[] = useMemo(
     () => [
+      // Membership: reward points for a member, the form to join for anyone else.
+      {
+        key: 'membership',
+        label: t('dashboard.membership'),
+        hint: t('dashboard.membershipHint'),
+        icon: 'card-account-details-star-outline',
+        tone: 'amber',
+        onPress: openMembership,
+      },
+      // Tests at home: to the orders and "new order" (as in More).
+      {
+        key: 'homeCollection',
+        label: t('dashboard.orderLabTest'),
+        hint: t('dashboard.orderLabTestHint'),
+        icon: 'flask-outline',
+        tone: 'green',
+        onPress: openHomeCollection,
+      },
       { key: 'messages', label: t('dashboard.messageDoctor'), hint: t('dashboard.messageDoctorHint'), icon: 'message-text-outline', tone: 'brand', onPress: openMessages },
       {
         key: 'prescriptions',
@@ -350,21 +369,11 @@ export const PatientDashboard = observer(() => {
       },
       { key: 'vitals', label: t('dashboard.vitals'), hint: t('dashboard.vitalsHint'), icon: 'heart-pulse', tone: 'pink', onPress: openVitals },
       { key: 'reports', label: t('dashboard.reports'), hint: t('dashboard.reportsHint'), icon: 'file-chart-outline', tone: 'amber', onPress: openReports },
-      // Tests at home: a row of its own under the four, to the orders and "new order" (as in More).
-      {
-        key: 'homeCollection',
-        label: t('dashboard.orderLabTest'),
-        hint: t('dashboard.orderLabTestHint'),
-        icon: 'flask-outline',
-        tone: 'green',
-        wide: true,
-        onPress: openHomeCollection,
-      },
     ],
-    [t, openMessages, openPrescriptions, openVitals, openReports, openHomeCollection],
+    [t, openMessages, openPrescriptions, openVitals, openReports, openMembership, openHomeCollection],
   );
 
-  // Cards on a wash above the shortcuts: none. Home Collection is the wide
+  // Cards on a wash above the shortcuts: none. Home Collection is a
   // shortcut, and its card while an order is going. Booking is not one of
   // them either: the next-appointment card, the header's search and the Find
   // Doctors tab already lead there.
