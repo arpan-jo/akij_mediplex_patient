@@ -393,13 +393,19 @@ export const whatsappUrl = (
 };
 
 /**
- * The cash a collector may take for an unbilled cash order; null when nothing is asked. The
- * server's test is "the order has a bill", draft or not; a draft has no code yet but its public
- * id is there — cash typed against one would be thrown away.
+ * The cash a collector may take at the door; null when nothing is asked. Two cash orders ask:
+ * one not billed yet (its total), and one the desk billed before the visit (`billed`: what that
+ * bill still owes) — the server refuses to mark either collected without an amount. For the
+ * second it sends the bill's due as `amount` too, until the sample is taken. Any other order
+ * with a bill (a draft has no code yet, but its public id is there) asks nothing: the server
+ * throws away cash typed against one.
  */
 export const cashRule = (job: CollectorJob | null | undefined) => {
-  const asksCash = job?.paymentMethod === 'cash' && !job?.billCode && !job?.billPublicId;
-  return asksCash ? { max: job?.amount ?? 0, min: job?.minCash ?? null, percent: job?.minCashPercent ?? null } : null;
+  if (job?.paymentMethod !== 'cash') return null;
+  const billed = !!job?.billCode || !!job?.billPublicId;
+  const due = job?.billDue ?? 0;
+  if (billed && !(jobPhase(job) < 4 && due > 0 && job?.amount === due)) return null;
+  return { max: job?.amount ?? 0, min: job?.minCash ?? null, percent: job?.minCashPercent ?? null, billed };
 };
 
 /** Why the typed cash cannot go: 'empty', 'above', 'below' — null when it can. */

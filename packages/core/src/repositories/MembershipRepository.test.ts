@@ -62,6 +62,9 @@ describe('MembershipRepository', () => {
         url: ENDPOINTS.publicMembership,
         method: 'POST',
         data: { name: 'Rahim Uddin', mobileNumber: '01712345678', dateOfBirth: '1990-03-12', gender: 'Male' },
+        // The website's API reads plain JSON: an encrypted body is refused.
+        encrypt: false,
+        decrypt: false,
       }),
     );
   });

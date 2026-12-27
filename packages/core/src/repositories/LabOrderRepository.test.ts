@@ -45,6 +45,27 @@ describe('mergeInstruments', () => {
     expect(lines.map(line => line.itemName)).toEqual(['EDTA tube', 'Needle', 'Needle']);
   });
 
+  it("counts an item once when it is one test's tube and another's instrument, whichever comes first", () => {
+    const asTube = labTest({ itemId: 1, instruments: [{ itemId: 90, itemName: 'Tube', price: 20, shareKey: 'c:90:1:2' }] });
+    const asInstrument = labTest({ itemId: 2, instruments: [{ itemId: 90, itemName: 'Tube', price: 20, shareKey: 'i:90' }] });
+    expect(mergeInstruments([asTube, asInstrument])).toHaveLength(1);
+    expect(mergeInstruments([asInstrument, asTube])).toHaveLength(1);
+    expect(labOrderTotals([asTube, asInstrument], 0).instruments).toBe(20);
+  });
+
+  it('keeps the same tube apart for another sample or department, and a service charge once', () => {
+    const line = (shareKey: string | null) => ({ itemId: 90, itemName: 'Item', price: 20, shareKey });
+    const keys = (...shareKeys: (string | null)[]) =>
+      mergeInstruments(shareKeys.map((key, index) => labTest({ itemId: index + 1, instruments: [line(key)] }))).map(
+        merged => merged.shareKey,
+      );
+    expect(keys('c:90:1:2', 'c:90:3:2')).toEqual(['c:90:1:2', 'c:90:3:2']);
+    expect(keys('s:90', 's:90')).toEqual(['s:90']);
+    // A service charge is never the tube of the same number.
+    expect(keys('c:90:1:2', 's:90')).toEqual(['c:90:1:2', 's:90']);
+    expect(keys('c:90:1:2', null)).toEqual(['c:90:1:2', null]);
+  });
+
   it('is empty for nothing', () => {
     expect(mergeInstruments(null)).toEqual([]);
   });

@@ -95,7 +95,10 @@ export interface LabInstrument {
   itemId: number;
   itemName: string;
   price: number;
-  /** Tests with the same key share one line (one tube for two tests); null — never shared. */
+  /**
+   * Tests with the same key share one line (one tube for two tests); null — never shared.
+   * "c:{container}:{sample}:{department}" a tube, "i:{id}" an instrument, "s:{id}" a service charge.
+   */
   shareKey: string | null;
 }
 
@@ -424,15 +427,23 @@ export const toLabOrder = (raw: any): LabOrder => {
   };
 };
 
-/** The order's instrument lines — every picked test's, a shared one once. The backend's own rule. */
+/**
+ * The order's instrument lines — every picked test's, a shared one once. An item that is one
+ * test's tube and another's instrument is one line too, whichever comes first; the same tube
+ * for another sample or department stays its own. The backend's own rule.
+ */
 export const mergeInstruments = (tests: LabTestItem[] | null | undefined): LabInstrument[] => {
   const seen = new Set<string>();
   return (tests ?? [])
     .flatMap(test => test?.instruments ?? [])
     .filter(line => {
-      if (line?.shareKey === null || line?.shareKey === undefined) return true;
-      if (seen.has(line.shareKey)) return false;
-      seen.add(line.shareKey);
+      const key = line?.shareKey ?? null;
+      if (key === null) return true;
+      const isTube = key.startsWith('c:');
+      const otherKey = isTube ? `i:${line?.itemId}` : `tube:${line?.itemId}`;
+      if (seen.has(key) || (!key.startsWith('s:') && seen.has(otherKey))) return false;
+      seen.add(key);
+      if (isTube) seen.add(`tube:${line?.itemId}`);
       return true;
     });
 };

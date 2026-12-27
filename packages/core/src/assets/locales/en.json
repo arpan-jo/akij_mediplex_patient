@@ -1935,6 +1935,7 @@
     "noTubes": "No tubes are set up for these tests — collect as instructed and add a remark.",
     "cashCollected": "Cash collected (৳) · due {{due}}",
     "moreThanTotal": "More than the order total {{amount}}",
+    "moreThanDue": "More than the bill's due {{amount}}",
     "belowMinimum": "Below the minimum — collect at least {{amount}} ({{pct}}%)",
     "remarks": "Remarks",
     "remarksPlaceholder": "e.g. left arm, single prick",

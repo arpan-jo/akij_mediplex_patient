@@ -6,6 +6,7 @@ import {
   collectorStatusLabel,
   ageOf,
   cashProblem,
+  cashRule,
   checklistFor,
   dayCounts,
   directionsUrl,
@@ -179,6 +180,33 @@ describe('at the door', () => {
     expect(cashProblem({ ...order, billCode: 'B-1' }, '')).toBeNull();
     // A draft bill the desk linked: no code yet, but billed all the same — no cash is asked.
     expect(cashProblem({ ...order, billPublicId: '7f3c2a10-0000-4000-8000-000000000001' }, '')).toBeNull();
+  });
+
+  it('asks for the due of a bill the desk raised before the visit, until the sample is taken', () => {
+    // As the server sends one: Tk 1000 billed, Tk 400 paid at the desk, 50% at least (Tk 500, so 100 more).
+    const order = job({
+      status: 'on_the_way',
+      paymentMethod: 'cash',
+      amount: 600,
+      minCash: 100,
+      minCashPercent: 50,
+      billCode: 'B-1',
+      billPublicId: '7f3c2a10-0000-4000-8000-000000000001',
+      billTotal: 1000,
+      billPaid: 400,
+      billDue: 600,
+    });
+    expect(cashRule(order)).toEqual({ max: 600, min: 100, percent: 50, billed: true });
+    expect(cashProblem(order, '')).toBe('empty');
+    expect(cashProblem(order, '700')).toBe('above');
+    expect(cashProblem(order, '50')).toBe('below');
+    expect(cashProblem(order, '600')).toBeNull();
+    // Paid at the desk: the server says "paid". Collected: the amount is the order's total again.
+    expect(cashRule({ ...order, paymentMethod: 'paid', amount: 1000, billDue: 0 })).toBeNull();
+    expect(cashRule({ ...order, status: 'collected', amount: 1000, billDue: 200 })).toBeNull();
+    expect(cashRule({ ...order, status: 'collected' })).toBeNull();
+    // The patient's own order with a part-paid bill: its amount stays the total, and the server takes no cash.
+    expect(cashRule({ ...order, amount: 1000 })).toBeNull();
   });
 });
 

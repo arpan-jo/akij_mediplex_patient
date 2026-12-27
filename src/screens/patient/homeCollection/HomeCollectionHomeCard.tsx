@@ -139,13 +139,16 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  // The edge is there in both themes, only its colour changes: taking a border off a card that
+  // clips its corners left the card blank after dark → light, until the app was restarted.
   card: {
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'transparent',
     overflow: 'hidden',
   },
   // Dark on dark: a faint teal edge keeps the card apart from the page.
   cardDark: {
-    borderWidth: 1,
     borderColor: 'rgba(44, 206, 214, 0.28)',
   },
   main: {
