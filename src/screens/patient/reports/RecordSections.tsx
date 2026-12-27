@@ -217,6 +217,7 @@ const LabTestsSection = ({
           .filter(Boolean)
           .join(' · '),
         canDownload: true,
+        canShare: true,
         // Drawn on request — the sheet carries the time it was printed.
         fresh: true,
         // A File Upload result is the uploaded file itself, often an image.

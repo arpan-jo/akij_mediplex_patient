@@ -749,6 +749,8 @@
     "download": "Download",
     "downloaded": "Saved to Downloads",
     "downloadFailed": "Download failed. Please try again.",
+    "share": "Share",
+    "shareFailed": "Couldn't share the file. Please try again.",
     "failedHint": "It may have been removed, or it isn't one of yours.",
     "unsupportedHint": "{{type}} files can't be shown in the app.",
     "thisFile": "This",

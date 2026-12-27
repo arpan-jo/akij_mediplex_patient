@@ -749,6 +749,8 @@
     "download": "ডাউনলোড",
     "downloaded": "Downloads-এ সেভ হয়েছে",
     "downloadFailed": "ডাউনলোড হয়নি। আবার চেষ্টা করুন।",
+    "share": "শেয়ার",
+    "shareFailed": "শেয়ার করা যায়নি। আবার চেষ্টা করুন।",
     "failedHint": "এটি হয়তো মুছে ফেলা হয়েছে, অথবা এটি আপনার নয়।",
     "unsupportedHint": "{{type}} ফাইল অ্যাপে দেখানো যায় না।",
     "thisFile": "এই",

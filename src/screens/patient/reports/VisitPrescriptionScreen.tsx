@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import {
   MedicalRecordRepository,
+  PatientPrescriptionRepository,
   scheduleFollowUpReminders,
   // PatientProfile, // the old three-call hooks below
   // PatientRepository,
   // PrescriptionPrintData,
 } from '@app/core';
+import ShareFileButton from '../../../components/ShareFileButton';
 import { useMonthNames } from '../../../hooks/useMonthNames';
 import { ReportsStackParamList } from '../../../navigation/ReportsStackNavigator';
 import {
@@ -302,15 +304,24 @@ export const VisitPrescriptionScreen = () => {
       onRefresh={detail?.refresh}
       headerRight={
         rx ? (
-          <Pressable
-            onPress={() => setIsZoomOpen(true)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('reports.pad.zoom')}
-            style={[styles.zoomButton, { backgroundColor: theme.colors.primaryContainer }]}
-          >
-            <Icon name="magnify-plus-outline" size={20} color={theme.colors.onPrimaryContainer} />
-          </Pressable>
+          <View style={styles.actions}>
+            {/* Sends the PDF the server draws (as the portal's), not this sheet. */}
+            {prescriptionId > 0 ? (
+              <ShareFileButton
+                url={PatientPrescriptionRepository.getPdfUrl(prescriptionId)}
+                filename={PatientPrescriptionRepository.getPdfFileName(rx?.code || params?.title)}
+              />
+            ) : null}
+            <Pressable
+              onPress={() => setIsZoomOpen(true)}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={t('reports.pad.zoom')}
+              style={[styles.zoomButton, { backgroundColor: theme.colors.primaryContainer }]}
+            >
+              <Icon name="magnify-plus-outline" size={20} color={theme.colors.onPrimaryContainer} />
+            </Pressable>
+          </View>
         ) : null
       }
     >
@@ -334,6 +345,10 @@ export const VisitPrescriptionScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
   zoomButton: {
     width: 38,
     height: 38,

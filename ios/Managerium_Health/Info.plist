@@ -50,6 +50,8 @@
 	<string>The camera is used only when you choose to take a profile photo for yourself or a family member.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The microphone is used only while you record: to describe your symptoms so AI can suggest the right doctor, or, for doctors, to let AI Assist draft the prescription from the consultation for your review.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>A photo is added to your library only when you choose Save Image while sharing one of your reports or documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Your photo library is used only when you choose a profile photo for yourself or a family member.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

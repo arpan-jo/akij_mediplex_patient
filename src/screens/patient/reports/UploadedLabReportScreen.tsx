@@ -124,6 +124,7 @@ export const UploadedLabReportScreen = () => {
       title: report?.testName || t('reports.originalFile'),
       subtitle: [report?.fileName, date].filter(Boolean).join(' · '),
       canDownload: true,
+      canShare: true,
     });
   }, [navigation, report, date, toastStore, t]);
 
