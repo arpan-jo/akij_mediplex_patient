@@ -113,6 +113,8 @@ export const ENDPOINTS = {
   patientTrackerDetail: '/hms/PatientTracker/Detail',
   /** One final radiology test's own images, as a link to the PACS viewer. */
   portalRadiologyImages: '/hms/portal/medical-records/GetRadiologyImages',
+  /** Which of the account's radiology tests have images it may open, by bill row. */
+  portalTestsWithImages: '/hms/portal/medical-records/GetMyTestsWithImages',
   /** Today's Medicines, as the portal binds it (backend PortalMedicineController, back since 2026-11-19). */
   todayMedicines: '/hms/prescriptions/today',
   medicineSchedule: '/hms/medicine-schedule',

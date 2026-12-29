@@ -62,6 +62,24 @@ describe('MedicalRecordRepository.getRadiologyImages', () => {
   });
 });
 
+describe('MedicalRecordRepository.getTestsWithImages', () => {
+  beforeEach(() => request.mockReset());
+
+  it('reads the bill rows that have images, leaving out what is not a row', async () => {
+    request.mockResolvedValueOnce([1234, '1235', 0, null]);
+
+    await expect(MedicalRecordRepository.getTestsWithImages()).resolves.toEqual([1234, 1235]);
+    expect(request).toHaveBeenCalledWith(
+      expect.objectContaining({ url: ENDPOINTS.portalTestsWithImages, method: 'GET' }),
+    );
+  });
+
+  it('fails on an answer that is not a list, so the button stays as it was', async () => {
+    request.mockResolvedValueOnce('');
+    await expect(MedicalRecordRepository.getTestsWithImages()).rejects.toThrow();
+  });
+});
+
 describe('parsePacsViewerLink', () => {
   it("reads the backend's viewer link", () => {
     expect(
