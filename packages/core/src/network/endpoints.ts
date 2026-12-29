@@ -42,6 +42,8 @@ export const ENDPOINTS = {
     '/hms/AppointmentConsultation/GetAvailableAppointmentSlots',
   consultationCreateAppointment:
     '/hms/AppointmentConsultation/CreateAppointment',
+  /** The campaigns a branch runs today — "How did you hear about us?" on the booking form. */
+  offeredCampaigns: '/hms/Campaign/GetOffered',
   appointments: '/hms/appointments',
   /** One appointment in full, for its patient. */
   portalAppointmentDetail: '/hms/portal/appointments/GetAppointmentDetail',

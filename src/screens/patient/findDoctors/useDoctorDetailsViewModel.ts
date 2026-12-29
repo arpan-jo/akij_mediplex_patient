@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   AppointmentBookingRepository,
   AvailableSlot,
+  BookingCampaign,
   ConsultBookedResult,
   ConsultationType,
   DoctorConsultationDetail,
@@ -96,6 +97,9 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
   const [isSubSlotsOpen, setIsSubSlotsOpen] = useState(false);
   const [consultationType, setConsultationType] = useState<ConsultationType | ''>('');
   const [reason, setReason] = useState('');
+  /** What the doctor's branch runs today; empty hides "How did you hear about us?". */
+  const [campaigns, setCampaigns] = useState<BookingCampaign[]>([]);
+  const [campaignId, setCampaignId] = useState(0);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isBooking, setIsBooking] = useState(false);
 
@@ -128,6 +132,7 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
     setSubSlotTime('');
     setIsSubSlotsOpen(false);
     setConsultationType('');
+    setCampaignId(0);
     setIsConfirming(false);
 
     try {
@@ -212,6 +217,32 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
   }, [employeeId]);
 
   const patientRegistrationId = patient?.registrationId ?? 0;
+
+  // ── "How did you hear about us?" ────────────────────────────────────────────
+
+  const doctorAccountId = doctor?.accountId ?? 0;
+  const doctorBranchId = doctor?.branchId ?? 0;
+
+  // Optional, as on the portal: booking never waits on it, and a failed read only hides it.
+  useEffect(() => {
+    setCampaigns([]);
+    if (!doctorAccountId || !doctorBranchId) return;
+
+    let isCurrent = true;
+    AppointmentBookingRepository.getOfferedCampaigns({ accountId: doctorAccountId, branchId: doctorBranchId })
+      .then(offered => {
+        if (isCurrent) setCampaigns(offered ?? []);
+      })
+      .catch(error => console.log('getOfferedCampaigns error ==>', error?.message));
+    return () => {
+      isCurrent = false;
+    };
+  }, [doctorAccountId, doctorBranchId]);
+
+  const pickedCampaign = useMemo(
+    () => campaigns.find(campaign => campaign?.campaignId === campaignId) ?? null,
+    [campaigns, campaignId],
+  );
 
   // ── Slots of the chosen date ────────────────────────────────────────────────
 
@@ -408,6 +439,7 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
         time: subSlotTime,
         type: consultationType,
         reason,
+        campaign: pickedCampaign,
         paymentAmount: currentFee,
       });
 
@@ -492,6 +524,7 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
     profileStore,
     subSlotTime,
     reason,
+    pickedCampaign,
     currentFee,
     fetchSlots,
     monthNames,
@@ -536,7 +569,7 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
     toggleSubSlots,
     autoTime,
     bookingTime,
-    // visit type and complaint
+    // visit type, complaint and campaign
     consultationOptions,
     consultationType,
     setConsultationType,
@@ -544,6 +577,9 @@ export const useDoctorDetailsViewModel = (employeeId: number) => {
     currentFee,
     reason,
     setReason,
+    campaigns,
+    pickedCampaign,
+    setCampaignId,
     // confirmation
     canBook,
     isConfirming,
