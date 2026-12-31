@@ -12,6 +12,10 @@ jest.mock('@app/core', () => ({
   MedicalRecordRepository: {
     getPrescriptionPrintData: (...args: unknown[]) => mockGetPrintData(...args),
   },
+  PatientPrescriptionRepository: {
+    getPdfUrl: (id: number) => `https://x/pdf?prescriptionId=${id}`,
+    getPdfFileName: (code?: string) => `Prescription_${code}.pdf`,
+  },
   scheduleFollowUpReminders: (...args: unknown[]) => mockScheduleFollowUpReminders(...args),
 }));
 // The real mapper is used; its module's network layer (and the stores behind it) is not.
@@ -34,6 +38,11 @@ jest.mock('@react-navigation/native', () => ({
 }));
 jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => () => null);
 jest.mock('./PrescriptionZoomModal', () => () => null);
+const mockShareButton = jest.fn();
+jest.mock('../../../components/ShareFileButton', () => (props: unknown) => {
+  mockShareButton(props);
+  return null;
+});
 jest.mock('./RecordDetail', () => {
   const ReactActual = jest.requireActual('react');
   const { Text, View } = jest.requireActual('react-native');
@@ -181,6 +190,20 @@ describe('VisitPrescriptionScreen — from GetPrescriptionPrintData alone', () =
     expect((bars?.children ?? []).length).toBeGreaterThan(100);
     // The tenant's account name is not the hospital the sheet prints.
     expect(text).not.toContain('Marie Stopes');
+  });
+
+  it("offers the server's PDF to share once the sheet is read, and nothing when it could not be", async () => {
+    mockShareButton.mockClear();
+    await open(async () => toPrescriptionPrintData(liveAnswer));
+    expect(mockShareButton).toHaveBeenLastCalledWith({
+      url: 'https://x/pdf?prescriptionId=2315',
+      filename: 'Prescription_PRS-20261017-000000001.pdf',
+    });
+
+    act(() => renderer?.unmount());
+    mockShareButton.mockClear();
+    await open(async () => Promise.reject(Object.assign(new Error('404'), { status: 404 })));
+    expect(mockShareButton).not.toHaveBeenCalled();
   });
 
   it('draws the signature picture above the doctor\'s name when the server sends one, and none for a bare id', async () => {

@@ -191,6 +191,7 @@ export const PatientReportIndex = observer(() => {
         subtitle: [document?.fileName, formatBytes(document?.sizeBytes)].filter(Boolean).join(' · '),
         notes: document?.notes ?? '',
         canDownload: true,
+        canShare: true,
       });
     },
     [navigation, toastStore, t],

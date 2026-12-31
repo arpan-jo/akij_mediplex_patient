@@ -7,6 +7,7 @@ import { formatLongDate, fromISODate, to12Hour, toISODate } from '@app/core';
 import {
   CustomButton,
   CustomDatePicker,
+  CustomDropdown,
   CustomInput,
   fontFamilies,
 } from '@app/ui';
@@ -48,6 +49,7 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
     const monthNames = useMonthNames();
 
     const {
+      campaigns,
       patient,
       date,
       dayName,
@@ -469,6 +471,29 @@ export const DoctorSchedulePanel = memo<DoctorSchedulePanelProps>(
           placeholder={t('doctorProfile.chiefComplaintPlaceholder')}
           compact
         />
+
+        {/* ── How they heard of the hospital: optional, only while the branch runs a campaign ── */}
+        {campaigns?.length ? (
+          <View>
+            <Text style={[styles.heading, styles.headingSpaced, { color: theme.colors.onSurface }]}>
+              {t('doctorProfile.hearAboutUs')}{' '}
+              <Text style={[styles.caption, { color: muted }]}>({t('doctorProfile.optional')})</Text>
+            </Text>
+            <CustomDropdown
+              label={t('doctorProfile.chooseOne')}
+              placeholder={t('doctorProfile.chooseOne')}
+              items={[
+                { label: t('doctorProfile.noCampaign'), value: '0' },
+                ...campaigns.map(campaign => ({
+                  label: campaign?.campaignName ?? '',
+                  value: String(campaign?.campaignId ?? 0),
+                })),
+              ]}
+              value={viewModel.pickedCampaign ? String(viewModel.pickedCampaign.campaignId) : ''}
+              onValueChange={value => viewModel.setCampaignId(Number(value) || 0)}
+            />
+          </View>
+        ) : null}
       </View>
     );
   },

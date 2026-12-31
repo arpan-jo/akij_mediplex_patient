@@ -17,6 +17,7 @@ import {
 } from '@app/core';
 import { CustomButton, fontFamilies } from '@app/ui';
 import ScreenHeader from '../../../components/ScreenHeader';
+import ShareFileButton from '../../../components/ShareFileButton';
 import { useFocusedStatusBar } from '../../../hooks/useFocusedStatusBar';
 
 /** What a screen needs to open one file — the same shape every stack passes. */
@@ -31,6 +32,8 @@ export interface FileViewerParams {
   subtitle?: string;
   /** Offer a download button in the header. */
   canDownload?: boolean;
+  /** Offer a share button beside the download one — with `canDownload` only. */
+  canShare?: boolean;
   /** The uploader's note on the file, shown under it as on the web. */
   notes?: string;
   /** Read the file afresh each time — it is drawn on request and can change. */
@@ -80,6 +83,7 @@ export const FileViewerScreen = () => {
     title = '',
     subtitle = '',
     canDownload = false,
+    canShare = false,
     notes = '',
     fresh = false,
     typeFromServer = false,
@@ -171,20 +175,30 @@ export const FileViewerScreen = () => {
         leading="back"
         right={
           canSave ? (
-            <Pressable
-              onPress={handleDownload}
-              disabled={isDownloading}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t('fileViewer.download')}
-              style={[styles.download, { backgroundColor: theme.colors.primaryContainer }]}
-            >
-              {isDownloading ? (
-                <ActivityIndicator size={16} color={theme.colors.onPrimaryContainer} />
-              ) : (
-                <Icon name="download-outline" size={20} color={theme.colors.onPrimaryContainer} />
-              )}
-            </Pressable>
+            <View style={styles.actions}>
+              {canShare ? (
+                <ShareFileButton
+                  url={url}
+                  filename={saveName || title}
+                  localPath={served?.path}
+                  contentType={served?.contentType}
+                />
+              ) : null}
+              <Pressable
+                onPress={handleDownload}
+                disabled={isDownloading}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={t('fileViewer.download')}
+                style={[styles.download, { backgroundColor: theme.colors.primaryContainer }]}
+              >
+                {isDownloading ? (
+                  <ActivityIndicator size={16} color={theme.colors.onPrimaryContainer} />
+                ) : (
+                  <Icon name="download-outline" size={20} color={theme.colors.onPrimaryContainer} />
+                )}
+              </Pressable>
+            </View>
           ) : undefined
         }
       />
@@ -271,6 +285,10 @@ export const FileViewerScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 10,
   },
   download: {
     width: 38,

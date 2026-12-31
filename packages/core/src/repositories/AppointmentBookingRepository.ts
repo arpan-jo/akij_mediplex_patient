@@ -56,6 +56,12 @@ export interface AvailableSlot {
   subSlots: ConsultationSubSlot[];
 }
 
+/** A campaign the doctor's branch is running today — `OfferedCampaignDto` on the API. */
+export interface BookingCampaign {
+  campaignId: number;
+  campaignName: string;
+}
+
 export interface CreateConsultAppointmentInput {
   /** The doctor's `employeeId`. */
   doctorId: number;
@@ -75,6 +81,8 @@ export interface CreateConsultAppointmentInput {
   time: string;
   type: ConsultationType;
   reason: string;
+  /** What the patient picked under "How did you hear about us?"; null when nothing. */
+  campaign?: BookingCampaign | null;
   /** The fee of the chosen visit type. */
   paymentAmount: number;
 }
@@ -159,6 +167,11 @@ const toAvailableSlot = (raw: any): AvailableSlot => ({
   subSlots: Array.isArray(raw?.subSlots)
     ? raw?.subSlots?.map(toSubSlot) ?? []
     : [],
+});
+
+const toCampaign = (raw: any): BookingCampaign => ({
+  campaignId: toNumber(raw?.campaignId),
+  campaignName: toText(raw?.campaignName),
 });
 
 const toBookedResult = (raw: any): ConsultBookedResult => ({
@@ -247,6 +260,31 @@ export const AppointmentBookingRepository = {
   },
 
   /**
+   * `GET /hms/Campaign/GetOffered` — the campaigns the doctor's branch runs
+   * today; usually none. Only an optional question hangs on it, so a refusal
+   * here must not tell the patient their session has ended.
+   */
+  getOfferedCampaigns: async (branch: {
+    accountId: number;
+    branchId: number;
+  }): Promise<BookingCampaign[]> => {
+    const response = await apiRequest<any>({
+      url: ENDPOINTS.offeredCampaigns,
+      method: 'GET',
+      baseUrl: API_URL,
+      params: {
+        accountId: toNumber(branch?.accountId),
+        branchId: toNumber(branch?.branchId),
+      },
+      quietForbidden: true,
+    });
+
+    return (Array.isArray(response) ? response : [])
+      .map(toCampaign)
+      .filter(campaign => campaign.campaignId > 0 && !!campaign.campaignName);
+  },
+
+  /**
    * `POST /hms/AppointmentConsultation/CreateAppointment`. A rejection is read
    * with `toBookingFailure`.
    */
@@ -254,6 +292,7 @@ export const AppointmentBookingRepository = {
     input: CreateConsultAppointmentInput,
   ): Promise<ConsultBookedResult> => {
     const paymentAmount = toNumber(input?.paymentAmount);
+    const campaignId = toNumber(input?.campaign?.campaignId);
 
     const api_params: ApiRequestOptions = {
       url: ENDPOINTS.consultationCreateAppointment,
@@ -275,6 +314,8 @@ export const AppointmentBookingRepository = {
         time: toText(input?.time),
         type: input?.type,
         reason: input?.reason || null,
+        // Left out altogether when nothing was picked, as on the web.
+        ...(campaignId > 0 ? { campaignId, campaignName: toText(input?.campaign?.campaignName) } : {}),
         paymentAmount: paymentAmount > 0 ? paymentAmount : null,
         paymentMethod: 'Cash',
       },

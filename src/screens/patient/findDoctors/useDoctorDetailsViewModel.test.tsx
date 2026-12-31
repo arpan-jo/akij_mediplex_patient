@@ -11,6 +11,7 @@ const mockRepos = {
   getConsultationDetail: jest.fn(),
   getAvailableSlots: jest.fn(),
   createAppointment: jest.fn(),
+  getOfferedCampaigns: jest.fn(),
   getProfile: jest.fn(),
 };
 
@@ -19,6 +20,7 @@ jest.mock('@app/core', () => ({
     getConsultationDetail: (...args: any[]) => mockRepos.getConsultationDetail(...args),
     getAvailableSlots: (...args: any[]) => mockRepos.getAvailableSlots(...args),
     createAppointment: (...args: any[]) => mockRepos.createAppointment(...args),
+    getOfferedCampaigns: (...args: any[]) => mockRepos.getOfferedCampaigns(...args),
   },
   FindDoctorsRepository: { getDoctorById: (...args: any[]) => mockRepos.getDoctorById(...args) },
   PatientRepository: { getProfile: (...args: any[]) => mockRepos.getProfile(...args) },
@@ -61,6 +63,7 @@ describe('useDoctorDetailsViewModel — slots', () => {
     mockRepos.getConsultationDetail.mockResolvedValue(null);
     mockRepos.getProfile.mockResolvedValue({ registrationId: 5, fullName: 'Al Amin' });
     mockRepos.getAvailableSlots.mockResolvedValue([slot]);
+    mockRepos.getOfferedCampaigns.mockResolvedValue([]);
     await settle(() => TestRenderer.create(<Probe />));
     await settle(() => viewModel.pickDate('2026-11-20'));
   });
@@ -95,6 +98,7 @@ describe('useDoctorDetailsViewModel — visit types', () => {
     mockRepos.getConsultationDetail.mockResolvedValue({ employeeId: 7, ...fees });
     mockRepos.getProfile.mockResolvedValue({ registrationId: 5, fullName: 'Al Amin' });
     mockRepos.getAvailableSlots.mockResolvedValue([slot]);
+    mockRepos.getOfferedCampaigns.mockResolvedValue([]);
     await settle(() => TestRenderer.create(<Probe />));
   };
 
@@ -131,5 +135,70 @@ describe('useDoctorDetailsViewModel — visit types', () => {
     expect(mockRepos.createAppointment).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'new_patient', paymentAmount: 0 }),
     );
+  });
+});
+
+describe('useDoctorDetailsViewModel — "How did you hear about us?"', () => {
+  const offered = [
+    { campaignId: 4, campaignName: 'Winter Check-up' },
+    { campaignId: 6, campaignName: 'Facebook' },
+  ];
+
+  const setUp = async (readCampaigns: () => Promise<any>) => {
+    Object.values(mockRepos).forEach(fn => fn.mockReset());
+    mockRepos.getDoctorById.mockImplementation(async () => ({ ...doctor }));
+    mockRepos.getConsultationDetail.mockResolvedValue({ employeeId: 7, fee: 500, followUpFee: 0, reportVisitFee: 0 });
+    mockRepos.getProfile.mockResolvedValue({ registrationId: 5, fullName: 'Al Amin' });
+    mockRepos.getAvailableSlots.mockResolvedValue([slot]);
+    mockRepos.getOfferedCampaigns.mockImplementation(readCampaigns);
+    mockRepos.createAppointment.mockResolvedValue({ serialNo: 1 });
+    await settle(() => TestRenderer.create(<Probe />));
+    await settle(() => viewModel.pickDate('2026-11-20'));
+    await settle(() => viewModel.pickSlot(slot as any));
+  };
+  const book = async () => {
+    let outcome: any;
+    await settle(async () => {
+      outcome = await viewModel.book();
+    });
+    return outcome;
+  };
+
+  it("reads the doctor's branch once, and books with the one picked", async () => {
+    await setUp(async () => offered);
+    // A new rating reads the doctor again; the branch is the same.
+    await settle(() => viewModel.refreshDoctor());
+    expect(mockRepos.getOfferedCampaigns).toHaveBeenCalledTimes(1);
+    expect(mockRepos.getOfferedCampaigns).toHaveBeenCalledWith({ accountId: 1, branchId: 2 });
+    expect(viewModel.campaigns).toEqual(offered);
+
+    await settle(() => viewModel.setCampaignId(6));
+    expect((await book())?.ok).toBe(true);
+    expect(mockRepos.createAppointment).toHaveBeenCalledWith(expect.objectContaining({ campaign: offered[1] }));
+  });
+
+  it('books with none after the choice is taken back', async () => {
+    await setUp(async () => offered);
+    await settle(() => viewModel.setCampaignId(6));
+    await settle(() => viewModel.setCampaignId(0));
+
+    expect((await book())?.ok).toBe(true);
+    expect(mockRepos.createAppointment).toHaveBeenCalledWith(expect.objectContaining({ campaign: null }));
+  });
+
+  it('hides the question when the read fails, and still books', async () => {
+    await setUp(async () => {
+      throw new Error('offline');
+    });
+
+    expect(viewModel.campaigns).toEqual([]);
+    expect((await book())?.ok).toBe(true);
+    expect(mockRepos.createAppointment).toHaveBeenCalledWith(expect.objectContaining({ campaign: null }));
+  });
+
+  it('does not wait for a slow read', async () => {
+    await setUp(() => new Promise(() => {}));
+
+    expect((await book())?.ok).toBe(true);
   });
 });

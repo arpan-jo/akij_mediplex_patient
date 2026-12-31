@@ -58,9 +58,9 @@ export interface CollectorJob {
   tests: string[];
   /** "FBS: 8–10 hours" per test that needs fasting. */
   fasting: string[];
-  /** What the order comes to: tests, supplies and the charge. */
+  /** What the order comes to: tests, supplies and the charge; what its bill still owes, when the desk billed it before the visit. */
   amount: number;
-  /** "cash" for a home collection. */
+  /** "cash" for a home collection; "paid" when the desk's bill was paid before the visit. */
   paymentMethod: string;
   /** The patient sent a prescription instead of tests. */
   hasPrescription: boolean;
@@ -74,7 +74,7 @@ export interface CollectorJob {
   handoverAt: string;
   /** Cash taken at the door; null until collected (or when it was billed first). */
   cashCollected: number | null;
-  /** The least the collector may take, while the order is unbilled and the branch sets a minimum; null otherwise. */
+  /** The least the collector may take, while cash is owed at the door and the branch sets a minimum; null otherwise. */
   minCash: number | null;
   minCashPercent: number | null;
   billCode: string;
@@ -269,9 +269,10 @@ export const CollectorRepository = {
     stepCall('VerifyOtp', { orderId: toNumber(orderId), otp: toText(otp), ...positionFields(here) }),
 
   /**
-   * `PATCH Collect` — the sample is taken. `cashCollected` only for an unbilled
-   * cash order (null otherwise); the server checks it against the minimum and
-   * the total, raises the bill and makes the tube barcodes.
+   * `PATCH Collect` — the sample is taken. `cashCollected` only when cash is owed
+   * at the door: an unbilled cash order, or the due of a bill the desk raised
+   * before the visit (null otherwise). The server checks it against the minimum
+   * and what is owed, raises the bill if there is none and makes the tube barcodes.
    */
   collect: (orderId: number, cashCollected: number | null, note: string, here?: CollectorPosition) =>
     stepCall('Collect', {

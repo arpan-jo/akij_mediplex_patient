@@ -20,6 +20,7 @@ import RecordCard from './RecordCard';
 import RecordListSection, { BadgeTone, RecordAction, RecordBadge } from './RecordListSection';
 import { formatRecordDate, formatRecordDateTime } from './reportsUi';
 import { EVERYONE, useRecordList } from './useRecordList';
+import { useTestsWithImages } from './useTestsWithImages';
 import { useUploadedLabReports } from './useUploadedLabReports';
 
 interface SectionProps {
@@ -91,7 +92,7 @@ const uploadMatches = (report: UploadedLabReport, term: string): boolean =>
  * Every lab or imaging test billed to the account, at whatever stage it has
  * reached, as the portal lists them. A final one opens its report — the
  * printed sheet, as a PDF; any other says it is not ready yet. A final
- * radiology test also offers its images, as the portal does. Above them sit
+ * radiology test that has images offers them, as the portal does. Above them sit
  * the patient's own confirmed uploads, marked "Uploaded", each removable.
  */
 const LabTestsSection = ({
@@ -108,6 +109,7 @@ const LabTestsSection = ({
   const fetchTests = useCallback(() => MedicalRecordRepository.getLabTests(type), [type]);
   const viewModel = useRecordList(fetchTests, labTestSearch);
   const uploads = useUploadedLabReports(type);
+  const { hasImages, reload: reloadImages } = useTestsWithImages(type === 'radiology');
   const [removeTarget, setRemoveTarget] = useState<UploadedLabReport | null>(null);
   // A reviewed upload just saved here: its new report shows at once.
   useReloadOnSignal(reloadSignal, () => {
@@ -217,6 +219,7 @@ const LabTestsSection = ({
           .filter(Boolean)
           .join(' · '),
         canDownload: true,
+        canShare: true,
         // Drawn on request — the sheet carries the time it was printed.
         fresh: true,
         // A File Upload result is the uploaded file itself, often an image.
@@ -244,14 +247,14 @@ const LabTestsSection = ({
   const actionOf = useCallback(
     (item: LabTest): RecordAction | null =>
       // No images while the bill is owed: the PACS link is held back with the report.
-      type === 'radiology' && item?.isReportReady && !isDueLocked(item)
+      type === 'radiology' && item?.isReportReady && !isDueLocked(item) && hasImages(item?.billRowId)
         ? {
             icon: 'image-multiple-outline',
             label: t('reports.viewImages'),
             onPress: () => openImages(item),
           }
         : null,
-    [type, openImages, t],
+    [type, hasImages, openImages, t],
   );
 
   // Shown above the hospital's tests — not over a failed read, which replaces the whole page.
@@ -287,11 +290,16 @@ const LabTestsSection = ({
     <>
       <RecordListSection<LabTest>
         kind={type}
-        // A pull reads the uploads again too.
+        // A pull reads the uploads again too, and which tests have images.
         viewModel={{
           ...viewModel,
+          retry: async () => {
+            reloadImages();
+            await viewModel.retry();
+          },
           refresh: async () => {
             uploads.reload();
+            reloadImages();
             await viewModel.refresh();
           },
         }}

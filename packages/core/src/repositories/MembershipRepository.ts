@@ -116,6 +116,10 @@ export const MembershipRepository = {
       method: 'POST',
       baseUrl: API_URL,
       data: toMembershipBody(form),
+      // `/hms/public/website` is on the backend's `Encryption:ExcludedPaths`: it reads
+      // plain JSON only, and answers "Validation failed" to an encrypted body.
+      encrypt: false,
+      decrypt: false,
     });
     return toText(response?.message);
   },

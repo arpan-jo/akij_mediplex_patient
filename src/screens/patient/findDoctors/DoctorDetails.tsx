@@ -193,6 +193,7 @@ export const DoctorDetails = observer(() => {
     },
     { label: t('doctorProfile.office'), value: officeName },
     { label: t('doctorProfile.chiefComplaint'), value: viewModel.reason?.trim() ?? '' },
+    { label: t('doctorProfile.campaign'), value: viewModel.pickedCampaign?.campaignName ?? '' },
   ].filter(row => row.value);
 
   return (

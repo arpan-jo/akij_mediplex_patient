@@ -136,7 +136,7 @@ export const CollectorJobScreen = () => {
   const [failing, setFailing] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
-  // The cash starts at the order's total, as on the portal; a new step starts its own inputs afresh.
+  // The cash starts at the whole amount owed, as on the portal; a new step starts its own inputs afresh.
   const amount = job?.amount ?? 0;
   useEffect(() => {
     setCash(cashRule(job) ? String(amount) : '');
@@ -534,7 +534,7 @@ export const CollectorJobScreen = () => {
       {/* Only for cash taken at the door: a prepaid order has no cash to type. */}
       {rule ? (
         <JobCard style={styles.gapWide}>
-          <CardTitle right={<Text style={[styles.meta, { color: muted }]}>{`${t('collector.total')} ${formatTaka(rule.max)}`}</Text>}>
+          <CardTitle right={<Text style={[styles.meta, { color: muted }]}>{`${t(rule.billed ? 'collector.due' : 'collector.total')} ${formatTaka(rule.max)}`}</Text>}>
             {t('collector.payment')}
           </CardTitle>
           <CustomInput
@@ -547,7 +547,7 @@ export const CollectorJobScreen = () => {
           />
           {problem === 'above' ? (
             <Text style={[styles.meta, { color: theme.colors.error }]}>
-              {t('collector.moreThanTotal', { amount: formatTaka(rule.max) })}
+              {t(rule.billed ? 'collector.moreThanDue' : 'collector.moreThanTotal', { amount: formatTaka(rule.max) })}
             </Text>
           ) : null}
           {/* The minimum only where the branch sets one. */}

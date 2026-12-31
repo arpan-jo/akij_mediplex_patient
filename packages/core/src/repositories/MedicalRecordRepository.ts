@@ -649,6 +649,14 @@ export const MedicalRecordRepository = {
     ),
 
   /**
+   * `GET GetMyTestsWithImages` — the bill rows of the account's final radiology
+   * tests that have images in the PACS; empty when the PACS does not answer.
+   * Fails (404) on a server that does not have it yet.
+   */
+  getTestsWithImages: async (): Promise<number[]> =>
+    (await getList(ENDPOINTS.portalTestsWithImages, toNumber)).filter(billRowId => billRowId > 0),
+
+  /**
    * The studies behind a viewer link, read over DICOMweb with the link's own token: every
    * series that holds pictures, in series-number order. The PACS renders each frame to a
    * JPEG, so the phone never decodes DICOM. The token expires (an hour, by default), so a

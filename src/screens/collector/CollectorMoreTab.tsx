@@ -169,7 +169,9 @@ export const CollectorMoreTab = memo<CollectorMoreTabProps>(function CollectorMo
             busy={dutyBusy}
           />
         </Pressable>
+        {/* Off for now, only the switch stays: how often the position is sent. Uncomment to show it again.
         <Text style={[styles.footnote, { color: theme.colors.onSurfaceVariant }]}>{t('collector.dutyFootnote')}</Text>
+        */}
       </View>
 
       <Text style={[styles.section, { color: theme.colors.onSurface }]}>{t('more.sectionGeneral')}</Text>
